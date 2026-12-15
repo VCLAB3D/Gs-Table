@@ -5,11 +5,24 @@
 <title>Chargy — таблица группы</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{color-scheme:dark;--bg:#050714;--panel:#0f1424;--line:#1c2338;--text:#dfe4f5;--mute:#7d86a6;--accent:#7c2fd6;--row:48px;--ic:38px;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html{scroll-padding-top:env(safe-area-inset-top,0px);zoom:.8}
+:root{
+  color-scheme:dark;
+  --bg:#050714;--panel:#0f1424;--line:#1c2338;--text:#dfe4f5;--mute:#7d86a6;
+  --accent:#7c2fd6;--row:48px;--ic:38px;
+  --ok:#4ade80;--warn:#f4c542;--err:#f87171;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:13px/1.3 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;min-height:100vh}
+html{
+  scroll-padding-top:env(safe-area-inset-top,0px);
+  -webkit-text-size-adjust:100%;
+}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font:13px/1.3 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  min-height:100vh;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
 body.compact{--row:40px;--ic:32px}
 body.roomy{--row:58px;--ic:44px}
 body.overlay{background:rgba(5,7,20,.55);--ic:28px;--row:36px}
@@ -22,49 +35,185 @@ body.overlay td.n span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap
 body.overlay .hint{display:none}
 body.overlay header{padding:8px 10px}
 body.overlay .panel{background:rgba(15,20,36,.6)}
-header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:16px 24px}
-.avatar{width:24px;height:24px;border-radius:5px;background:radial-gradient(circle at 35% 30%,#ffb347,#c2410c 60%,#3b1308);border:1px solid #6b3410}
-.leader{font-size:17px;font-weight:700;color:#b46bff;background:none;border:0;padding:0;font-family:inherit;cursor:pointer}
-.badge{font-size:11px;color:var(--mute);background:#161c30;border:1px solid var(--line);border-radius:4px;padding:5px 9px}
+
+header{
+  display:flex;flex-wrap:wrap;align-items:center;gap:12px;
+  padding:16px 24px;
+}
+.avatar{
+  width:24px;height:24px;border-radius:5px;
+  background:radial-gradient(circle at 35% 30%,#ffb347,#c2410c 60%,#3b1308);
+  border:1px solid #6b3410;flex-shrink:0;
+}
+.leader{
+  font-size:17px;font-weight:700;color:#b46bff;
+  background:none;border:0;padding:2px 6px;border-radius:4px;
+  font-family:inherit;cursor:pointer;
+}
+.leader:hover{background:#161c30}
+.leader[contenteditable="true"]{
+  outline:2px solid var(--accent);background:#111830;
+  min-width:80px;
+}
+.badge{
+  font-size:11px;color:var(--mute);background:#161c30;
+  border:1px solid var(--line);border-radius:4px;padding:5px 9px;
+  white-space:nowrap;
+}
+.badge.ok{color:var(--ok);border-color:#2a4a3a}
+.badge.warn{color:var(--warn);border-color:#4a3a1a}
 label.f{color:var(--mute);display:flex;align-items:center;gap:8px}
-select{background:#111830;color:var(--text);border:1px solid #2a3350;border-radius:6px;padding:9px 12px;font:inherit;min-width:136px}
+select{
+  background:#111830;color:var(--text);border:1px solid #2a3350;
+  border-radius:6px;padding:9px 12px;font:inherit;min-width:136px;
+}
 .chk{color:var(--text);cursor:pointer;display:flex;align-items:center;gap:8px}
 .chk input{width:15px;height:15px;accent-color:var(--accent)}
-.btn{background:var(--accent);color:#fff;border:0;border-radius:6px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}
+.btn{
+  background:var(--accent);color:#fff;border:0;border-radius:6px;
+  padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;
+  min-height:38px;
+}
 .btn:hover{background:#8f3ff0}
 .btn.sec{background:#2a3350}
 .btn.sec:hover{background:#3a4468}
+.btn:disabled{opacity:.45;cursor:not-allowed}
 :focus-visible{outline:2px solid #b46bff;outline-offset:2px}
-.panel{margin:0 24px 24px;background:var(--panel);border-radius:18px;padding:28px 24px 24px;overflow-x:auto}
+
+.panel{
+  margin:0 24px 24px;background:var(--panel);border-radius:18px;
+  padding:28px 24px 24px;overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+}
 table{border-collapse:separate;border-spacing:0;width:100%;min-width:980px}
-th{font-weight:600;font-size:11px;color:var(--mute);padding:0 6px 10px;text-align:center;white-space:normal;min-width:76px;vertical-align:bottom}
+th{
+  font-weight:600;font-size:11px;color:var(--mute);
+  padding:0 6px 10px;text-align:center;white-space:normal;
+  min-width:76px;vertical-align:bottom;position:relative;
+}
 th.g{text-align:left;padding-left:12px;width:345px;font-weight:400}
 th .hi{display:block;margin:0 auto 4px}
-.hi,.ic{width:var(--ic);height:var(--ic);border-radius:7px;display:grid;place-items:center;font-size:calc(var(--ic) * .52);color:#fff;
-background:radial-gradient(circle at 35% 25%,hsl(var(--h) 80% 62%),hsl(var(--h) 70% 34%) 55%,hsl(var(--h) 60% 14%));border:1px solid hsl(var(--h) 50% 40%);text-shadow:0 1px 3px #000}
+th .timer-hint{
+  display:block;font-size:9px;color:var(--mute);opacity:.7;
+  margin-top:2px;font-weight:400;
+}
+.hi,.ic{
+  width:var(--ic);height:var(--ic);border-radius:7px;
+  display:grid;place-items:center;
+  font-size:calc(var(--ic) * .52);color:#fff;
+  background:radial-gradient(circle at 35% 25%,
+    hsl(var(--h) 80% 62%),
+    hsl(var(--h) 70% 34%) 55%,
+    hsl(var(--h) 60% 14%));
+  border:1px solid hsl(var(--h) 50% 40%);
+  text-shadow:0 1px 3px #000;
+  position:relative;
+}
 td{padding:0;text-align:center;height:var(--row)}
-td.n{text-align:left;padding:0 14px 0 12px;font-weight:600;border-left:3px solid var(--c);background:color-mix(in srgb,var(--c) 11%,#0c1020)}
+td.n{
+  text-align:left;padding:0 14px 0 12px;font-weight:600;
+  border-left:3px solid var(--c);
+  background:var(--c-fallback,#0c1020);
+  background:color-mix(in srgb,var(--c) 11%,#0c1020);
+  position:sticky;left:0;z-index:1;
+}
 td.n .w{display:flex;justify-content:space-between;align-items:center;gap:10px}
-td.n b{color:#f4c542;font-size:12px}
-td.n span{color:var(--c)}
-.cell{background:none;border:0;padding:0;cursor:pointer;border-radius:9px}
-.ic{margin:auto;filter:grayscale(.7) brightness(.45);opacity:.85;transition:filter .12s,box-shadow .12s;border-color:#2a3350}
-.cell[aria-pressed=true] .ic{filter:none;opacity:1;border-color:hsl(var(--h) 80% 65%);box-shadow:0 0 12px hsl(var(--h) 90% 55% / .6)}
+td.n b{color:var(--warn);font-size:12px;min-width:20px;text-align:right}
+td.n span{
+  color:var(--c);cursor:text;padding:2px 4px;border-radius:3px;
+  transition:background .1s;
+}
+td.n span:hover{background:#161c30}
+td.n span[contenteditable="true"]{
+  outline:2px solid var(--accent);background:#111830;
+  padding:2px 6px;min-width:60px;cursor:text;
+}
+.cell{
+  background:none;border:0;padding:0;cursor:pointer;border-radius:9px;
+  width:var(--ic);height:var(--ic);margin:auto;display:block;
+  position:relative;
+}
+.ic{
+  margin:auto;
+  filter:grayscale(.7) brightness(.45);opacity:.85;
+  transition:filter .12s,box-shadow .12s,transform .08s;
+  border-color:#2a3350;
+}
+.cell:active .ic{transform:scale(.92)}
+.cell[aria-pressed="true"] .ic{
+  filter:none;opacity:1;
+  border-color:hsl(var(--h) 80% 65%);
+  box-shadow:0 0 12px hsl(var(--h) 90% 55% / .6);
+}
 .cell:hover .ic{filter:grayscale(.3) brightness(.75)}
-.cell[aria-pressed=true]:hover .ic{filter:brightness(1.1)}
+.cell[aria-pressed="true"]:hover .ic{filter:brightness(1.1)}
+.cell .badge-note{
+  position:absolute;top:-4px;right:-4px;
+  background:var(--warn);color:#000;border-radius:8px;
+  font-size:9px;padding:0 4px;line-height:14px;font-weight:700;
+  pointer-events:none;
+}
 body.hl tr:hover td{background:rgba(124,47,214,.12)}
-body.hl tr:hover td.n{background:color-mix(in srgb,var(--c) 22%,#0c1020)}
-.hint{margin:0 24px 28px;color:var(--mute);font-size:12px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1c2338;color:var(--text);border:1px solid #2a3350;border-radius:8px;padding:10px 16px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:999}
+body.hl tr:hover td.n{
+  background:var(--c-fallback,#0c1020);
+  background:color-mix(in srgb,var(--c) 22%,#0c1020);
+}
+.hint{margin:0 24px 28px;color:var(--mute);font-size:12px;line-height:1.5}
+.hint kbd{
+  background:#161c30;border:1px solid var(--line);border-radius:3px;
+  padding:1px 5px;font-size:11px;font-family:monospace;
+}
+
+.toast{
+  position:fixed;left:50%;bottom:20px;transform:translateX(-50%);
+  background:#1c2338;color:var(--text);border:1px solid #2a3350;
+  border-radius:8px;padding:10px 16px;font-size:13px;
+  opacity:0;pointer-events:none;transition:opacity .2s;
+  z-index:999;max-width:90vw;text-align:center;
+}
 .toast.show{opacity:1}
-@media(max-width:700px){header{padding:12px}.panel{margin:0 8px 16px;padding:16px 8px}.hint{margin:0 12px 20px}th.g{width:150px}}
+.toast.err{background:#3a1a1a;border-color:#6b2a2a;color:#fca5a5}
+
+.undo-bar{
+  position:fixed;left:50%;bottom:70px;transform:translateX(-50%);
+  background:#1c2338;border:1px solid #2a3350;border-radius:8px;
+  padding:8px 12px;font-size:12px;color:var(--text);
+  display:none;gap:10px;align-items:center;z-index:998;
+  box-shadow:0 4px 20px rgba(0,0,0,.5);
+}
+.undo-bar.show{display:flex}
+.undo-bar button{
+  background:var(--accent);color:#fff;border:0;border-radius:4px;
+  padding:4px 10px;font:inherit;font-size:12px;cursor:pointer;
+}
+
+@media(max-width:700px){
+  header{padding:12px;gap:8px}
+  .panel{margin:0 8px 16px;padding:16px 8px}
+  .hint{margin:0 12px 20px}
+  th.g{width:150px}
+  .leader{font-size:15px}
+  .btn{padding:8px 12px;font-size:12px}
+  select{padding:7px 10px;min-width:110px}
+  .badge{font-size:10px;padding:4px 7px}
+}
+@media(max-width:480px){
+  th.g{width:110px}
+  td.n span{font-size:12px}
+  .btn{padding:7px 10px;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
 </style>
 </head>
 <body>
 <header>
   <div class="avatar" aria-hidden="true"></div>
   <button class="leader" id="leader" title="Нажмите, чтобы переименовать">Хрен Его Знает х50</button>
-  <span class="badge">Групповой лидер</span>
+  <span class="badge" id="leader-badge">Групповой лидер</span>
+  <span class="badge" id="total-badge" title="Всего отмечено умений">0 / 0</span>
+  <span class="badge" id="save-badge" title="Автосохранение">● сохранено</span>
   <label class="f">Внешний вид:
     <select id="density" aria-label="Внешний вид">
       <option value="compact">Плотно</option>
@@ -73,120 +222,602 @@ body.hl tr:hover td.n{background:color-mix(in srgb,var(--c) 22%,#0c1020)}
     </select>
   </label>
   <label class="chk"><input type="checkbox" id="hl"> Выделять строку</label>
+  <label class="chk"><input type="checkbox" id="timers"> Таймеры</label>
   <button class="btn" id="over" type="button">Поверх игры</button>
   <button class="btn sec" id="exp" type="button">Экспорт</button>
   <button class="btn sec" id="imp" type="button">Импорт</button>
-  <button class="btn sec" id="rst" type="button">Сброс</button>
+  <button class="btn sec" id="quick-rst" type="button" title="Сбросить все отметки (ники сохранятся)">Сброс отметок</button>
+  <button class="btn sec" id="rst" type="button">Полный сброс</button>
   <input type="file" id="file" accept="application/json" hidden>
 </header>
 <main class="panel" id="panel">
-  <table>
+  <table role="grid" aria-label="Таблица умений группы">
     <thead id="head"></thead>
     <tbody id="body"></tbody>
   </table>
 </main>
-<p class="hint" id="hint">Нажмите на иконку, чтобы отметить умение у игрока. Нажмите на ник, чтобы переименовать. Двойной щелчок по иконке в заголовке сбрасывает столбец.</p>
-<div class="toast" id="toast"></div>
+<p class="hint" id="hint">
+  Нажмите на иконку, чтобы отметить умение. Нажмите на ник — переименовать (<kbd>Enter</kbd> сохранить, <kbd>Esc</kbd> отмена).
+  Двойной клик по заголовку — сбросить столбец. <kbd>Ctrl</kbd>+<kbd>Z</kbd> — отмена последнего действия.
+  Стрелки — навигация по ячейкам.
+</p>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="undo-bar" id="undo-bar">
+  <span id="undo-text"></span>
+  <button id="undo-btn" type="button">Отменить</button>
+</div>
 <script>
-const SK=[["Саблим","✝",14],["Мас клинс","✠",42],["Маг купол","◈",175],["Нойз","≋",215],["Фое","❂",330],["Бабл","◍",150],["Купола (танк, ВЛ, дестр)","⬢",255],["Анаким","✦",95]];
-const PL=[["РС",1,272],["SZC",1,272],["AMG",1,215],["JK",2,215],["TH",2,272],["OPG",2,5],["ARS",3,215]];
-const KEY="chargy:v1";
-let st={on:{},names:{},leader:"Хрен Его Знает х50",density:"compact",hl:false};
-try{const r=localStorage.getItem(KEY);if(r)st=Object.assign(st,JSON.parse(r))}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
-const $=id=>document.getElementById(id);
+"use strict";
 
-function toast(msg){
-  const t=$("toast");t.textContent=msg;t.classList.add("show");
-  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),2200);
+/* ============ Конфигурация ============ */
+const SK = [
+  ["Саблим", "✝", 14],
+  ["Мас клинс", "✠", 42],
+  ["Маг купол", "◈", 175],
+  ["Нойз", "≋", 215],
+  ["Фое", "❂", 330],
+  ["Бабл", "◍", 150],
+  ["Купола (танк, ВЛ, дестр)", "⬢", 255],
+  ["Анаким", "✦", 95],
+];
+const PL = [
+  ["РС", 1, 272],
+  ["SZC", 1, 272],
+  ["AMG", 1, 215],
+  ["JK", 2, 215],
+  ["TH", 2, 272],
+  ["OPG", 2, 5],
+  ["ARS", 3, 215],
+];
+
+const KEY = "chargy:v1";
+const SCHEMA_VERSION = 2;
+const DEFAULT_STATE = {
+  version: SCHEMA_VERSION,
+  on: {},
+  names: {},
+  notes: {},
+  leader: "Хрен Его Знает х50",
+  density: "compact",
+  hl: false,
+  timers: false,
+};
+
+/* ============ Состояние ============ */
+function migrate(raw) {
+  const st = { ...DEFAULT_STATE, ...(raw || {}) };
+  st.version = SCHEMA_VERSION;
+  if (typeof st.on !== "object" || !st.on) st.on = {};
+  for (const k of Object.keys(st.on)) {
+    if (typeof st.on[k] !== "boolean") { delete st.on[k]; continue; }
+    if (!/^\d+:\d+$/.test(k)) delete st.on[k];
+  }
+  if (typeof st.names !== "object" || !st.names) st.names = {};
+  if (typeof st.notes !== "object" || !st.notes) st.notes = {};
+  if (typeof st.leader !== "string") st.leader = DEFAULT_STATE.leader;
+  if (!["compact", "", "roomy"].includes(st.density)) st.density = "compact";
+  st.hl = !!st.hl;
+  st.timers = !!st.timers;
+  return st;
 }
 
-$("head").innerHTML="<tr><th class='g'>Разрядки:</th>"+SK.map((s,i)=>`<th data-col="${i}"><div class="hi" style="--h:${s[2]}">${s[1]}</div>${s[0]}</th>`).join("")+"</tr>";
-$("body").innerHTML=PL.map((p,r)=>`<tr><td class="n" style="--c:hsl(${p[2]} 70% 62%)"><div class="w"><span data-name="${r}">${p[0]}</span><b data-count="${r}">0</b></div></td>`+
-SK.map((s,i)=>`<td><button class="cell" data-k="${r}:${i}" aria-pressed="false" aria-label="${p[0]}: ${s[0]}"><div class="ic" style="--h:${s[2]}">${s[1]}</div></button></td>`).join("")+"</tr>").join("");
+let st;
+try {
+  const r = localStorage.getItem(KEY);
+  st = r ? migrate(JSON.parse(r)) : migrate({});
+} catch (e) {
+  console.warn("Не удалось прочитать состояние:", e);
+  st = migrate({});
+}
 
-function paint(){
-  document.querySelectorAll(".cell").forEach(c=>c.setAttribute("aria-pressed",!!st.on[c.dataset.k]));
-  document.querySelectorAll("[data-name]").forEach(n=>{const v=st.names[n.dataset.name];if(v)n.textContent=v});
-  $("leader").textContent=st.leader;
-  document.body.classList.remove("compact","roomy");
-  if(st.density)document.body.classList.add(st.density);
-  $("density").value=st.density;
-  document.body.classList.toggle("hl",st.hl);$("hl").checked=st.hl;
+let storageAvailable = true;
+try {
+  localStorage.setItem(KEY + ":test", "1");
+  localStorage.removeItem(KEY + ":test");
+} catch (e) {
+  storageAvailable = false;
+}
+
+/* ============ Утилиты ============ */
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+const saveBadge = $("save-badge");
+let saveTimer = null;
+
+function save() {
+  if (!storageAvailable) return;
+  try {
+    localStorage.setItem(KEY, JSON.stringify(st));
+    saveBadge.textContent = "● сохранено";
+    saveBadge.classList.remove("warn");
+    saveBadge.classList.add("ok");
+  } catch (e) {
+    saveBadge.textContent = "⚠ не сохранено";
+    saveBadge.classList.remove("ok");
+    saveBadge.classList.add("warn");
+  }
+}
+
+function markDirty() {
+  saveBadge.textContent = "◌ сохраняется…";
+  saveBadge.classList.remove("ok", "warn");
+  saveBadge.classList.add("warn");
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(save, 250);
+}
+
+function toast(msg, isError) {
+  // основной документ
+  const t = $("toast");
+  if (t) {
+    t.textContent = msg;
+    t.classList.toggle("err", !!isError);
+    t.classList.add("show");
+    clearTimeout(t._t);
+    t._t = setTimeout(() => t.classList.remove("show"), 2400);
+  }
+  // PiP-окно
+  const pipWin = window.documentPictureInPicture && window.documentPictureInPicture.window;
+  if (pipWin && pipWin.document) {
+    let pt = pipWin.document.getElementById("pip-toast");
+    if (!pt) {
+      pt = pipWin.document.createElement("div");
+      pt.id = "pip-toast";
+      pt.className = "toast";
+      pipWin.document.body.append(pt);
+    }
+    pt.textContent = msg;
+    pt.classList.toggle("err", !!isError);
+    pt.classList.add("show");
+    clearTimeout(pt._t);
+    pt._t = setTimeout(() => pt.classList.remove("show"), 2400);
+  }
+}
+
+/* ============ Undo ============ */
+const undoStack = [];
+const undoBar = $("undo-bar");
+const undoText = $("undo-text");
+const undoBtn = $("undo-btn");
+let undoHideTimer = null;
+
+function pushUndo(label, restore) {
+  undoStack.push({ label, restore });
+  if (undoStack.length > 20) undoStack.shift();
+  showUndoBar(label);
+}
+
+function showUndoBar(label) {
+  undoText.textContent = "↶ " + label;
+  undoBar.classList.add("show");
+  clearTimeout(undoHideTimer);
+  undoHideTimer = setTimeout(() => undoBar.classList.remove("show"), 4000);
+}
+
+function undo() {
+  const u = undoStack.pop();
+  if (!u) { toast("Нечего отменять"); return; }
+  u.restore();
+  save();
+  paint();
+  undoBar.classList.remove("show");
+  toast("Отменено: " + u.label);
+}
+
+undoBtn.onclick = undo;
+
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !e.shiftKey) {
+    // не мешать редактированию текста
+    const tag = document.activeElement && document.activeElement.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || (document.activeElement && document.activeElement.isContentEditable)) return;
+    e.preventDefault();
+    undo();
+  }
+});
+
+/* ============ Рендер ============ */
+function renderHeader() {
+  $("head").innerHTML =
+    "<tr><th class='g'>Разрядки:</th>" +
+    SK.map((s, i) => {
+      const label = s[2] ? `≈${Math.round(s[2] / 60 * 10) / 10}м` : "";
+      return `<th data-col="${i}" title="Двойной клик — сбросить столбец">
+        <div class="hi" style="--h:${s[2]}">${s[1]}</div>
+        ${s[0]}
+        ${st.timers && label ? `<span class="timer-hint">${label}</span>` : ""}
+      </th>`;
+    }).join("") +
+    "</tr>";
+}
+
+function renderBody() {
+  $("body").innerHTML = PL.map((p, r) => {
+    const name = st.names[r] || p[0];
+    const c = `hsl(${p[2]} 70% 62%)`;
+    const fallback = "#0c1020";
+    return `<tr data-row="${r}">
+      <td class="n" style="--c:${c};--c-fallback:${fallback}">
+        <div class="w">
+          <span data-name="${r}" tabindex="0" role="button" title="Переименовать">${escapeHtml(name)}</span>
+          <b data-count="${r}" title="Отмечено умений">0</b>
+        </div>
+      </td>` +
+      SK.map((s, i) =>
+        `<td><button class="cell" data-k="${r}:${i}" data-r="${r}" data-c="${i}"
+          aria-pressed="false"
+          aria-label="${escapeHtml(name)}: ${escapeHtml(s[0])}">
+          <div class="ic" style="--h:${s[2]}">${s[1]}</div>
+        </button></td>`
+      ).join("") +
+      "</tr>";
+  }).join("");
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (m) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  }[m]));
+}
+
+function paint() {
+  document.querySelectorAll(".cell").forEach((c) => {
+    c.setAttribute("aria-pressed", !!st.on[c.dataset.k]);
+  });
+  document.querySelectorAll("[data-name]").forEach((n) => {
+    const v = st.names[n.dataset.name];
+    if (v) n.textContent = v;
+    else n.textContent = PL[+n.dataset.name][0];
+  });
+  $("leader").textContent = st.leader;
+  document.body.classList.remove("compact", "roomy");
+  if (st.density) document.body.classList.add(st.density);
+  $("density").value = st.density;
+  document.body.classList.toggle("hl", st.hl);
+  $("hl").checked = st.hl;
+  $("timers").checked = st.timers;
   updateCounts();
 }
-function updateCounts(){
-  PL.forEach((_,r)=>{
-    let n=0;SK.forEach((_,i)=>{if(st.on[r+":"+i])n++});
-    const el=document.querySelector(`[data-count="${r}"]`);if(el)el.textContent=n;
+
+function updateCounts() {
+  let total = 0;
+  PL.forEach((_, r) => {
+    let n = 0;
+    SK.forEach((_, i) => { if (st.on[r + ":" + i]) n++; });
+    total += n;
+    const el = document.querySelector(`[data-count="${r}"]`);
+    if (el) el.textContent = n;
   });
+  const totalBadge = $("total-badge");
+  if (totalBadge) totalBadge.textContent = `${total} / ${PL.length * SK.length}`;
 }
-paint();
 
-$("body").addEventListener("click",e=>{
-  const c=e.target.closest(".cell");
-  if(c){const k=c.dataset.k;st.on[k]=!st.on[k];c.setAttribute("aria-pressed",!!st.on[k]);save();updateCounts();return}
-  const n=e.target.closest("[data-name]");
-  if(n){const v=prompt("Ник игрока",n.textContent);if(v&&v.trim()){st.names[n.dataset.name]=v.trim().slice(0,24);n.textContent=st.names[n.dataset.name];save()}}
+/* ============ Обработчики ============ */
+$("body").addEventListener("click", (e) => {
+  const c = e.target.closest(".cell");
+  if (c) {
+    const k = c.dataset.k;
+    const next = !st.on[k];
+    st.on[k] = next;
+    c.setAttribute("aria-pressed", next);
+    markDirty();
+    updateCounts();
+    return;
+  }
 });
-$("head").addEventListener("dblclick",e=>{
-  const th=e.target.closest("[data-col]");if(!th)return;
-  PL.forEach((_,r)=>delete st.on[r+":"+th.dataset.col]);paint();save();
+
+// Inline-редактирование ника
+$("body").addEventListener("click", (e) => {
+  const n = e.target.closest("[data-name]");
+  if (!n || n.isContentEditable) return;
+  startEditNick(n);
 });
-$("leader").onclick=()=>{const v=prompt("Имя лидера",st.leader);if(v&&v.trim()){st.leader=v.trim().slice(0,24);paint();save()}};
-$("density").onchange=e=>{st.density=e.target.value;paint();save()};
-$("hl").onchange=e=>{st.hl=e.target.checked;paint();save()};
 
-$("exp").onclick=()=>{
-  const blob=new Blob([JSON.stringify(st,null,2)],{type:"application/json"});
-  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
-  a.download="chargy-"+new Date().toISOString().slice(0,10)+".json";a.click();
-  URL.revokeObjectURL(a.href);toast("Экспорт сохранён");
-};
-$("imp").onclick=()=>$("file").click();
-$("file").onchange=e=>{
-  const f=e.target.files[0];if(!f)return;
-  const r=new FileReader();
-  r.onload=()=>{try{const d=JSON.parse(r.result);st=Object.assign({on:{},names:{},leader:st.leader,density:"compact",hl:false},d);save();paint();toast("Импорт применён")}catch(err){toast("Ошибка: неверный файл")}};
-  r.readAsText(f);e.target.value="";
-};
-$("rst").onclick=()=>{
-  if(!confirm("Сбросить все отметки и ники?"))return;
-  st.on={};st.names={};save();paint();toast("Сброшено");
-};
+$("body").addEventListener("keydown", (e) => {
+  const n = e.target.closest && e.target.closest("[data-name]");
+  if (n && (e.key === "Enter" || e.key === " ")) {
+    e.preventDefault();
+    startEditNick(n);
+  }
+});
 
-$("over").onclick=async()=>{
-  const b=$("over");
-  if(window.documentPictureInPicture){
-    try{
-      if(documentPictureInPicture.window)return;
-      const w=await documentPictureInPicture.requestWindow({width:760,height:420});
-      [...document.styleSheets].forEach(s=>{
-        try{
-          const t=document.createElement("style");
-          t.textContent=[...s.cssRules].map(r=>r.cssText).join("");
-          w.document.head.appendChild(t);
-        }catch(e){}
+function startEditNick(n) {
+  const r = +n.dataset.name;
+  const original = st.names[r] || PL[r][0];
+  n.textContent = original;
+  n.contentEditable = "true";
+  n.focus();
+  const range = document.createRange();
+  range.selectNodeContents(n);
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+
+  const finish = (commit) => {
+    n.contentEditable = "false";
+    const v = commit ? n.textContent.trim().slice(0, 24) : "";
+    if (commit && v && v !== original) {
+      const prev = st.names[r];
+      st.names[r] = v;
+      n.textContent = v;
+      pushUndo(`переименование игрока ${r + 1}`, () => {
+        if (prev === undefined) delete st.names[r];
+        else st.names[r] = prev;
       });
-      w.document.body.className=document.body.className+" overlay";
-      const panel=$("panel");
-      const holder=document.createElement("div");
-      holder.id="pip-holder";
+      markDirty();
+    } else {
+      n.textContent = original;
+    }
+  };
+
+  const onBlur = () => { finish(true); n.removeEventListener("blur", onBlur); };
+  n.addEventListener("blur", onBlur, { once: true });
+  n.addEventListener("keydown", function onKey(ev) {
+    if (ev.key === "Enter") { ev.preventDefault(); n.blur(); }
+    if (ev.key === "Escape") { ev.preventDefault(); finish(false); n.blur(); }
+  }, { once: true });
+}
+
+// Переименование лидера
+$("leader").addEventListener("click", () => {
+  const el = $("leader");
+  if (el.isContentEditable) return;
+  const original = st.leader;
+  el.contentEditable = "true";
+  el.focus();
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+
+  const finish = (commit) => {
+    el.contentEditable = "false";
+    const v = commit ? el.textContent.trim().slice(0, 24) : "";
+    if (commit && v && v !== original) {
+      const prev = st.leader;
+      st.leader = v;
+      el.textContent = v;
+      pushUndo("переименование лидера", () => { st.leader = prev; });
+      markDirty();
+    } else {
+      el.textContent = original;
+    }
+  };
+
+  el.addEventListener("blur", () => finish(true), { once: true });
+  el.addEventListener("keydown", function onKey(ev) {
+    if (ev.key === "Enter") { ev.preventDefault(); el.blur(); }
+    if (ev.key === "Escape") { ev.preventDefault(); finish(false); el.blur(); }
+  }, { once: true });
+});
+
+// Сброс столбца двойным кликом
+$("head").addEventListener("dblclick", (e) => {
+  const th = e.target.closest("[data-col]");
+  if (!th) return;
+  const col = +th.dataset.col;
+  const backup = {};
+  let count = 0;
+  PL.forEach((_, r) => {
+    const k = r + ":" + col;
+    if (st.on[k]) { backup[k] = true; delete st.on[k]; count++; }
+  });
+  if (count === 0) { toast("Столбец уже пуст"); return; }
+  pushUndo(`сброс столбца «${SK[col][0]}» (${count})`, () => {
+    Object.assign(st.on, backup);
+  });
+  markDirty();
+  paint();
+  toast(`Сброшено ${count} отметок в «${SK[col][0]}»`);
+});
+
+// Плотность / выделение / таймеры
+$("density").onchange = (e) => {
+  st.density = e.target.value;
+  paint();
+  save();
+};
+$("hl").onchange = (e) => {
+  st.hl = e.target.checked;
+  paint();
+  save();
+};
+$("timers").onchange = (e) => {
+  st.timers = e.target.checked;
+  renderHeader();
+  paint();
+  save();
+};
+
+/* ============ Клавиатурная навигация ============ */
+document.addEventListener("keydown", (e) => {
+  if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) return;
+  const active = document.activeElement;
+  if (!active || !active.classList.contains("cell")) return;
+  e.preventDefault();
+  const r = +active.dataset.r;
+  const c = +active.dataset.c;
+  let nr = r, nc = c;
+  if (e.key === "ArrowUp") nr = clamp(r - 1, 0, PL.length - 1);
+  if (e.key === "ArrowDown") nr = clamp(r + 1, 0, PL.length - 1);
+  if (e.key === "ArrowLeft") nc = clamp(c - 1, 0, SK.length - 1);
+  if (e.key === "ArrowRight") nc = clamp(c + 1, 0, SK.length - 1);
+  const next = document.querySelector(`.cell[data-k="${nr}:${nc}"]`);
+  if (next) next.focus();
+});
+
+/* ============ Экспорт / импорт / сброс ============ */
+$("exp").onclick = () => {
+  const data = {
+    ...st,
+    version: SCHEMA_VERSION,
+    exportedAt: new Date().toISOString(),
+    meta: {
+      skills: SK.map((s) => s[0]),
+      players: PL.map((p) => p[0]),
+    },
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "chargy-" + new Date().toISOString().slice(0, 10) + ".json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("Экспорт сохранён");
+};
+
+$("imp").onclick = () => $("file").click();
+
+$("file").onchange = (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const d = JSON.parse(reader.result);
+      const next = migrate(d);
+      const changed = countChanges(st.on, next.on);
+      const namesChanged = Object.keys(next.names).length;
+      const ok = confirm(
+        `Импорт изменит ${changed} отметок.\n` +
+        `Переименовано игроков: ${namesChanged}\n` +
+        `Лидер: ${next.leader}\n\n` +
+        `Применить? Текущее состояние будет перезаписано.`
+      );
+      if (!ok) return;
+      const backup = JSON.parse(JSON.stringify(st));
+      st = next;
+      pushUndo("импорт файла", () => { st = backup; });
+      save();
+      renderHeader();
+      renderBody();
+      paint();
+      toast("Импорт применён");
+    } catch (err) {
+      console.error(err);
+      toast("Ошибка: неверный файл", true);
+    }
+  };
+  reader.readAsText(f);
+  e.target.value = "";
+};
+
+function countChanges(a, b) {
+  let n = 0;
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+  for (const k of keys) if (!!a[k] !== !!b[k]) n++;
+  return n;
+}
+
+// Быстрый сброс отметок (ники сохраняются)
+$("quick-rst").onclick = () => {
+  const backup = JSON.parse(JSON.stringify(st.on));
+  const count = Object.keys(st.on).filter((k) => st.on[k]).length;
+  if (count === 0) { toast("Отметок нет"); return; }
+  st.on = {};
+  pushUndo(`сброс ${count} отметок`, () => { st.on = backup; });
+  save();
+  paint();
+  toast(`Сброшено ${count} отметок (ники сохранены)`);
+};
+
+// Полный сброс
+$("rst").onclick = () => {
+  if (!confirm("Сбросить все отметки, ники и лидера?")) return;
+  const backup = JSON.parse(JSON.stringify(st));
+  st = migrate({});
+  pushUndo("полный сброс", () => { st = backup; });
+  save();
+  renderHeader();
+  renderBody();
+  paint();
+  toast("Сброшено");
+};
+
+/* ============ Picture-in-Picture ============ */
+let pipWindow = null;
+let pipRestored = false;
+
+$("over").onclick = async () => {
+  const b = $("over");
+
+  // Если PiP уже открыт — закрываем
+  if (pipWindow && !pipWindow.closed) {
+    pipWindow.close();
+    return;
+  }
+
+  if ("documentPictureInPicture" in window) {
+    try {
+      const w = await documentPictureInPicture.requestWindow({
+        width: 760,
+        height: 420,
+      });
+      pipWindow = w;
+      pipRestored = false;
+
+      // Копируем стили
+      [...document.styleSheets].forEach((s) => {
+        try {
+          const t = w.document.createElement("style");
+          t.textContent = [...s.cssRules].map((r) => r.cssText).join("");
+          w.document.head.appendChild(t);
+        } catch (e) { /* cross-origin, игнорируем */ }
+      });
+
+      w.document.body.className = document.body.className + " overlay";
+      const panel = $("panel");
+      const holder = w.document.createElement("div");
+      holder.id = "pip-holder";
       w.document.body.append(holder);
       holder.append(panel);
-      w.addEventListener("pagehide",()=>{
-        const main=document.querySelector("main");
-        if(main){main.after(panel)}else{document.body.insertBefore(panel,$("hint"))}
-        holder.remove();
-      });
-      b.textContent="Вернуть";
+      b.textContent = "Вернуть";
+
+      const restore = () => {
+        if (pipRestored) return;
+        pipRestored = true;
+        pipWindow = null;
+        const main = document.querySelector("main");
+        if (main) main.after(panel);
+        else document.body.insertBefore(panel, $("hint") || null);
+        if (holder.parentNode) holder.remove();
+        b.textContent = "Поверх игры";
+      };
+      w.addEventListener("pagehide", restore);
       return;
-    }catch(e){toast("PiP не доступен: "+e.message)}
+    } catch (e) {
+      toast("PiP недоступен: " + e.message, true);
+    }
   }
+
+  // Фолбэк: CSS-оверлей
   document.body.classList.toggle("overlay");
-  b.textContent=document.body.classList.contains("overlay")?"Обычный режим":"Поверх игры";
-  toast(document.body.classList.contains("overlay")?"Компактный режим (для оверлея над игрой используйте PowerToys Always On Top)":"Обычный режим");
+  const isOverlay = document.body.classList.contains("overlay");
+  b.textContent = isOverlay ? "Обычный режим" : "Поверх игры";
+  toast(isOverlay
+    ? "Компактный режим (для оверлея используйте PowerToys Always On Top)"
+    : "Обычный режим");
 };
+
+/* ============ Инициализация ============ */
+function init() {
+  renderHeader();
+  renderBody();
+  paint();
+  if (!storageAvailable) {
+    saveBadge.textContent = "⚠ localStorage недоступен";
+    saveBadge.classList.add("warn");
+  }
+  // При закрытии — финальное сохранение
+  window.addEventListener("beforeunload", () => {
+    clearTimeout(saveTimer);
+    save();
+  });
+}
+
+init();
 </script>
 </body>
 </html>
