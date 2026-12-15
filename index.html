@@ -62,11 +62,13 @@ header{
 }
 .badge.ok{color:var(--ok);border-color:#2a4a3a}
 .badge.warn{color:var(--warn);border-color:#4a3a1a}
+.badge.terr{color:#fca5a5;border-color:#6b2a2a}
 label.f{color:var(--mute);display:flex;align-items:center;gap:8px}
-select{
+select,input[type="text"]{
   background:#111830;color:var(--text);border:1px solid #2a3350;
   border-radius:6px;padding:9px 12px;font:inherit;min-width:136px;
 }
+input[type="text"]{min-width:120px}
 .chk{color:var(--text);cursor:pointer;display:flex;align-items:center;gap:8px}
 .chk input{width:15px;height:15px;accent-color:var(--accent)}
 .btn{
@@ -78,6 +80,7 @@ select{
 .btn.sec{background:#2a3350}
 .btn.sec:hover{background:#3a4468}
 .btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:6px 10px;font-size:12px;min-height:30px}
 :focus-visible{outline:2px solid #b46bff;outline-offset:2px}
 
 .panel{
@@ -128,6 +131,21 @@ td.n span[contenteditable="true"]{
   outline:2px solid var(--accent);background:#111830;
   padding:2px 6px;min-width:60px;cursor:text;
 }
+td.n .note-btn{
+  background:none;border:0;color:var(--warn);cursor:pointer;
+  font-size:13px;padding:0 2px;line-height:1;
+  opacity:.65;
+}
+td.n .note-btn:hover{opacity:1}
+td.n .note-btn.has{opacity:1;filter:drop-shadow(0 0 3px var(--warn))}
+.row-note{
+  font-size:10px;color:var(--warn);font-weight:400;
+  margin-top:2px;line-height:1.2;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+tr.selected td.n{box-shadow:inset 0 0 0 2px var(--accent)}
+tr.hidden{display:none}
+
 .cell{
   background:none;border:0;padding:0;cursor:pointer;border-radius:9px;
   width:var(--ic);height:var(--ic);margin:auto;display:block;
@@ -147,12 +165,25 @@ td.n span[contenteditable="true"]{
 }
 .cell:hover .ic{filter:grayscale(.3) brightness(.75)}
 .cell[aria-pressed="true"]:hover .ic{filter:brightness(1.1)}
-.cell .badge-note{
-  position:absolute;top:-4px;right:-4px;
-  background:var(--warn);color:#000;border-radius:8px;
-  font-size:9px;padding:0 4px;line-height:14px;font-weight:700;
-  pointer-events:none;
+.cell .timer-text{
+  position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);
+  background:rgba(0,0,0,.85);color:#fff;font-size:9px;
+  padding:0 3px;border-radius:3px;line-height:12px;
+  font-weight:700;pointer-events:none;white-space:nowrap;
+  font-variant-numeric:tabular-nums;
 }
+.cell .timer-ring{
+  position:absolute;inset:-3px;border-radius:10px;
+  pointer-events:none;
+  background:conic-gradient(var(--ok) var(--p,0%), transparent 0);
+  -webkit-mask:radial-gradient(circle, transparent 60%, #000 61%);
+  mask:radial-gradient(circle, transparent 60%, #000 61%);
+  opacity:0;transition:opacity .15s;
+}
+.cell[data-timer] .timer-ring{opacity:1}
+.cell[data-timer="done"] .ic{animation:flash 1s infinite}
+@keyframes flash{50%{filter:brightness(1.6)}}
+
 body.hl tr:hover td{background:rgba(124,47,214,.12)}
 body.hl tr:hover td.n{
   background:var(--c-fallback,#0c1020);
@@ -187,6 +218,55 @@ body.hl tr:hover td.n{
   padding:4px 10px;font:inherit;font-size:12px;cursor:pointer;
 }
 
+/* Модалка */
+.modal-back{
+  position:fixed;inset:0;background:rgba(0,0,0,.55);
+  display:none;align-items:center;justify-content:center;z-index:1000;
+  padding:16px;
+}
+.modal-back.show{display:flex}
+.modal{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:14px;padding:20px;max-width:560px;width:100%;
+  max-height:85vh;overflow-y:auto;
+  box-shadow:0 10px 40px rgba(0,0,0,.6);
+}
+.modal h3{margin:0 0 14px;font-size:15px}
+.modal .row{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.modal .row label{flex:1;min-width:120px;color:var(--mute);font-size:12px}
+.modal .row input[type="text"]{flex:2;min-width:160px}
+.modal .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+
+.hk-grid{
+  display:grid;grid-template-columns:1fr auto auto;gap:8px;
+  align-items:center;margin-bottom:8px;
+}
+.hk-grid .hk-name{font-size:12px;color:var(--text)}
+.hk-key{
+  background:#111830;border:1px solid #2a3350;border-radius:5px;
+  padding:4px 10px;font:12px/1.2 monospace;color:var(--text);
+  min-width:60px;text-align:center;
+}
+.hk-key.recording{
+  border-color:var(--accent);background:#2a1a3a;
+  animation:pulse 1s infinite;
+}
+@keyframes pulse{50%{opacity:.6}}
+
+/* Статистика */
+.stats-table{width:100%;border-collapse:collapse;font-size:12px}
+.stats-table th,.stats-table td{
+  padding:4px 8px;border-bottom:1px solid var(--line);
+  text-align:left;
+}
+.stats-table th{color:var(--mute);font-weight:600;font-size:11px}
+.stats-table td.num{text-align:right;font-variant-numeric:tabular-nums}
+.stats-table tr:hover{background:#161c30}
+
+/* Поиск */
+.search-wrap{display:flex;align-items:center;gap:6px}
+.search-wrap input{padding:7px 10px;min-width:100px;width:140px}
+
 @media(max-width:700px){
   header{padding:12px;gap:8px}
   .panel{margin:0 8px 16px;padding:16px 8px}
@@ -194,7 +274,7 @@ body.hl tr:hover td.n{
   th.g{width:150px}
   .leader{font-size:15px}
   .btn{padding:8px 12px;font-size:12px}
-  select{padding:7px 10px;min-width:110px}
+  select,input[type="text"]{padding:7px 10px;min-width:110px}
   .badge{font-size:10px;padding:4px 7px}
 }
 @media(max-width:480px){
@@ -214,6 +294,9 @@ body.hl tr:hover td.n{
   <span class="badge" id="leader-badge">Групповой лидер</span>
   <span class="badge" id="total-badge" title="Всего отмечено умений">0 / 0</span>
   <span class="badge" id="save-badge" title="Автосохранение">● сохранено</span>
+  <span class="search-wrap">
+    <input type="text" id="search" placeholder="🔍 поиск игрока" aria-label="Поиск игрока">
+  </span>
   <label class="f">Внешний вид:
     <select id="density" aria-label="Внешний вид">
       <option value="compact">Плотно</option>
@@ -223,7 +306,10 @@ body.hl tr:hover td.n{
   </label>
   <label class="chk"><input type="checkbox" id="hl"> Выделять строку</label>
   <label class="chk"><input type="checkbox" id="timers"> Таймеры</label>
+  <label class="chk"><input type="checkbox" id="sound" title="Звук при отметке и окончании таймера"> Звук</label>
   <button class="btn" id="over" type="button">Поверх игры</button>
+  <button class="btn sec" id="hk-btn" type="button" title="Переназначить горячие клавиши">Клавиши</button>
+  <button class="btn sec" id="stats-btn" type="button">Статистика</button>
   <button class="btn sec" id="exp" type="button">Экспорт</button>
   <button class="btn sec" id="imp" type="button">Импорт</button>
   <button class="btn sec" id="quick-rst" type="button" title="Сбросить все отметки (ники сохранятся)">Сброс отметок</button>
@@ -237,15 +323,60 @@ body.hl tr:hover td.n{
   </table>
 </main>
 <p class="hint" id="hint">
-  Нажмите на иконку, чтобы отметить умение. Нажмите на ник — переименовать (<kbd>Enter</kbd> сохранить, <kbd>Esc</kbd> отмена).
-  Двойной клик по заголовку — сбросить столбец. <kbd>Ctrl</kbd>+<kbd>Z</kbd> — отмена последнего действия.
-  Стрелки — навигация по ячейкам.
+  Клик по иконке — отметить умение. Клик по нику — переименовать (<kbd>Enter</kbd>/<kbd>Esc</kbd>).
+  Клик по строке (вне ника) — выбрать игрока для горячих клавиш. <kbd>1</kbd>–<kbd>8</kbd> — отметить умение у выбранного игрока.
+  <kbd>Tab</kbd> — следующий игрок. Двойной клик по заголовку — сбросить столбец. <kbd>Ctrl</kbd>+<kbd>Z</kbd> — отмена.
+  📝 — заметка к игроку. Клавиши переназначаются кнопкой «Клавиши».
 </p>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="undo-bar" id="undo-bar">
   <span id="undo-text"></span>
   <button id="undo-btn" type="button">Отменить</button>
 </div>
+
+<!-- Модалка: заметка -->
+<div class="modal-back" id="note-modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="note-title">
+    <h3 id="note-title">Заметка к игроку</h3>
+    <div class="row">
+      <input type="text" id="note-input" placeholder="Например: стоит на куполе, без саблима..." maxlength="120">
+    </div>
+    <div class="actions">
+      <button class="btn sec sm" id="note-clear" type="button">Очистить</button>
+      <button class="btn sec sm" id="note-cancel" type="button">Отмена</button>
+      <button class="btn sm" id="note-save" type="button">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Модалка: горячие клавиши -->
+<div class="modal-back" id="hk-modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="hk-title">
+    <h3 id="hk-title">Горячие клавиши</h3>
+    <p style="color:var(--mute);font-size:12px;margin:0 0 12px">
+      Нажмите «Записать» и затем нужную клавишу на клавиатуре. Поддерживаются цифры, буквы, F1–F12, знаки.
+    </p>
+    <div id="hk-grid"></div>
+    <div class="actions">
+      <button class="btn sec sm" id="hk-reset" type="button">Сбросить по умолчанию</button>
+      <button class="btn sm" id="hk-close" type="button">Готово</button>
+    </div>
+  </div>
+</div>
+
+<!-- Модалка: статистика -->
+<div class="modal-back" id="stats-modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="stats-title">
+    <h3 id="stats-title">Статистика сессии</h3>
+    <div id="stats-body"></div>
+    <div class="actions">
+      <button class="btn sec sm" id="stats-csv" type="button">Экспорт CSV</button>
+      <button class="btn sec sm" id="stats-clear" type="button">Сбросить статистику</button>
+      <button class="btn sm" id="stats-close" type="button">Закрыть</button>
+    </div>
+  </div>
+</div>
+
 <script>
 "use strict";
 
@@ -271,33 +402,58 @@ const PL = [
 ];
 
 const KEY = "chargy:v1";
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
+
+const DEFAULT_HOTKEYS = (() => {
+  const o = {};
+  for (let i = 0; i < 8; i++) o[i] = String(i + 1);
+  return o;
+})();
+
 const DEFAULT_STATE = {
   version: SCHEMA_VERSION,
   on: {},
   names: {},
   notes: {},
+  timers: {},   // ключ "r:c" -> timestamp окончания (ms)
+  hotkeys: { ...DEFAULT_HOTKEYS },
+  stats: {},    // ключ "r:c" -> счётчик нажатий за сессию
   leader: "Хрен Его Знает х50",
   density: "compact",
   hl: false,
-  timers: false,
+  showTimers: false,
+  sound: false,
 };
 
 /* ============ Состояние ============ */
 function migrate(raw) {
   const st = { ...DEFAULT_STATE, ...(raw || {}) };
   st.version = SCHEMA_VERSION;
+
   if (typeof st.on !== "object" || !st.on) st.on = {};
   for (const k of Object.keys(st.on)) {
-    if (typeof st.on[k] !== "boolean") { delete st.on[k]; continue; }
-    if (!/^\d+:\d+$/.test(k)) delete st.on[k];
+    if (typeof st.on[k] !== "boolean" || !/^\d+:\d+$/.test(k)) delete st.on[k];
   }
   if (typeof st.names !== "object" || !st.names) st.names = {};
   if (typeof st.notes !== "object" || !st.notes) st.notes = {};
+  if (typeof st.timers !== "object" || !st.timers) st.timers = {};
+  for (const k of Object.keys(st.timers)) {
+    const v = st.timers[k];
+    if (typeof v !== "number" || !isFinite(v)) delete st.timers[k];
+  }
+  if (typeof st.stats !== "object" || !st.stats) st.stats = {};
+  for (const k of Object.keys(st.stats)) {
+    if (typeof st.stats[k] !== "number") delete st.stats[k];
+  }
+  if (typeof st.hotkeys !== "object" || !st.hotkeys) st.hotkeys = { ...DEFAULT_HOTKEYS };
+  for (let i = 0; i < SK.length; i++) {
+    if (typeof st.hotkeys[i] !== "string" || !st.hotkeys[i]) st.hotkeys[i] = String(i + 1);
+  }
   if (typeof st.leader !== "string") st.leader = DEFAULT_STATE.leader;
   if (!["compact", "", "roomy"].includes(st.density)) st.density = "compact";
   st.hl = !!st.hl;
-  st.timers = !!st.timers;
+  st.showTimers = !!st.showTimers;
+  st.sound = !!st.sound;
   return st;
 }
 
@@ -321,6 +477,7 @@ try {
 /* ============ Утилиты ============ */
 const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const now = () => Date.now();
 
 const saveBadge = $("save-badge");
 let saveTimer = null;
@@ -348,7 +505,6 @@ function markDirty() {
 }
 
 function toast(msg, isError) {
-  // основной документ
   const t = $("toast");
   if (t) {
     t.textContent = msg;
@@ -357,7 +513,6 @@ function toast(msg, isError) {
     clearTimeout(t._t);
     t._t = setTimeout(() => t.classList.remove("show"), 2400);
   }
-  // PiP-окно
   const pipWin = window.documentPictureInPicture && window.documentPictureInPicture.window;
   if (pipWin && pipWin.document) {
     let pt = pipWin.document.getElementById("pip-toast");
@@ -375,6 +530,42 @@ function toast(msg, isError) {
   }
 }
 
+/* ============ Звук (WebAudio, без файлов) ============ */
+let audioCtx = null;
+function getAudio() {
+  if (!audioCtx) {
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    } catch (e) { return null; }
+  }
+  if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+  return audioCtx;
+}
+function beep(freq, dur, vol, type) {
+  if (!st.sound) return;
+  const ctx = getAudio();
+  if (!ctx) return;
+  const o = ctx.createOscillator();
+  const g = ctx.createGain();
+  o.type = type || "sine";
+  o.frequency.value = freq;
+  g.gain.value = vol == null ? 0.08 : vol;
+  o.connect(g);
+  g.connect(ctx.destination);
+  const t = ctx.currentTime;
+  g.gain.setValueAtTime(g.gain.value, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.start(t);
+  o.stop(t + dur);
+}
+function soundClick()   { beep(880, 0.05, 0.04, "square"); }
+function soundWarn()    { beep(1200, 0.12, 0.08, "sine"); }
+function soundDone() {
+  // два «дзынька»
+  beep(1600, 0.15, 0.09, "sine");
+  setTimeout(() => beep(1200, 0.2, 0.09, "sine"), 150);
+}
+
 /* ============ Undo ============ */
 const undoStack = [];
 const undoBar = $("undo-bar");
@@ -387,35 +578,23 @@ function pushUndo(label, restore) {
   if (undoStack.length > 20) undoStack.shift();
   showUndoBar(label);
 }
-
 function showUndoBar(label) {
   undoText.textContent = "↶ " + label;
   undoBar.classList.add("show");
   clearTimeout(undoHideTimer);
   undoHideTimer = setTimeout(() => undoBar.classList.remove("show"), 4000);
 }
-
 function undo() {
   const u = undoStack.pop();
   if (!u) { toast("Нечего отменять"); return; }
   u.restore();
   save();
   paint();
+  renderTimers();
   undoBar.classList.remove("show");
   toast("Отменено: " + u.label);
 }
-
 undoBtn.onclick = undo;
-
-document.addEventListener("keydown", (e) => {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !e.shiftKey) {
-    // не мешать редактированию текста
-    const tag = document.activeElement && document.activeElement.tagName;
-    if (tag === "INPUT" || tag === "TEXTAREA" || (document.activeElement && document.activeElement.isContentEditable)) return;
-    e.preventDefault();
-    undo();
-  }
-});
 
 /* ============ Рендер ============ */
 function renderHeader() {
@@ -423,10 +602,11 @@ function renderHeader() {
     "<tr><th class='g'>Разрядки:</th>" +
     SK.map((s, i) => {
       const label = s[2] ? `≈${Math.round(s[2] / 60 * 10) / 10}м` : "";
+      const hk = st.hotkeys[i] ? `<span class="timer-hint">клавиша ${escapeHtml(st.hotkeys[i])}</span>` : "";
       return `<th data-col="${i}" title="Двойной клик — сбросить столбец">
         <div class="hi" style="--h:${s[2]}">${s[1]}</div>
-        ${s[0]}
-        ${st.timers && label ? `<span class="timer-hint">${label}</span>` : ""}
+        ${escapeHtml(s[0])}
+        ${st.showTimers && label ? `<span class="timer-hint">${label}</span>` : hk}
       </th>`;
     }).join("") +
     "</tr>";
@@ -436,19 +616,24 @@ function renderBody() {
   $("body").innerHTML = PL.map((p, r) => {
     const name = st.names[r] || p[0];
     const c = `hsl(${p[2]} 70% 62%)`;
-    const fallback = "#0c1020";
+    const note = st.notes[r] || "";
+    const hasNote = !!note;
     return `<tr data-row="${r}">
-      <td class="n" style="--c:${c};--c-fallback:${fallback}">
+      <td class="n" style="--c:${c};--c-fallback:#0c1020">
         <div class="w">
           <span data-name="${r}" tabindex="0" role="button" title="Переименовать">${escapeHtml(name)}</span>
+          <button class="note-btn ${hasNote ? "has" : ""}" data-note-row="${r}" title="Заметка">📝</button>
           <b data-count="${r}" title="Отмечено умений">0</b>
         </div>
+        ${hasNote ? `<div class="row-note" title="${escapeHtml(note)}">${escapeHtml(note)}</div>` : ""}
       </td>` +
       SK.map((s, i) =>
         `<td><button class="cell" data-k="${r}:${i}" data-r="${r}" data-c="${i}"
           aria-pressed="false"
           aria-label="${escapeHtml(name)}: ${escapeHtml(s[0])}">
           <div class="ic" style="--h:${s[2]}">${s[1]}</div>
+          <div class="timer-ring"></div>
+          <div class="timer-text" hidden></div>
         </button></td>`
       ).join("") +
       "</tr>";
@@ -467,8 +652,14 @@ function paint() {
   });
   document.querySelectorAll("[data-name]").forEach((n) => {
     const v = st.names[n.dataset.name];
-    if (v) n.textContent = v;
-    else n.textContent = PL[+n.dataset.name][0];
+    n.textContent = v || PL[+n.dataset.name][0];
+  });
+  // Заметки на кнопках
+  document.querySelectorAll(".note-btn").forEach((b) => {
+    const r = b.dataset.noteRow;
+    const note = st.notes[r];
+    b.classList.toggle("has", !!note);
+    b.title = note ? "Заметка: " + note : "Добавить заметку";
   });
   $("leader").textContent = st.leader;
   document.body.classList.remove("compact", "roomy");
@@ -476,8 +667,10 @@ function paint() {
   $("density").value = st.density;
   document.body.classList.toggle("hl", st.hl);
   $("hl").checked = st.hl;
-  $("timers").checked = st.timers;
+  $("timers").checked = st.showTimers;
+  $("sound").checked = st.sound;
   updateCounts();
+  applySearch();
 }
 
 function updateCounts() {
@@ -493,7 +686,94 @@ function updateCounts() {
   if (totalBadge) totalBadge.textContent = `${total} / ${PL.length * SK.length}`;
 }
 
+/* ============ Таймеры ============ */
+let timerTick = null;
+const doneSound = new Set(); // ключи, по которым уже проиграли "дзынь"
+
+function setTimer(k, seconds) {
+  if (!seconds || seconds <= 0) return;
+  st.timers[k] = now() + seconds * 1000;
+  doneSound.delete(k);
+  markDirty();
+}
+
+function clearTimer(k) {
+  delete st.timers[k];
+  doneSound.delete(k);
+  markDirty();
+}
+
+function fmtTimer(ms) {
+  if (ms <= 0) return "0:00";
+  const total = Math.ceil(ms / 1000);
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return m + ":" + String(s).padStart(2, "0");
+}
+
+function renderTimers() {
+  if (!st.showTimers) {
+    // скрыть все
+    document.querySelectorAll(".cell").forEach((c) => {
+      c.removeAttribute("data-timer");
+      const t = c.querySelector(".timer-text");
+      if (t) t.hidden = true;
+      const ring = c.querySelector(".timer-ring");
+      if (ring) ring.style.setProperty("--p", "0%");
+    });
+    return;
+  }
+  const t = now();
+  document.querySelectorAll(".cell").forEach((c) => {
+    const k = c.dataset.k;
+    const end = st.timers[k];
+    const tt = c.querySelector(".timer-text");
+    const ring = c.querySelector(".timer-ring");
+    if (!end || end <= t) {
+      c.removeAttribute("data-timer");
+      if (tt) tt.hidden = true;
+      if (ring) ring.style.setProperty("--p", "0%");
+      if (end && end <= t && !doneSound.has(k)) {
+        // только что истёк
+        doneSound.add(k);
+        c.setAttribute("data-timer", "done");
+        if (tt) { tt.hidden = false; tt.textContent = "0:00"; }
+        if (ring) ring.style.setProperty("--p", "100%");
+        soundDone();
+      }
+      return;
+    }
+    // активен
+    const totalMs = end - t;
+    const r = +c.dataset.r, ci = +c.dataset.c;
+    const skill = SK[ci];
+    const fullMs = skill[2] * 1000;
+    const pct = clamp((1 - totalMs / fullMs) * 100, 0, 100);
+    c.setAttribute("data-timer", "run");
+    if (tt) {
+      tt.hidden = false;
+      tt.textContent = fmtTimer(totalMs);
+    }
+    if (ring) ring.style.setProperty("--p", pct.toFixed(1) + "%");
+    // бип за 10 сек
+    if (totalMs <= 10000 && totalMs > 9000 && !doneSound.has(k + ":warn")) {
+      doneSound.add(k + ":warn");
+      soundWarn();
+    }
+  });
+}
+
+function startTimerLoop() {
+  if (timerTick) return;
+  timerTick = setInterval(() => {
+    if (!st.showTimers) { renderTimers(); return; }
+    renderTimers();
+  }, 250);
+}
+
 /* ============ Обработчики ============ */
+let selectedRow = null;
+
 $("body").addEventListener("click", (e) => {
   const c = e.target.closest(".cell");
   if (c) {
@@ -501,8 +781,33 @@ $("body").addEventListener("click", (e) => {
     const next = !st.on[k];
     st.on[k] = next;
     c.setAttribute("aria-pressed", next);
+    // счётчик статистики: считаем только постановки
+    if (next) {
+      st.stats[k] = (st.stats[k] || 0) + 1;
+      const col = +c.dataset.c;
+      const skill = SK[col];
+      if (st.showTimers && skill[2]) setTimer(k, skill[2]);
+      soundClick();
+    } else {
+      clearTimer(k);
+    }
     markDirty();
     updateCounts();
+    return;
+  }
+  // заметка
+  const nb = e.target.closest(".note-btn");
+  if (nb) {
+    const r = +nb.dataset.noteRow;
+    openNoteModal(r);
+    return;
+  }
+  // выбор строки
+  const tr = e.target.closest("tr[data-row]");
+  if (tr && !e.target.closest("span[data-name]")) {
+    selectedRow = +tr.dataset.row;
+    document.querySelectorAll("tr.selected").forEach((x) => x.classList.remove("selected"));
+    tr.classList.add("selected");
     return;
   }
 });
@@ -513,7 +818,6 @@ $("body").addEventListener("click", (e) => {
   if (!n || n.isContentEditable) return;
   startEditNick(n);
 });
-
 $("body").addEventListener("keydown", (e) => {
   const n = e.target.closest && e.target.closest("[data-name]");
   if (n && (e.key === "Enter" || e.key === " ")) {
@@ -550,7 +854,6 @@ function startEditNick(n) {
       n.textContent = original;
     }
   };
-
   const onBlur = () => { finish(true); n.removeEventListener("blur", onBlur); };
   n.addEventListener("blur", onBlur, { once: true });
   n.addEventListener("keydown", function onKey(ev) {
@@ -571,7 +874,6 @@ $("leader").addEventListener("click", () => {
   const sel = window.getSelection();
   sel.removeAllRanges();
   sel.addRange(range);
-
   const finish = (commit) => {
     el.contentEditable = "false";
     const v = commit ? el.textContent.trim().slice(0, 24) : "";
@@ -585,7 +887,6 @@ $("leader").addEventListener("click", () => {
       el.textContent = original;
     }
   };
-
   el.addEventListener("blur", () => finish(true), { once: true });
   el.addEventListener("keydown", function onKey(ev) {
     if (ev.key === "Enter") { ev.preventDefault(); el.blur(); }
@@ -593,7 +894,7 @@ $("leader").addEventListener("click", () => {
   }, { once: true });
 });
 
-// Сброс столбца двойным кликом
+// Сброс столбца
 $("head").addEventListener("dblclick", (e) => {
   const th = e.target.closest("[data-col]");
   if (!th) return;
@@ -602,36 +903,130 @@ $("head").addEventListener("dblclick", (e) => {
   let count = 0;
   PL.forEach((_, r) => {
     const k = r + ":" + col;
-    if (st.on[k]) { backup[k] = true; delete st.on[k]; count++; }
+    if (st.on[k]) { backup[k] = true; delete st.on[k]; }
+    if (st.timers[k]) delete st.timers[k];
+    count++;
   });
-  if (count === 0) { toast("Столбец уже пуст"); return; }
-  pushUndo(`сброс столбца «${SK[col][0]}» (${count})`, () => {
+  const realCount = Object.keys(backup).length;
+  if (realCount === 0) { toast("Столбец уже пуст"); return; }
+  pushUndo(`сброс столбца «${SK[col][0]}» (${realCount})`, () => {
     Object.assign(st.on, backup);
   });
   markDirty();
   paint();
-  toast(`Сброшено ${count} отметок в «${SK[col][0]}»`);
+  renderTimers();
+  toast(`Сброшено ${realCount} отметок в «${SK[col][0]}»`);
 });
 
-// Плотность / выделение / таймеры
-$("density").onchange = (e) => {
-  st.density = e.target.value;
-  paint();
-  save();
-};
-$("hl").onchange = (e) => {
-  st.hl = e.target.checked;
-  paint();
-  save();
-};
+// Настройки
+$("density").onchange = (e) => { st.density = e.target.value; paint(); save(); };
+$("hl").onchange = (e) => { st.hl = e.target.checked; paint(); save(); };
 $("timers").onchange = (e) => {
-  st.timers = e.target.checked;
+  st.showTimers = e.target.checked;
   renderHeader();
-  paint();
+  renderTimers();
+  save();
+};
+$("sound").onchange = (e) => {
+  st.sound = e.target.checked;
+  if (st.sound) soundClick();
   save();
 };
 
-/* ============ Клавиатурная навигация ============ */
+// Поиск
+function applySearch() {
+  const q = ($("search").value || "").trim().toLowerCase();
+  document.querySelectorAll("tr[data-row]").forEach((tr) => {
+    const r = +tr.dataset.row;
+    const name = (st.names[r] || PL[r][0]).toLowerCase();
+    tr.classList.toggle("hidden", q && !name.includes(q));
+  });
+}
+$("search").addEventListener("input", applySearch);
+
+/* ============ Горячие клавиши ============ */
+function findSkillByKey(key) {
+  for (let i = 0; i < SK.length; i++) {
+    if (st.hotkeys[i] === key) return i;
+  }
+  return -1;
+}
+
+function handleHotkey(e) {
+  // не мешать полям ввода и модалкам
+  const tag = (e.target && e.target.tagName) || "";
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+  if (e.target && e.target.isContentEditable) return;
+  if (document.querySelector(".modal-back.show")) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+  if (e.key === "Tab" && selectedRow !== null) {
+    e.preventDefault();
+    const dir = e.shiftKey ? -1 : 1;
+    const visible = [...document.querySelectorAll("tr[data-row]:not(.hidden)")];
+    if (!visible.length) return;
+    const idx = visible.findIndex((tr) => +tr.dataset.row === selectedRow);
+    const next = visible[(idx + dir + visible.length) % visible.length];
+    selectedRow = +next.dataset.row;
+    document.querySelectorAll("tr.selected").forEach((x) => x.classList.remove("selected"));
+    next.classList.add("selected");
+    return;
+  }
+
+  if (e.key === "Escape") {
+    document.querySelectorAll("tr.selected").forEach((x) => x.classList.remove("selected"));
+    selectedRow = null;
+    return;
+  }
+
+  const idx = findSkillByKey(e.key);
+  if (idx < 0) return;
+  // если фокус на конкретной ячейке — используем её
+  const active = document.activeElement;
+  let r = selectedRow;
+  if (active && active.classList.contains("cell")) {
+    r = +active.dataset.r;
+  }
+  if (r === null || r === undefined) {
+    toast("Выберите строку (клик по нику/строке) или кликните по ячейке", true);
+    return;
+  }
+  // защита от невидимых
+  if (document.querySelector(`tr[data-row="${r}"]`).classList.contains("hidden")) return;
+
+  e.preventDefault();
+  const k = r + ":" + idx;
+  const cell = document.querySelector(`.cell[data-k="${k}"]`);
+  if (!cell) return;
+  const next = !st.on[k];
+  st.on[k] = next;
+  cell.setAttribute("aria-pressed", next);
+  if (next) {
+    st.stats[k] = (st.stats[k] || 0) + 1;
+    if (st.showTimers && SK[idx][2]) setTimer(k, SK[idx][2]);
+    soundClick();
+  } else {
+    clearTimer(k);
+  }
+  markDirty();
+  updateCounts();
+  renderTimers();
+}
+
+document.addEventListener("keydown", handleHotkey);
+
+// Ctrl+Z — отдельно
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !e.shiftKey) {
+    const tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || (e.target && e.target.isContentEditable)) return;
+    if (document.querySelector(".modal-back.show")) return;
+    e.preventDefault();
+    undo();
+  }
+});
+
+// Стрелки по ячейкам
 document.addEventListener("keydown", (e) => {
   if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) return;
   const active = document.activeElement;
@@ -647,6 +1042,190 @@ document.addEventListener("keydown", (e) => {
   const next = document.querySelector(`.cell[data-k="${nr}:${nc}"]`);
   if (next) next.focus();
 });
+
+/* ============ Модалка: заметка ============ */
+let noteRow = null;
+function openNoteModal(r) {
+  noteRow = r;
+  const name = st.names[r] || PL[r][0];
+  $("note-title").textContent = "Заметка: " + name;
+  $("note-input").value = st.notes[r] || "";
+  $("note-modal").classList.add("show");
+  setTimeout(() => $("note-input").focus(), 30);
+}
+function closeNoteModal() {
+  $("note-modal").classList.remove("show");
+  noteRow = null;
+}
+$("note-cancel").onclick = closeNoteModal;
+$("note-clear").onclick = () => {
+  if (noteRow === null) return;
+  delete st.notes[noteRow];
+  markDirty();
+  closeNoteModal();
+  renderBody();
+  paint();
+};
+$("note-save").onclick = () => {
+  if (noteRow === null) return;
+  const v = $("note-input").value.trim().slice(0, 120);
+  const prev = st.notes[noteRow];
+  const rowToSave = noteRow;
+  if (v) st.notes[rowToSave] = v; else delete st.notes[rowToSave];
+  pushUndo("заметка игрока", () => {
+    if (prev === undefined) delete st.notes[rowToSave];
+    else st.notes[rowToSave] = prev;
+  });
+  markDirty();
+  closeNoteModal();
+  renderBody();
+  paint();
+};
+$("note-input").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { e.preventDefault(); $("note-save").click(); }
+  if (e.key === "Escape") { e.preventDefault(); closeNoteModal(); }
+});
+$("note-modal").addEventListener("click", (e) => {
+  if (e.target === $("note-modal")) closeNoteModal();
+});
+
+/* ============ Модалка: горячие клавиши ============ */
+let recordingIdx = null;
+let recordingHandler = null;
+
+function renderHkGrid() {
+  const grid = $("hk-grid");
+  grid.innerHTML = "";
+  SK.forEach((s, i) => {
+    const row = document.createElement("div");
+    row.className = "hk-grid";
+    row.innerHTML = `
+      <span class="hk-name">${escapeHtml(s[0])}</span>
+      <span class="hk-key" data-hk-key="${i}">${escapeHtml(st.hotkeys[i] || "—")}</span>
+      <button class="btn sec sm" data-hk-rec="${i}" type="button">Записать</button>
+    `;
+    grid.append(row);
+  });
+  grid.querySelectorAll("[data-hk-rec]").forEach((btn) => {
+    btn.onclick = () => startRecording(+btn.dataset.hkRec);
+  });
+}
+
+function startRecording(i) {
+  if (recordingHandler) document.removeEventListener("keydown", recordingHandler, true);
+  recordingIdx = i;
+  // пометить
+  document.querySelectorAll(".hk-key").forEach((k) => k.classList.remove("recording"));
+  const el = document.querySelector(`[data-hk-key="${i}"]`);
+  if (el) el.classList.add("recording");
+  const btn = document.querySelector(`[data-hk-rec="${i}"]`);
+  if (btn) btn.textContent = "Жми клавишу...";
+
+  recordingHandler = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const key = e.key;
+    // запрещаем некоторые
+    if (key === "Escape") { stopRecording(); return; }
+    if (["Shift", "Control", "Alt", "Meta"].includes(key)) return;
+    const prev = st.hotkeys[i];
+    // если эта клавиша уже назначена другому — поменяем
+    for (let j = 0; j < SK.length; j++) {
+      if (j !== i && st.hotkeys[j] === key) st.hotkeys[j] = prev || String(j + 1);
+    }
+    st.hotkeys[i] = key;
+    markDirty();
+    stopRecording();
+    renderHkGrid();
+    renderHeader();
+    toast(`«${SK[i][0]}» → ${key}`);
+  };
+  document.addEventListener("keydown", recordingHandler, true);
+}
+
+function stopRecording() {
+  if (recordingHandler) {
+    document.removeEventListener("keydown", recordingHandler, true);
+    recordingHandler = null;
+  }
+  recordingIdx = null;
+  renderHkGrid();
+}
+
+$("hk-btn").onclick = () => {
+  renderHkGrid();
+  $("hk-modal").classList.add("show");
+};
+$("hk-close").onclick = () => {
+  if (recordingHandler) stopRecording();
+  $("hk-modal").classList.remove("show");
+};
+$("hk-reset").onclick = () => {
+  st.hotkeys = { ...DEFAULT_HOTKEYS };
+  markDirty();
+  renderHkGrid();
+  renderHeader();
+  toast("Клавиши сброшены по умолчанию");
+};
+$("hk-modal").addEventListener("click", (e) => {
+  if (e.target === $("hk-modal")) $("hk-close").click();
+});
+
+/* ============ Модалка: статистика ============ */
+function renderStats() {
+  const body = $("stats-body");
+  const rows = [];
+  PL.forEach((p, r) => {
+    const name = st.names[r] || p[0];
+    SK.forEach((s, i) => {
+      const c = st.stats[r + ":" + i] || 0;
+      if (c > 0) rows.push({ name, skill: s[0], count: c });
+    });
+  });
+  if (!rows.length) {
+    body.innerHTML = `<p style="color:var(--mute);font-size:12px">Пока нет нажатий за сессию.</p>`;
+    return;
+  }
+  rows.sort((a, b) => b.count - a.count);
+  body.innerHTML = `<table class="stats-table">
+    <thead><tr><th>Игрок</th><th>Умение</th><th style="text-align:right">Нажатий</th></tr></thead>
+    <tbody>${rows.map((x) => `
+      <tr><td>${escapeHtml(x.name)}</td><td>${escapeHtml(x.skill)}</td><td class="num">${x.count}</td></tr>
+    `).join("")}</tbody>
+  </table>`;
+}
+$("stats-btn").onclick = () => {
+  renderStats();
+  $("stats-modal").classList.add("show");
+};
+$("stats-close").onclick = () => $("stats-modal").classList.remove("show");
+$("stats-modal").addEventListener("click", (e) => {
+  if (e.target === $("stats-modal")) $("stats-close").click();
+});
+$("stats-clear").onclick = () => {
+  if (!confirm("Сбросить статистику сессии?")) return;
+  st.stats = {};
+  markDirty();
+  renderStats();
+  toast("Статистика сброшена");
+};
+$("stats-csv").onclick = () => {
+  const lines = ["Игрок,Умение,Нажатий"];
+  PL.forEach((p, r) => {
+    const name = st.names[r] || p[0];
+    SK.forEach((s, i) => {
+      const c = st.stats[r + ":" + i] || 0;
+      if (c > 0) lines.push(`"${name}","${s[0]}",${c}`);
+    });
+  });
+  const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "chargy-stats-" + new Date().toISOString().slice(0, 10) + ".csv";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("CSV сохранён");
+};
 
 /* ============ Экспорт / импорт / сброс ============ */
 $("exp").onclick = () => {
@@ -679,12 +1258,9 @@ $("file").onchange = (e) => {
       const d = JSON.parse(reader.result);
       const next = migrate(d);
       const changed = countChanges(st.on, next.on);
-      const namesChanged = Object.keys(next.names).length;
       const ok = confirm(
         `Импорт изменит ${changed} отметок.\n` +
-        `Переименовано игроков: ${namesChanged}\n` +
-        `Лидер: ${next.leader}\n\n` +
-        `Применить? Текущее состояние будет перезаписано.`
+        `Лидер: ${next.leader}\n\nПрименить?`
       );
       if (!ok) return;
       const backup = JSON.parse(JSON.stringify(st));
@@ -694,6 +1270,7 @@ $("file").onchange = (e) => {
       renderHeader();
       renderBody();
       paint();
+      renderTimers();
       toast("Импорт применён");
     } catch (err) {
       console.error(err);
@@ -711,21 +1288,21 @@ function countChanges(a, b) {
   return n;
 }
 
-// Быстрый сброс отметок (ники сохраняются)
 $("quick-rst").onclick = () => {
-  const backup = JSON.parse(JSON.stringify(st.on));
+  const backup = JSON.parse(JSON.stringify({ on: st.on, timers: st.timers }));
   const count = Object.keys(st.on).filter((k) => st.on[k]).length;
   if (count === 0) { toast("Отметок нет"); return; }
   st.on = {};
-  pushUndo(`сброс ${count} отметок`, () => { st.on = backup; });
+  st.timers = {};
+  pushUndo(`сброс ${count} отметок`, () => { st.on = backup.on; st.timers = backup.timers; });
   save();
   paint();
+  renderTimers();
   toast(`Сброшено ${count} отметок (ники сохранены)`);
 };
 
-// Полный сброс
 $("rst").onclick = () => {
-  if (!confirm("Сбросить все отметки, ники и лидера?")) return;
+  if (!confirm("Сбросить все отметки, ники, заметки, таймеры, статистику и лидера?")) return;
   const backup = JSON.parse(JSON.stringify(st));
   st = migrate({});
   pushUndo("полный сброс", () => { st = backup; });
@@ -733,6 +1310,7 @@ $("rst").onclick = () => {
   renderHeader();
   renderBody();
   paint();
+  renderTimers();
   toast("Сброшено");
 };
 
@@ -742,31 +1320,19 @@ let pipRestored = false;
 
 $("over").onclick = async () => {
   const b = $("over");
-
-  // Если PiP уже открыт — закрываем
-  if (pipWindow && !pipWindow.closed) {
-    pipWindow.close();
-    return;
-  }
-
+  if (pipWindow && !pipWindow.closed) { pipWindow.close(); return; }
   if ("documentPictureInPicture" in window) {
     try {
-      const w = await documentPictureInPicture.requestWindow({
-        width: 760,
-        height: 420,
-      });
+      const w = await documentPictureInPicture.requestWindow({ width: 760, height: 420 });
       pipWindow = w;
       pipRestored = false;
-
-      // Копируем стили
       [...document.styleSheets].forEach((s) => {
         try {
           const t = w.document.createElement("style");
           t.textContent = [...s.cssRules].map((r) => r.cssText).join("");
           w.document.head.appendChild(t);
-        } catch (e) { /* cross-origin, игнорируем */ }
+        } catch (e) {}
       });
-
       w.document.body.className = document.body.className + " overlay";
       const panel = $("panel");
       const holder = w.document.createElement("div");
@@ -774,7 +1340,6 @@ $("over").onclick = async () => {
       w.document.body.append(holder);
       holder.append(panel);
       b.textContent = "Вернуть";
-
       const restore = () => {
         if (pipRestored) return;
         pipRestored = true;
@@ -791,8 +1356,6 @@ $("over").onclick = async () => {
       toast("PiP недоступен: " + e.message, true);
     }
   }
-
-  // Фолбэк: CSS-оверлей
   document.body.classList.toggle("overlay");
   const isOverlay = document.body.classList.contains("overlay");
   b.textContent = isOverlay ? "Обычный режим" : "Поверх игры";
@@ -806,11 +1369,12 @@ function init() {
   renderHeader();
   renderBody();
   paint();
+  renderTimers();
+  startTimerLoop();
   if (!storageAvailable) {
     saveBadge.textContent = "⚠ localStorage недоступен";
     saveBadge.classList.add("warn");
   }
-  // При закрытии — финальное сохранение
   window.addEventListener("beforeunload", () => {
     clearTimeout(saveTimer);
     save();
