@@ -95,14 +95,6 @@ td.n .cnt{color:var(--warn);font-size:11px;min-width:28px;text-align:right;flex-
 tr.me td.n{box-shadow:inset 0 0 0 2px var(--accent)}
 tr.me td.n .nm::after{content:" (я)";font-size:10px;color:var(--mute);font-weight:400}
 
-.pack-arrows{display:flex;gap:4px;margin-top:3px}
-.pack-arrows button{
-  background:#161c30;border:1px solid var(--line);color:var(--mute);
-  border-radius:3px;font-size:9px;line-height:1;
-  padding:1px 5px;cursor:pointer;opacity:.7;
-}
-.pack-arrows button:hover{opacity:1;color:var(--text);border-color:#3a4468}
-
 /* ============ КЛЕТКА: по умолчанию ЦВЕТНАЯ (есть), нажал — СЕРАЯ (отдал) ============ */
 .cell{
   background:none;border:0;padding:0;cursor:pointer;border-radius:9px;
@@ -213,7 +205,7 @@ body.pip .pip-clear{
 body.pip .pip-clear:hover{background:#9a3a3a}
 body.pip .pip-clear.confirm{background:#c88a00;width:auto;padding:0 8px;font-size:11px;font-weight:700}
 
-/* ============ PiP — все паки (таблица) ============ */
+/* ============ PiP — все паки ============ */
 body.pip-all{background:#0a0d1a;min-height:auto;padding:0;margin:0;overflow:hidden}
 body.pip-all header,body.pip-all .hint,body.pip-all .badge,body.pip-all #toast{display:none!important}
 body.pip-all .panel{margin:0;padding:6px;border-radius:0;background:#0a0d1a;overflow:hidden}
@@ -240,15 +232,6 @@ body.pip-all .pip-clear{
 }
 body.pip-all .pip-clear:hover{background:#9a3a3a}
 body.pip-all .pip-clear.confirm{background:#c88a00;width:auto;padding:0 8px;font-size:11px;font-weight:700}
-body.pip-all .pack-arrows{
-  display:inline-flex;gap:2px;margin:0 0 0 4px;vertical-align:middle;
-}
-body.pip-all .pack-arrows button{
-  background:#161c30;border:1px solid var(--line);color:var(--mute);
-  border-radius:3px;font-size:8px;line-height:1;
-  padding:1px 4px;cursor:pointer;opacity:.8;
-}
-body.pip-all .pack-arrows button:hover{opacity:1;color:var(--text);border-color:#3a4468}
 
 @media(max-width:700px){
   header{padding:10px 12px;gap:6px}
@@ -296,6 +279,7 @@ body.pip-all .pack-arrows button:hover{opacity:1;color:var(--text);border-color:
 <p class="hint" id="hint-text">
   Выбери себя в списке «Я» и подтверди PIN. Без PIN можно смотреть, но нельзя менять.<br>
   <b>По умолчанию все умения есть</b> (цветные). Клик по иконке — «отдал» (серая). Повторный — вернул (цветная).<br>
+  Порядок паков — перетаскиванием строки (лидер/админ).<br>
   <b>📌 Поверх игры</b> — только твой пак. <b>📌 Все паки</b> — вся таблица поверх игры.
 </p>
 
@@ -563,9 +547,6 @@ async function loadAll() {
     const { data: marks, error: mErr } = await sb.from("marks").select("*");
     if (mErr) throw mErr;
 
-    // ИНВЕРТИРОВАННАЯ ЛОГИКА:
-    // в state.marks храним только "отдал" (has_skill = false).
-    // Записи с has_skill = true — игнорируем (по умолчанию всё есть).
     state.marks = {};
     for (const m of marks || []) {
       if (m.has_skill === false) state.marks[`${m.player_id}:${m.skill_id}`] = true;
@@ -590,12 +571,8 @@ function subscribeRealtime() {
       const m = payload.new || payload.old;
       if (!m) return;
       const k = `${m.player_id}:${m.skill_id}`;
-      // отдал = has_skill false
-      if (payload.eventType === "DELETE" || m.has_skill === true) {
-        delete state.marks[k];
-      } else {
-        state.marks[k] = true;
-      }
+      if (payload.eventType === "DELETE" || m.has_skill === true) delete state.marks[k];
+      else state.marks[k] = true;
       updateCellVisual(m.player_id, m.skill_id);
       updateCounts();
       if (pipWin && pipWin._syncVisual) pipWin._syncVisual();
@@ -752,15 +729,10 @@ function renderBody() {
           <span class="nm">${escapeHtml(p.name)}</span>
           <span class="cnt" data-cnt="${p.id}">0/${SK.length}</span>
         </div>
-        ${canEditComposition() ? `
-        <div class="pack-arrows">
-          <button data-packmove="-1" data-packid="${p.id}" title="Выше">▴</button>
-          <button data-packmove="1" data-packid="${p.id}" title="Ниже">▾</button>
-        </div>` : ""}
       </td>
       ${skills.map(s => {
         const k = `${p.id}:${s.id}`;
-        const gave = !!state.marks[k]; // отдал = серый = aria-pressed true
+        const gave = !!state.marks[k];
         const canToggle = canAny && !state.loading;
         return `<td>
           <button class="cell" data-k="${k}" data-packid="${p.id}" data-skillid="${s.id}"
@@ -776,12 +748,6 @@ function renderBody() {
 
   $("body").querySelectorAll(".cell").forEach(btn => {
     btn.onclick = () => toggleMark(btn.dataset.packid, +btn.dataset.skillid);
-  });
-  $("body").querySelectorAll("[data-packmove]").forEach(btn => {
-    btn.onclick = (e) => {
-      e.stopPropagation();
-      movePack(+btn.dataset.packid, +btn.dataset.packmove);
-    };
   });
 
   setupDragAndDrop();
@@ -799,7 +765,6 @@ function updateCounts() {
   const packs = state.packs.filter(p => !p.hidden).sort((a,b)=>a.position-b.position);
   let grand = 0;
   packs.forEach(p => {
-    // "есть" = НЕ отдано
     let have = 0;
     SK.forEach(s => { if (!state.marks[`${p.id}:${s.id}`]) have++; });
     grand += have;
@@ -837,7 +802,7 @@ function renderAll() {
       (isAllPower()
         ? `У тебя <b>полные права</b> — можешь менять любой пак, состав, порядок и обнулять.`
         : `Ты — <b>${escapeHtml(state.me.nick)}</b> (пак <b>${escapeHtml(myPackName() || "—")}</b>). Можешь менять только свой пак.`) +
-      `<br><b>📌 Поверх игры</b> — только твой пак, <b>📌 Все паки</b> — вся таблица.`;
+      `<br>Порядок паков — перетаскиванием. <b>📌 Поверх игры</b> — только твой пак, <b>📌 Все паки</b> — вся таблица.`;
   }
 }
 
@@ -848,7 +813,6 @@ async function toggleMark(packId, skillId) {
   if (!state.verified) { toast("PIN не подтверждён — только просмотр", true); return; }
   if (!canEditPack(packId)) { toast("Можно менять только свой пак", true); return; }
   const k = `${packId}:${skillId}`;
-  // если сейчас "есть" (нет в state.marks) → отдаём (true); если "отдал" → возвращаем
   const wasGave = !!state.marks[k];
   const nextGave = !wasGave;
 
@@ -858,7 +822,6 @@ async function toggleMark(packId, skillId) {
   if (pipWin && pipWin._syncVisual) pipWin._syncVisual();
   if (pipAllWin && pipAllWin._syncVisual) pipAllWin._syncVisual();
 
-  // В Supabase: отдал = has_skill = false. Вернул = has_skill = true.
   const { error } = await sb.from("marks").upsert({
     player_id: packId, skill_id: skillId, has_skill: !nextGave,
   }, { onConflict: "player_id,skill_id" });
@@ -892,26 +855,6 @@ $("reset-order").onclick = () => {
   renderBody();
   toast("Порядок столбцов сброшен");
 };
-
-/* ============ ПЕРЕСТАНОВКА ПАКОВ ============ */
-async function movePack(packId, dir) {
-  if (!canEditComposition()) return;
-  const visible = state.packs.filter(p => !p.hidden).sort((a,b)=>a.position-b.position);
-  const i = visible.findIndex(p => p.id === packId);
-  const j = i + dir;
-  if (i < 0 || j < 0 || j >= visible.length) return;
-  [visible[i], visible[j]] = [visible[j], visible[i]];
-  const updates = visible.map((p, idx) => ({ id: p.id, position: idx }));
-  state.packs.forEach(p => {
-    const u = updates.find(x => x.id === p.id);
-    if (u) p.position = u.position;
-  });
-  renderBody();
-  for (const u of updates) {
-    await sb.from("players").update({ position: u.position }).eq("id", u.id);
-  }
-  if (pipAllWin && pipAllWin._syncVisual) pipAllWin._syncVisual();
-}
 
 /* ============ DRAG-AND-DROP ============ */
 let dragPackId = null;
@@ -1132,7 +1075,6 @@ $("exp-btn").onclick = () => {
     version: 7,
     exportedAt: new Date().toISOString(),
     packs: visible.map(p => ({ name: p.name, position: p.position, is_admin: p.is_admin })),
-    // экспортируем "отдано" (has_skill=false)
     gave: Object.fromEntries(
       Object.entries(state.marks).filter(([k, v]) => v)
         .map(([k]) => {
@@ -1176,7 +1118,6 @@ $("json-apply").onclick = async () => {
     if (insErr) throw insErr;
     const nameToId = Object.fromEntries(inserted.map(p => [p.name, p.id]));
     const markRows = [];
-    // поддержка нового формата (gave) и старого (marks)
     const gaveMap = data.gave || data.marks || {};
     for (const [key, val] of Object.entries(gaveMap)) {
       if (!val) continue;
@@ -1252,17 +1193,6 @@ function makePipClearButton(doc) {
   return clearBtn;
 }
 
-/* ============ ВСПОМОГАТЕЛЬНОЕ: стрелки ▴ ▾ в клоне ============ */
-function bindPackArrows(clone, pipRef) {
-  clone.querySelectorAll("[data-packmove]").forEach((btn) => {
-    btn.onclick = async (e) => {
-      e.stopPropagation();
-      await movePack(+btn.dataset.packid, +btn.dataset.packmove);
-      if (pipRef && pipRef._syncVisual) pipRef._syncVisual();
-    };
-  });
-}
-
 /* ============ PiP — только мой пак ============ */
 let pipWin = null;
 let pipReturned = false;
@@ -1294,7 +1224,7 @@ $("pip-btn").onclick = async () => {
       clone.querySelectorAll("#body tr").forEach((tr) => {
         if (tr.dataset.pack !== my.id) tr.remove();
       });
-      clone.querySelectorAll(".move, .pack-arrows").forEach((el) => el.remove());
+      clone.querySelectorAll(".move").forEach((el) => el.remove());
 
       if (canReset()) {
         const clearBtn = makePipClearButton(w.document);
@@ -1394,8 +1324,6 @@ $("pip-all-btn").onclick = async () => {
         btn.onclick = () => toggleMark(btn.dataset.packid, +btn.dataset.skillid);
       });
       syncDisabled();
-
-      bindPackArrows(clone, w);
 
       w._syncVisual = () => {
         clone.querySelectorAll(".cell").forEach((btn) => {
