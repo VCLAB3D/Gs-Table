@@ -21,28 +21,21 @@ body{
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px);
 }
-
 header{
   display:flex;flex-wrap:wrap;align-items:center;gap:10px;
   padding:14px 20px;border-bottom:1px solid var(--line);
 }
-.title{
-  font-size:16px;font-weight:700;color:#b46bff;margin-right:6px;
-  white-space:nowrap;
-}
-.who{
-  display:flex;align-items:center;gap:6px;color:var(--mute);font-size:12px;
-}
-select,input[type="text"]{
+.title{font-size:16px;font-weight:700;color:#b46bff;margin-right:6px;white-space:nowrap}
+.who{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:12px}
+select,input[type="text"],input[type="password"]{
   background:#111830;color:var(--text);border:1px solid #2a3350;
   border-radius:6px;padding:7px 10px;font:inherit;
 }
-select{min-width:140px}
-input[type="text"]{min-width:120px}
+select{min-width:150px}
+input[type="text"],input[type="password"]{min-width:120px}
 .badge{
   font-size:11px;color:var(--mute);background:#161c30;
-  border:1px solid var(--line);border-radius:4px;padding:4px 8px;
-  white-space:nowrap;
+  border:1px solid var(--line);border-radius:4px;padding:4px 8px;white-space:nowrap;
 }
 .badge.ok{color:var(--ok);border-color:#2a4a3a}
 .badge.warn{color:var(--warn);border-color:#4a3a1a}
@@ -71,30 +64,22 @@ th{
   padding:0 4px 10px;text-align:center;vertical-align:bottom;
   position:relative;min-width:76px;
 }
-th.g{
-  text-align:left;padding-left:10px;width:260px;font-weight:400;
-}
+th.g{text-align:left;padding-left:10px;width:260px;font-weight:400}
 th .hi{margin:0 auto 4px}
-th .move{
-  display:flex;justify-content:center;gap:4px;margin-top:4px;
-}
+th .move{display:flex;justify-content:center;gap:4px;margin-top:4px}
 th .move button{
   background:#161c30;border:1px solid var(--line);color:var(--mute);
-  border-radius:4px;font-size:10px;line-height:1;padding:3px 6px;
-  cursor:pointer;
+  border-radius:4px;font-size:10px;line-height:1;padding:3px 6px;cursor:pointer;
 }
 th .move button:hover{color:var(--text);border-color:#3a4468}
 
 .hi,.ic{
   width:var(--ic);height:var(--ic);border-radius:7px;
-  position:relative;overflow:hidden;
-  display:grid;place-items:center;
+  position:relative;overflow:hidden;display:grid;place-items:center;
   background:#0a0d1a;border:1px solid #2a3350;
   transition:filter .15s, box-shadow .15s, opacity .15s;
 }
-.hi img,.ic img{
-  width:100%;height:100%;object-fit:cover;display:block;border-radius:6px;
-}
+.hi img,.ic img{width:100%;height:100%;object-fit:cover;display:block;border-radius:6px}
 
 td{padding:0;text-align:center;height:var(--row)}
 td.n{
@@ -107,20 +92,14 @@ td.n .w{display:flex;justify-content:space-between;align-items:center;gap:8px}
 td.n .nm{color:var(--c, #ddd)}
 td.n .cnt{color:var(--warn);font-size:11px;min-width:34px;text-align:right}
 tr.me td.n{box-shadow:inset 0 0 0 2px var(--accent)}
-tr.me td.n .nm::after{
-  content:" (я)";font-size:10px;color:var(--mute);font-weight:400;
-}
+tr.me td.n .nm::after{content:" (я)";font-size:10px;color:var(--mute);font-weight:400}
 
 .cell{
   background:none;border:0;padding:0;cursor:pointer;border-radius:9px;
-  width:var(--ic);height:var(--ic);margin:auto;display:block;
-  position:relative;
+  width:var(--ic);height:var(--ic);margin:auto;display:block;position:relative;
 }
 .cell:disabled{cursor:not-allowed}
-.cell .ic{
-  filter:grayscale(1) brightness(.35);
-  opacity:.5;
-}
+.cell .ic{filter:grayscale(1) brightness(.35);opacity:.5}
 .cell:hover .ic{filter:grayscale(.6) brightness(.6);opacity:.8}
 .cell[aria-pressed="true"] .ic{
   filter:none;opacity:1;
@@ -130,20 +109,16 @@ tr.me td.n .nm::after{
 .cell[aria-pressed="true"]:hover .ic{filter:brightness(1.12)}
 .cell:disabled .ic{opacity:.35}
 .cell .check{
-  position:absolute;top:-4px;right:-4px;
-  width:16px;height:16px;border-radius:50%;
-  background:var(--ok);color:#052010;
-  font-size:11px;font-weight:900;line-height:16px;text-align:center;
+  position:absolute;top:-4px;right:-4px;width:16px;height:16px;border-radius:50%;
+  background:var(--ok);color:#052010;font-size:11px;font-weight:900;
+  line-height:16px;text-align:center;
   box-shadow:0 0 6px var(--ok), 0 1px 2px rgba(0,0,0,.6);
-  opacity:0;transform:scale(.5);
-  transition:opacity .15s, transform .15s;
+  opacity:0;transform:scale(.5);transition:opacity .15s, transform .15s;
   pointer-events:none;
 }
 .cell[aria-pressed="true"] .check{opacity:1;transform:scale(1)}
 
-.hint{
-  margin:0 20px 20px;color:var(--mute);font-size:11px;line-height:1.5;
-}
+.hint{margin:0 20px 20px;color:var(--mute);font-size:11px;line-height:1.5}
 
 .toast{
   position:fixed;left:50%;bottom:20px;transform:translateX(-50%);
@@ -157,25 +132,22 @@ tr.me td.n .nm::after{
 
 .modal-back{
   position:fixed;inset:0;background:rgba(0,0,0,.55);
-  display:none;align-items:center;justify-content:center;z-index:1000;
-  padding:16px;
+  display:none;align-items:center;justify-content:center;z-index:1000;padding:16px;
 }
 .modal-back.show{display:flex}
 .modal{
   background:var(--panel);border:1px solid var(--line);
   border-radius:14px;padding:20px;max-width:640px;width:100%;
-  max-height:85vh;overflow-y:auto;
-  box-shadow:0 10px 40px rgba(0,0,0,.6);
+  max-height:85vh;overflow-y:auto;box-shadow:0 10px 40px rgba(0,0,0,.6);
 }
 .modal h3{margin:0 0 12px;font-size:15px}
 .modal .row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.modal .row input[type="text"]{flex:1}
+.modal .row input{flex:1}
 .modal .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 .modal .list{display:flex;flex-direction:column;gap:6px}
 .modal .item{
-  display:flex;align-items:center;gap:8px;
-  padding:8px 10px;background:#111830;border:1px solid var(--line);
-  border-radius:8px;
+  display:flex;align-items:center;gap:8px;padding:8px 10px;
+  background:#111830;border:1px solid var(--line);border-radius:8px;
 }
 .modal .item .grow{flex:1;font-weight:600}
 .modal .item .tag{
@@ -188,22 +160,12 @@ textarea{
   border-radius:8px;padding:10px;font-family:monospace;font-size:12px;
   width:100%;height:260px;resize:vertical;
 }
+.pin-input{font-size:22px;letter-spacing:10px;text-align:center;width:100%;padding:10px}
+.pin-err{color:var(--err);font-size:12px;min-height:16px;margin-top:6px}
 
-/* ============ PiP — узкая полоска ============ */
-body.pip{
-  background:#0a0d1a;
-  min-height:auto;
-  padding:0;margin:0;
-  overflow:hidden;
-}
-body.pip header,
-body.pip .hint,
-body.pip .badge,
-body.pip #toast{display:none!important}
-body.pip .panel{
-  margin:0;padding:4px 4px 2px;border-radius:0;
-  background:#0a0d1a;overflow:hidden;
-}
+body.pip{background:#0a0d1a;min-height:auto;padding:0;margin:0;overflow:hidden}
+body.pip header,body.pip .hint,body.pip .badge,body.pip #toast{display:none!important}
+body.pip .panel{margin:0;padding:4px 4px 2px;border-radius:0;background:#0a0d1a;overflow:hidden}
 body.pip table{min-width:0;width:100%;border-spacing:0;margin:0}
 body.pip th{display:none}
 body.pip td{height:36px;padding:0 1px;vertical-align:middle}
@@ -216,30 +178,9 @@ body.pip td.n .nm{font-size:11px;line-height:1;color:var(--c, #ddd)}
 body.pip td.n .cnt{display:none}
 body.pip td.n .nm::after{content:""!important}
 body.pip td.n > div:not(.w){display:none}
-body.pip .cell,
-body.pip .cell .ic{width:28px;height:28px}
-body.pip .cell .ic{border-radius:6px}
-body.pip .cell .check{
-  width:11px;height:11px;line-height:11px;font-size:8px;
-  top:-2px;right:-2px;box-shadow:0 0 4px var(--ok);
-}
-body.pip .cell[aria-pressed="true"] .ic{
-  box-shadow:0 0 0 1px hsl(140 80% 65%), 0 0 6px hsl(140 90% 55% / .8);
-}
+body.pip .cell,body.pip .cell .ic{width:28px;height:28px}
+body.pip .cell .check{width:11px;height:11px;line-height:11px;font-size:8px;top:-2px;right:-2px}
 body.pip tr:not(.me){display:none}
-
-body.pip-fallback header,
-body.pip-fallback .hint{display:none}
-body.pip-fallback .panel{margin:6px;padding:6px}
-body.pip-fallback th.g{display:none}
-body.pip-fallback tr:not(.me){display:none}
-body.pip-fallback th{min-width:0;font-size:0;padding:0}
-body.pip-fallback th .move{display:none}
-body.pip-fallback th .hi{width:32px;height:32px}
-body.pip-fallback td.n{position:static;width:1%;white-space:nowrap}
-body.pip-fallback td.n .cnt{display:none}
-body.pip-fallback .cell,
-body.pip-fallback .cell .ic{width:30px;height:30px}
 
 @media(max-width:700px){
   header{padding:10px 12px;gap:6px}
@@ -259,6 +200,7 @@ body.pip-fallback .cell .ic{width:30px;height:30px}
     <span>Я:</span>
     <select id="whoami" aria-label="Выбрать свой ник"></select>
   </div>
+  <span class="badge" id="lock-badge">🔒 не подтверждён</span>
   <span class="badge" id="conn-badge">⏳ соединение…</span>
   <span class="badge" id="total-badge">0 / 0</span>
   <button class="btn" id="pip-btn" type="button">📌 Поверх игры</button>
@@ -279,13 +221,26 @@ body.pip-fallback .cell .ic{width:30px;height:30px}
 </main>
 
 <p class="hint" id="hint-text">
-  Клик по иконке — отметить «есть / нет». Серое — нет умения, цветное + ✓ — есть.<br>
-  Обычный игрок может менять только свой пак. Лидер и админ — любой пак.<br>
-  ◀ ▶ под иконками — переставить столбцы лично у себя. ↑ ↓ / drag — переставить строки (лидер/админ).<br>
-  <b>📌 Поверх игры</b> — узкая полоска только с твоим паком.
+  Выбери себя в списке «Я» и подтверди PIN. Без PIN можно смотреть, но нельзя менять.<br>
+  Серое — нет умения, цветное + ✓ — есть. ◀ ▶ — личный порядок столбцов.<br>
+  <b>📌 Поверх игры</b> — узкая полоска только с твоим паком (без PIN — только просмотр).
 </p>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- PIN modal -->
+<div class="modal-back" id="pin-modal">
+  <div class="modal" style="max-width:420px" role="dialog" aria-modal="true">
+    <h3 id="pin-title">Введите PIN</h3>
+    <p id="pin-desc" style="color:var(--mute);font-size:12px;margin:0 0 10px"></p>
+    <input type="password" id="pin-input" class="pin-input" inputmode="numeric" autocomplete="off" maxlength="6">
+    <div class="pin-err" id="pin-err"></div>
+    <div class="actions">
+      <button class="btn sec sm" id="pin-cancel" type="button">Отмена</button>
+      <button class="btn sm" id="pin-ok" type="button">Подтвердить</button>
+    </div>
+  </div>
+</div>
 
 <!-- Админка -->
 <div class="modal-back" id="admin-modal">
@@ -354,6 +309,8 @@ const DEFAULT_PACKS = [
 
 const LS_WHO = "chargy:v5:who";
 const LS_ORDER = "chargy:v5:colorder";
+const LS_VERIFIED = "chargy:v5:verified";   // {"nick":"AMG-POWER","exp":...}
+const LS_ATTEMPTS = "chargy:v5:attempts";   // {"count":N,"resetAt":ms}
 
 /* ============ SUPABASE ============ */
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -363,6 +320,7 @@ const state = {
   packs: [],
   marks: {},
   me: null,
+  verified: false,     // подтверждён ли PIN
   colOrder: SK.map(s => s.id),
   loading: true,
 };
@@ -384,6 +342,13 @@ function setConn(text, cls) {
   const b = $("conn-badge");
   b.textContent = text;
   b.className = "badge " + (cls || "");
+}
+
+function setLockBadge() {
+  const b = $("lock-badge");
+  if (!state.me) { b.textContent = "🔒 выбери себя"; b.className = "badge warn"; return; }
+  if (state.verified) { b.textContent = "🔓 " + state.me.nick; b.className = "badge ok"; }
+  else { b.textContent = "🔒 только просмотр"; b.className = "badge warn"; }
 }
 
 function saveWho(nick) {
@@ -411,14 +376,12 @@ function loadOrder() {
 
 function isLeader(nick) { return LEADERS.includes(nick); }
 
-/* ============ ПРАВА (ФИНАЛ) ============ */
-// Лидер или админ — может всё (отметки везде, состав, порядок, обнуление)
+/* ============ ПРАВА ============ */
 function isAllPower() {
-  return !!(state.me && state.me.isAdmin);
+  return !!(state.me && state.verified && state.me.isAdmin);
 }
-// Может менять отметки в паке packId
 function canEditPack(packId) {
-  if (!state.me) return false;
+  if (!state.me || !state.verified) return false;
   if (isAllPower()) return true;
   const my = myPack();
   return !!(my && my.id === packId);
@@ -436,6 +399,88 @@ function myPack() {
   if (!nm) return null;
   return state.packs.find(p => p.name === nm && !p.hidden) || null;
 }
+
+function findPackForNick(nick) {
+  if (!nick) return null;
+  if (NICK_TO_PACK[nick]) return state.packs.find(p => p.name === NICK_TO_PACK[nick]);
+  return state.packs.find(p => p.name === nick);
+}
+
+/* ============ PIN ============ */
+function pinKeyForNick(nick) {
+  return "pin:" + nick; // ключ для localStorage verified
+}
+
+function isVerifiedForNick(nick) {
+  try {
+    const raw = localStorage.getItem(LS_VERIFIED);
+    if (!raw) return false;
+    const obj = JSON.parse(raw);
+    return obj.nick === nick && obj.exp > Date.now();
+  } catch(e) { return false; }
+}
+function setVerifiedForNick(nick, days) {
+  try {
+    const exp = Date.now() + (days || 7) * 24 * 3600 * 1000;
+    localStorage.setItem(LS_VERIFIED, JSON.stringify({ nick, exp }));
+  } catch(e) {}
+}
+function clearVerified() {
+  try { localStorage.removeItem(LS_VERIFIED); } catch(e) {}
+}
+
+function getAttempts() {
+  try {
+    const raw = localStorage.getItem(LS_ATTEMPTS);
+    if (!raw) return { count: 0, resetAt: 0 };
+    const o = JSON.parse(raw);
+    if (!o || typeof o !== "object") return { count: 0, resetAt: 0 };
+    if (Date.now() >= (o.resetAt || 0)) return { count: 0, resetAt: 0 };
+    return o;
+  } catch(e) { return { count: 0, resetAt: 0 }; }
+}
+function bumpAttempts() {
+  const a = getAttempts();
+  const resetAt = Date.now() + 60 * 1000;
+  const next = { count: a.count + 1, resetAt };
+  try { localStorage.setItem(LS_ATTEMPTS, JSON.stringify(next)); } catch(e) {}
+  return next;
+}
+function resetAttempts() {
+  try { localStorage.removeItem(LS_ATTEMPTS); } catch(e) {}
+}
+
+let pinModalResolve = null;
+function askPin(opts) {
+  return new Promise((resolve) => {
+    pinModalResolve = resolve;
+    $("pin-title").textContent = opts.title;
+    $("pin-desc").textContent = opts.desc || "";
+    $("pin-err").textContent = "";
+    $("pin-input").value = "";
+    $("pin-modal").classList.add("show");
+    setTimeout(() => $("pin-input").focus(), 50);
+  });
+}
+function closePinModal(ok, value) {
+  $("pin-modal").classList.remove("show");
+  if (pinModalResolve) {
+    const r = pinModalResolve; pinModalResolve = null;
+    r({ ok, value });
+  }
+}
+$("pin-cancel").onclick = () => closePinModal(false);
+$("pin-ok").onclick = () => {
+  const v = $("pin-input").value.trim();
+  closePinModal(true, v);
+};
+$("pin-input").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { e.preventDefault(); $("pin-ok").click(); }
+  if (e.key === "Escape") { e.preventDefault(); $("pin-cancel").click(); }
+});
+$("pin-modal").addEventListener("click", (e) => {
+  if (e.target === $("pin-modal")) closePinModal(false);
+});
 
 /* ============ ЗАГРУЗКА ============ */
 async function loadAll() {
@@ -460,6 +505,7 @@ async function loadAll() {
       hidden: !!p.hidden,
       is_admin: !!p.is_admin,
       is_leader: !!p.is_leader,
+      pin: p.pin || "",
       color: DEFAULT_PACKS.find(d => d.name === p.name)?.color || (100 + i * 37) % 360,
     }));
 
@@ -531,6 +577,8 @@ function applyMeFromSelection() {
   saveWho(nick);
   if (!nick) {
     state.me = null;
+    state.verified = false;
+    clearVerified();
   } else {
     const packFromMap = NICK_TO_PACK[nick];
     const packByName = state.packs.find(p => p.name === nick);
@@ -543,8 +591,78 @@ function applyMeFromSelection() {
       packName: packFromMap || nick,
       isAdmin: isAdm,
     };
+    state.verified = isVerifiedForNick(nick);
   }
   renderAll();
+  if (nick && !state.verified) {
+    verifyPinForCurrentNick();
+  }
+}
+
+async function verifyPinForCurrentNick() {
+  if (!state.me) return;
+  const pack = findPackForNick(state.me.nick);
+  if (!pack) { toast("Пак не найден", true); return; }
+  const nick = state.me.nick;
+
+  // Блокировка после 5 попыток
+  const a = getAttempts();
+  if (a.count >= 5 && Date.now() < a.resetAt) {
+    const sec = Math.ceil((a.resetAt - Date.now()) / 1000);
+    toast(`Слишком много попыток. Подожди ${sec} сек.`, true);
+    return;
+  }
+
+  const hasPin = !!pack.pin;
+  const r = await askPin({
+    title: hasPin ? "Введите PIN" : "Придумай PIN",
+    desc: hasPin
+      ? `Пак «${pack.name}» защищён. Введи PIN (4–6 цифр).`
+      : `У пака «${pack.name}» ещё нет PIN. Придумай PIN (4–6 цифр) — он сохранится.`,
+  });
+  if (!r.ok) return;
+
+  const value = (r.value || "").trim();
+  if (!/^\d{4,6}$/.test(value)) {
+    $("pin-err").textContent = "PIN должен быть 4–6 цифр";
+    // переспросить
+    if (hasPin) {
+      const n = bumpAttempts();
+      if (n.count >= 5) toast("Слишком много попыток. Подожди минуту.", true);
+    }
+    return verifyPinForCurrentNick();
+  }
+
+  if (!hasPin) {
+    // сохраняем новый PIN в Supabase
+    const { error } = await sb.from("players").update({ pin: value }).eq("id", pack.id);
+    if (error) { toast("Не удалось сохранить PIN: " + error.message, true); return; }
+    pack.pin = value;
+    resetAttempts();
+    setVerifiedForNick(nick);
+    state.verified = true;
+    renderAll();
+    toast("PIN установлен");
+    return;
+  }
+
+  // проверка
+  if (value === pack.pin) {
+    resetAttempts();
+    setVerifiedForNick(nick);
+    state.verified = true;
+    renderAll();
+    toast("PIN подтверждён");
+  } else {
+    const n = bumpAttempts();
+    if (n.count >= 5) {
+      toast("Неверный PIN. Блокировка на 1 минуту.", true);
+    } else {
+      toast(`Неверный PIN. Осталось попыток: ${5 - n.count}`, true);
+    }
+    // дать ещё попытку, если не заблокирован
+    if (n.count < 5) return verifyPinForCurrentNick();
+  }
 }
 
 function renderHeader() {
@@ -649,13 +767,17 @@ function renderAll() {
   renderWhoami();
   renderHeader();
   renderBody();
+  setLockBadge();
   $("add-pack").style.display = canEditComposition() ? "" : "none";
   $("clear-btn").style.display = canReset() ? "" : "none";
   $("admin-btn").style.display = canEditComposition() ? "" : "none";
   const hint = $("hint-text");
   if (!state.me) {
-    hint.innerHTML = `<b style="color:var(--warn)">Выбери себя в списке «Я» — после этого сможешь отмечать свой пак.</b><br>` +
+    hint.innerHTML = `<b style="color:var(--warn)">Выбери себя в списке «Я» — после этого сможешь отмечать свой пак (нужен PIN).</b><br>` +
       `Серое — нет умения, цветное + ✓ — есть. ◀ ▶ — личный порядок столбцов.`;
+  } else if (!state.verified) {
+    hint.innerHTML = `<b style="color:var(--warn)">🔒 PIN не подтверждён — режим просмотра.</b><br>` +
+      `Выбери себя ещё раз или обнови страницу, чтобы ввести PIN.`;
   } else {
     hint.innerHTML =
       `Клик по иконке — отметить «есть / нет». Серое — нет умения, цветное + ✓ — есть.<br>` +
@@ -670,6 +792,7 @@ function renderAll() {
 async function toggleMark(packId, skillId) {
   if (state.loading) return;
   if (!state.me) { toast("Сначала выбери себя в списке «Я»", true); return; }
+  if (!state.verified) { toast("PIN не подтверждён — только просмотр", true); return; }
   if (!canEditPack(packId)) { toast("Можно менять только свой пак", true); return; }
   const k = `${packId}:${skillId}`;
   const next = !state.marks[k];
@@ -712,7 +835,7 @@ $("reset-order").onclick = () => {
   toast("Порядок столбцов сброшен");
 };
 
-/* ============ ПЕРЕСТАНОВКА ПАКОВ (ЛИДЕР/АДМИН) ============ */
+/* ============ ПЕРЕСТАНОВКА ПАКОВ ============ */
 async function movePack(packId, dir) {
   if (!canEditComposition()) return;
   const visible = state.packs.filter(p => !p.hidden).sort((a,b)=>a.position-b.position);
@@ -731,20 +854,14 @@ async function movePack(packId, dir) {
   }
 }
 
-/* ============ DRAG-AND-DROP (ЛИДЕР/АДМИН) ============ */
+/* ============ DRAG-AND-DROP ============ */
 let dragPackId = null;
 function setupDragAndDrop() {
   if (!canEditComposition()) return;
   const rows = document.querySelectorAll("#body tr[data-pack]");
   rows.forEach(tr => {
-    tr.ondragstart = (e) => {
-      dragPackId = tr.dataset.pack;
-      e.dataTransfer.effectAllowed = "move";
-    };
-    tr.ondragover = (e) => {
-      e.preventDefault();
-      e.dataTransfer.dropEffect = "move";
-    };
+    tr.ondragstart = (e) => { dragPackId = tr.dataset.pack; e.dataTransfer.effectAllowed = "move"; };
+    tr.ondragover = (e) => { e.preventDefault(); e.dataTransfer.dropEffect = "move"; };
     tr.ondrop = async (e) => {
       e.preventDefault();
       const targetId = tr.dataset.pack;
@@ -791,9 +908,11 @@ function renderAdminLists() {
       <span class="grow">${escapeHtml(p.name)}</span>
       ${p.is_admin ? `<span class="tag">админ</span>` : ""}
       ${isLeader(p.name) ? `<span class="tag">лидер</span>` : ""}
+      ${p.pin ? `<span class="tag">PIN</span>` : `<span class="tag" style="color:var(--mute)">нет PIN</span>`}
       <button class="btn sm ${p.is_admin ? "danger" : ""}" data-toggle-admin="${p.id}">
         ${p.is_admin ? "Снять админа" : "Сделать админом"}
       </button>
+      <button class="btn sm sec" data-reset-pin="${p.id}">Сбросить PIN</button>
       <button class="btn sm sec" data-hide-pack="${p.id}">Скрыть</button>
       <button class="btn sm danger" data-del-pack="${p.id}">Удалить</button>
     </div>
@@ -818,8 +937,21 @@ function renderAdminLists() {
       if (error) { toast("Ошибка: " + error.message, true); return; }
       p.is_admin = next;
       renderAdminLists();
-      await loadAll(); // перечитать, чтобы у всех обновились права
+      await loadAll();
       toast(next ? `${p.name} — админ` : `${p.name} — не админ`);
+    };
+  });
+  $("admin-list").querySelectorAll("[data-reset-pin]").forEach(btn => {
+    btn.onclick = async () => {
+      const id = btn.dataset.resetPin;
+      const p = state.packs.find(x => x.id === id);
+      if (!p) return;
+      if (!confirm(`Сбросить PIN у пака «${p.name}»? При следующем входе он придумает новый.`)) return;
+      const { error } = await sb.from("players").update({ pin: null }).eq("id", id);
+      if (error) { toast("Ошибка: " + error.message, true); return; }
+      p.pin = "";
+      renderAdminLists();
+      toast(`PIN «${p.name}» сброшен`);
     };
   });
   $("admin-list").querySelectorAll("[data-hide-pack]").forEach(btn => {
@@ -860,10 +992,7 @@ function renderAdminLists() {
 async function deletePack(id) {
   const p = state.packs.find(x => x.id === id);
   if (!p) return;
-  if (LEADERS.includes(p.name)) {
-    toast("Лидера удалить нельзя", true);
-    return;
-  }
+  if (LEADERS.includes(p.name)) { toast("Лидера удалить нельзя", true); return; }
   if (!confirm(`Удалить пак «${p.name}» ПОЛНОСТЬЮ? Все отметки и данные будут потеряны.`)) return;
   const { error: mErr } = await sb.from("marks").delete().eq("player_id", id);
   if (mErr) { toast("Ошибка удаления отметок: " + mErr.message, true); return; }
@@ -888,8 +1017,7 @@ async function addPack(name) {
   const nm = (name || "").trim().slice(0, 24);
   if (!nm) { toast("Введи название", true); return; }
   if (state.packs.some(p => p.name.toLowerCase() === nm.toLowerCase())) {
-    toast("Такой пак уже есть", true);
-    return;
+    toast("Такой пак уже есть", true); return;
   }
   const maxPos = state.packs.reduce((m, p) => Math.max(m, p.position || 0), -1);
   const { data, error } = await sb.from("players").insert({
@@ -898,7 +1026,7 @@ async function addPack(name) {
   if (error) { toast("Ошибка: " + error.message, true); return; }
   state.packs.push({
     id: data.id, name: data.name, position: data.position,
-    hidden: false, is_admin: false, is_leader: false,
+    hidden: false, is_admin: false, is_leader: false, pin: "",
     color: (100 + state.packs.length * 37) % 360,
   });
   renderAdminLists();
@@ -919,7 +1047,7 @@ $("new-pack-name").addEventListener("keydown", (e) => {
   if (e.key === "Enter") { e.preventDefault(); $("add-pack-ok").click(); }
 });
 
-/* ============ ОБНУЛИТЬ ОТМЕТКИ (ЛИДЕР/АДМИН) ============ */
+/* ============ ОБНУЛИТЬ ОТМЕТКИ ============ */
 $("clear-btn").onclick = async () => {
   if (!canReset()) { toast("Нет прав", true); return; }
   if (!confirm("Обнулить ВСЕ отметки у ВСЕХ паков? Отменить потом нельзя.")) return;
@@ -935,18 +1063,16 @@ $("clear-btn").onclick = async () => {
 $("exp-btn").onclick = () => {
   const visible = state.packs.filter(p => !p.hidden).sort((a,b)=>a.position-b.position);
   const data = {
-    version: 5,
+    version: 6,
     exportedAt: new Date().toISOString(),
     packs: visible.map(p => ({ name: p.name, position: p.position, is_admin: p.is_admin })),
     marks: Object.fromEntries(
-      Object.entries(state.marks)
-        .filter(([k, v]) => v)
+      Object.entries(state.marks).filter(([k, v]) => v)
         .map(([k]) => {
           const [pid, sid] = k.split(":");
           const p = state.packs.find(x => x.id === pid);
           return p ? [`${p.name}:${sid}`, true] : null;
-        })
-        .filter(Boolean)
+        }).filter(Boolean)
     ),
   };
   $("json-title").textContent = "Экспорт (скопируй и сохрани)";
@@ -957,6 +1083,7 @@ $("exp-btn").onclick = () => {
 };
 
 $("imp-btn").onclick = () => {
+  if (!canEditComposition()) { toast("Нет прав на импорт", true); return; }
   $("json-title").textContent = "Импорт (вставь JSON и нажми «Применить»)";
   $("json-text").value = "";
   $("json-text").readOnly = false;
@@ -1011,30 +1138,20 @@ $("json-apply").onclick = async () => {
 /* ============ WHOAMI ============ */
 $("whoami").onchange = applyMeFromSelection;
 
-/* ============ PiP — узкая полоска ============ */
+/* ============ PiP ============ */
 let pipWin = null;
 let pipReturned = false;
 
 $("pip-btn").onclick = async () => {
-  if (pipWin && !pipWin.closed) {
-    pipWin.close();
-    return;
-  }
+  if (pipWin && !pipWin.closed) { pipWin.close(); return; }
   const my = myPack();
-  if (!my) {
-    toast("Сначала выбери себя в списке «Я»", true);
-    return;
-  }
+  if (!my) { toast("Сначала выбери себя в списке «Я»", true); return; }
 
   if ("documentPictureInPicture" in window) {
     try {
-      const w = await documentPictureInPicture.requestWindow({
-        width: 460,
-        height: 60,
-      });
+      const w = await documentPictureInPicture.requestWindow({ width: 460, height: 60 });
       pipWin = w;
       pipReturned = false;
-
       [...document.styleSheets].forEach((s) => {
         try {
           const t = w.document.createElement("style");
@@ -1042,28 +1159,33 @@ $("pip-btn").onclick = async () => {
           w.document.head.appendChild(t);
         } catch (e) {}
       });
-
       w.document.title = "Chargy — " + my.name;
       w.document.body.className = "pip";
-
       const panel = $("panel");
       const clone = panel.cloneNode(true);
-
       clone.querySelectorAll("#body tr").forEach((tr) => {
         if (tr.dataset.pack !== my.id) tr.remove();
       });
       clone.querySelectorAll(".move").forEach((el) => el.remove());
-
       w.document.body.append(clone);
+
+      const syncDisabled = () => {
+        clone.querySelectorAll(".cell").forEach((btn) => {
+          const can = canEditPack(btn.dataset.packid) && state.verified;
+          btn.disabled = !can;
+        });
+      };
 
       clone.querySelectorAll(".cell").forEach((btn) => {
         btn.onclick = () => toggleMark(btn.dataset.packid, +btn.dataset.skillid);
       });
+      syncDisabled();
 
       w._syncVisual = () => {
         clone.querySelectorAll(".cell").forEach((btn) => {
           btn.setAttribute("aria-pressed", !!state.marks[btn.dataset.k]);
         });
+        syncDisabled();
       };
 
       const restore = () => {
@@ -1073,7 +1195,6 @@ $("pip-btn").onclick = async () => {
         $("pip-btn").textContent = "📌 Поверх игры";
       };
       w.addEventListener("pagehide", restore);
-
       $("pip-btn").textContent = "Вернуть";
       toast("Окно поверх игры открыто");
       return;
@@ -1086,9 +1207,7 @@ $("pip-btn").onclick = async () => {
   document.body.classList.toggle("pip-fallback");
   const on = document.body.classList.contains("pip-fallback");
   $("pip-btn").textContent = on ? "Обычный вид" : "📌 Поверх игры";
-  toast(on
-    ? "Компактный режим. Закрепи окно через PowerToys: Win+Ctrl+T"
-    : "Обычный вид");
+  toast(on ? "Компактный режим. Закрепи окно через PowerToys: Win+Ctrl+T" : "Обычный вид");
 };
 
 /* ============ СТАРТ ============ */
