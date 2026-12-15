@@ -96,7 +96,7 @@ td.n .cnt{color:var(--warn);font-size:11px;min-width:28px;text-align:right;flex-
 tr.me td.n{box-shadow:inset 0 0 0 2px var(--accent)}
 tr.me td.n .nm::after{content:" (я)";font-size:10px;color:var(--mute);font-weight:400}
 
-/* тонкие стрелки ↑ ↓ */
+/* тонкие стрелки ▴ ▾ */
 .pack-arrows{
   display:flex;gap:4px;margin-top:3px;
 }
@@ -176,7 +176,6 @@ textarea{
 .pin-input{font-size:22px;letter-spacing:10px;text-align:center;width:100%;padding:10px}
 .pin-err{color:var(--err);font-size:12px;min-height:16px;margin-top:6px}
 
-/* слайдер ширины колонки */
 .width-wrap{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:11px}
 .width-wrap input[type="range"]{width:90px;accent-color:var(--accent)}
 
@@ -209,7 +208,7 @@ body.pip .pip-clear{
 body.pip .pip-clear:hover{background:#9a3a3a}
 body.pip .pip-clear.confirm{background:#c88a00;width:auto;padding:0 8px;font-size:11px;font-weight:700}
 
-/* ============ PiP — все паки (вариант 1: таблица) ============ */
+/* ============ PiP — все паки (таблица) ============ */
 body.pip-all{background:#0a0d1a;min-height:auto;padding:0;margin:0;overflow:hidden}
 body.pip-all header,body.pip-all .hint,body.pip-all .badge,body.pip-all #toast{display:none!important}
 body.pip-all .panel{margin:0;padding:6px;border-radius:0;background:#0a0d1a;overflow:hidden}
@@ -229,6 +228,28 @@ body.pip-all .cell .check{
   width:11px;height:11px;line-height:11px;font-size:8px;top:-2px;right:-2px;
 }
 body.pip-all tr.me td.n{box-shadow:none}
+body.pip-all .pip-clear{
+  background:#7a2a2a;color:#fff;border:0;border-radius:5px;
+  width:26px;height:26px;padding:0;margin:0 6px 0 0;
+  font-size:13px;line-height:1;cursor:pointer;flex-shrink:0;
+  display:inline-flex;align-items:center;justify-content:center;
+  vertical-align:middle;
+}
+body.pip-all .pip-clear:hover{background:#9a3a3a}
+body.pip-all .pip-clear.confirm{background:#c88a00;width:auto;padding:0 8px;font-size:11px;font-weight:700}
+
+/* стрелки в PiP «Все паки» — компактные */
+body.pip-all .pack-arrows{
+  display:inline-flex;gap:2px;margin:0 0 0 4px;vertical-align:middle;
+}
+body.pip-all .pack-arrows button{
+  background:#161c30;border:1px solid var(--line);color:var(--mute);
+  border-radius:3px;font-size:8px;line-height:1;
+  padding:1px 4px;cursor:pointer;opacity:.8;
+}
+body.pip-all .pack-arrows button:hover{opacity:1;color:var(--text);border-color:#3a4468}
+body.pip-all td.n .w{align-items:center}
+body.pip-all td.n .nm{font-size:11px}
 
 @media(max-width:700px){
   header{padding:10px 12px;gap:6px}
@@ -685,7 +706,7 @@ async function verifyPinForCurrentNick() {
       toast("Неверный PIN. Блокировка на 1 минуту.", true);
     } else {
       toast(`Неверный PIN. Осталось попыток: ${5 - n.count}`, true);
-      return verifyPinForCurrentNick();
+      return verifyPinForNick;
     }
   }
 }
@@ -879,6 +900,7 @@ async function movePack(packId, dir) {
   for (const u of updates) {
     await sb.from("players").update({ position: u.position }).eq("id", u.id);
   }
+  if (pipAllWin && pipAllWin._syncVisual) pipAllWin._syncVisual();
 }
 
 /* ============ DRAG-AND-DROP ============ */
@@ -1183,6 +1205,55 @@ packWidthInput.oninput = () => {
   savePackWidth(v);
 };
 
+/* ============ ВСПОМОГАТЕЛЬНОЕ: кнопка 🧹 для PiP ============ */
+function makePipClearButton(doc) {
+  const clearBtn = doc.createElement("button");
+  clearBtn.className = "pip-clear";
+  clearBtn.title = "Сбросить все отметки";
+  clearBtn.textContent = "🧹";
+  let armed = false;
+  let armTimer = null;
+  const disarm = () => {
+    armed = false;
+    clearTimeout(armTimer);
+    clearBtn.classList.remove("confirm");
+    clearBtn.textContent = "🧹";
+    clearBtn.title = "Сбросить все отметки";
+  };
+  clearBtn.onclick = async () => {
+    if (!armed) {
+      armed = true;
+      clearBtn.classList.add("confirm");
+      clearBtn.textContent = "Точно?";
+      clearBtn.title = "Нажми ещё раз для сброса";
+      armTimer = setTimeout(disarm, 3000);
+      return;
+    }
+    disarm();
+    const ok = await doResetMarks();
+    if (ok) {
+      clearBtn.textContent = "✓";
+      clearBtn.classList.add("confirm");
+      setTimeout(() => {
+        clearBtn.classList.remove("confirm");
+        clearBtn.textContent = "🧹";
+      }, 1500);
+    }
+  };
+  return clearBtn;
+}
+
+/* ============ ВСПОМОГАТЕЛЬНОЕ: привязать стрелки ▴ ▾ к клону ============ */
+function bindPackArrows(clone, pipRef) {
+  clone.querySelectorAll("[data-packmove]").forEach((btn) => {
+    btn.onclick = async (e) => {
+      e.stopPropagation();
+      await movePack(+btn.dataset.packid, +btn.dataset.packmove);
+      if (pipRef && pipRef._syncVisual) pipRef._syncVisual();
+    };
+  });
+}
+
 /* ============ PiP — только мой пак ============ */
 let pipWin = null;
 let pipReturned = false;
@@ -1214,43 +1285,10 @@ $("pip-btn").onclick = async () => {
       clone.querySelectorAll("#body tr").forEach((tr) => {
         if (tr.dataset.pack !== my.id) tr.remove();
       });
-      clone.querySelectorAll(".move").forEach((el) => el.remove());
+      clone.querySelectorAll(".move, .pack-arrows").forEach((el) => el.remove());
 
-      // Кнопка 🧹 — с двухшаговым подтверждением (без confirm)
       if (canReset()) {
-        const clearBtn = w.document.createElement("button");
-        clearBtn.className = "pip-clear";
-        clearBtn.title = "Сбросить все отметки";
-        clearBtn.textContent = "🧹";
-        let armed = false;
-        let armTimer = null;
-        const disarm = () => {
-          armed = false;
-          clearTimeout(armTimer);
-          clearBtn.classList.remove("confirm");
-          clearBtn.textContent = "🧹";
-          clearBtn.title = "Сбросить все отметки";
-        };
-        clearBtn.onclick = async () => {
-          if (!armed) {
-            armed = true;
-            clearBtn.classList.add("confirm");
-            clearBtn.textContent = "Точно?";
-            clearBtn.title = "Нажми ещё раз для сброса";
-            armTimer = setTimeout(disarm, 3000);
-            return;
-          }
-          disarm();
-          const ok = await doResetMarks();
-          if (ok) {
-            clearBtn.textContent = "✓";
-            clearBtn.classList.add("confirm");
-            setTimeout(() => {
-              clearBtn.classList.remove("confirm");
-              clearBtn.textContent = "🧹";
-            }, 1500);
-          }
-        };
+        const clearBtn = makePipClearButton(w.document);
         const firstRow = clone.querySelector("#body tr");
         if (firstRow) {
           const nameCell = firstRow.querySelector("td.n .w");
@@ -1297,7 +1335,7 @@ $("pip-btn").onclick = async () => {
   toast("PiP недоступен. Используй Chrome/Edge 116+", true);
 };
 
-/* ============ PiP — все паки (вариант 1: таблица) ============ */
+/* ============ PiP — все паки (таблица) ============ */
 let pipAllWin = null;
 let pipAllReturned = false;
 
@@ -1323,7 +1361,21 @@ $("pip-all-btn").onclick = async () => {
 
       const panel = $("panel");
       const clone = panel.cloneNode(true);
-      clone.querySelectorAll(".move, .pack-arrows").forEach((el) => el.remove());
+
+      // В «Все паки» НЕ удаляем стрелки ▴ ▾ — они должны работать
+      clone.querySelectorAll(".move").forEach((el) => el.remove());
+
+      // Кнопка 🧹 — если есть права (с двухшаговым подтверждением)
+      if (canReset()) {
+        const clearBtn = makePipClearButton(w.document);
+        const firstRow = clone.querySelector("#body tr");
+        if (firstRow) {
+          const nameCell = firstRow.querySelector("td.n .w");
+          if (nameCell) nameCell.insertBefore(clearBtn, nameCell.firstChild);
+          else if (firstRow.firstElementChild) firstRow.firstElementChild.prepend(clearBtn);
+        }
+      }
+
       w.document.body.append(clone);
 
       const syncDisabled = () => {
@@ -1336,6 +1388,9 @@ $("pip-all-btn").onclick = async () => {
         btn.onclick = () => toggleMark(btn.dataset.packid, +btn.dataset.skillid);
       });
       syncDisabled();
+
+      // Привязываем стрелки ▴ ▾ — чтобы работали в PiP
+      bindPackArrows(clone, w);
 
       w._syncVisual = () => {
         clone.querySelectorAll(".cell").forEach((btn) => {
