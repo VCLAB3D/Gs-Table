@@ -84,10 +84,6 @@ th .move button{
   cursor:pointer;
 }
 th .move button:hover{color:var(--text);border-color:#3a4468}
-th .timer-hint{
-  display:block;font-size:9px;color:var(--mute);opacity:.7;
-  margin-top:2px;font-weight:400;
-}
 
 .hi,.ic{
   width:var(--ic);height:var(--ic);border-radius:7px;
@@ -148,10 +144,6 @@ tr.me td.n .nm::after{
 .hint{
   margin:0 20px 20px;color:var(--mute);font-size:11px;line-height:1.5;
 }
-.hint kbd{
-  background:#161c30;border:1px solid var(--line);border-radius:3px;
-  padding:1px 4px;font-size:10px;font-family:monospace;
-}
 
 .toast{
   position:fixed;left:50%;bottom:20px;transform:translateX(-50%);
@@ -197,91 +189,52 @@ textarea{
   width:100%;height:260px;resize:vertical;
 }
 
-/* ============ PiP (ПОВЕРХ ИГРЫ) — узкая полоска ============ */
+/* ============ PiP — узкая полоска ============ */
 body.pip{
   background:#0a0d1a;
   min-height:auto;
-  padding:0;
-  margin:0;
+  padding:0;margin:0;
   overflow:hidden;
 }
 body.pip header,
 body.pip .hint,
 body.pip .badge,
 body.pip #toast{display:none!important}
-
 body.pip .panel{
-  margin:0;
-  padding:4px 4px 2px;
-  border-radius:0;
-  background:#0a0d1a;
-  overflow:hidden;
+  margin:0;padding:4px 4px 2px;border-radius:0;
+  background:#0a0d1a;overflow:hidden;
 }
-body.pip table{
-  min-width:0;
-  width:100%;
-  border-spacing:0;
-  margin:0;
-}
+body.pip table{min-width:0;width:100%;border-spacing:0;margin:0}
 body.pip th{display:none}
-body.pip td{
-  height:36px;
-  padding:0 1px;
-  vertical-align:middle;
-}
+body.pip td{height:36px;padding:0 1px;vertical-align:middle}
 body.pip td.n{
-  position:static;
-  padding:0 6px 0 4px;
-  width:1%;
-  white-space:nowrap;
-  border-left:2px solid var(--c, #555);
-  background:transparent;
-  text-align:left;
+  position:static;padding:0 6px 0 4px;width:1%;white-space:nowrap;
+  border-left:2px solid var(--c, #555);background:transparent;text-align:left;
 }
-body.pip td.n .w{
-  gap:0;
-  justify-content:flex-start;
-}
-body.pip td.n .nm{
-  font-size:11px;
-  line-height:1;
-  color:var(--c, #ddd);
-}
+body.pip td.n .w{gap:0;justify-content:flex-start}
+body.pip td.n .nm{font-size:11px;line-height:1;color:var(--c, #ddd)}
 body.pip td.n .cnt{display:none}
 body.pip td.n .nm::after{content:""!important}
 body.pip td.n > div:not(.w){display:none}
-
 body.pip .cell,
-body.pip .cell .ic{
-  width:28px;
-  height:28px;
-}
-body.pip .cell .ic{
-  border-radius:6px;
-}
+body.pip .cell .ic{width:28px;height:28px}
+body.pip .cell .ic{border-radius:6px}
 body.pip .cell .check{
-  width:11px;height:11px;
-  line-height:11px;
-  font-size:8px;
-  top:-2px;
-  right:-2px;
-  box-shadow:0 0 4px var(--ok);
+  width:11px;height:11px;line-height:11px;font-size:8px;
+  top:-2px;right:-2px;box-shadow:0 0 4px var(--ok);
 }
 body.pip .cell[aria-pressed="true"] .ic{
   box-shadow:0 0 0 1px hsl(140 80% 65%), 0 0 6px hsl(140 90% 55% / .8);
 }
-
 body.pip tr:not(.me){display:none}
 
-/* Фолбэк, если PiP недоступен */
 body.pip-fallback header,
 body.pip-fallback .hint{display:none}
 body.pip-fallback .panel{margin:6px;padding:6px}
 body.pip-fallback th.g{display:none}
 body.pip-fallback tr:not(.me){display:none}
 body.pip-fallback th{min-width:0;font-size:0;padding:0}
-body.pip-fallback th .move,
-body.pip-fallback th .timer-hint{display:none}
+body.pip-fallback th .move{display:none}
 body.pip-fallback th .hi{width:32px;height:32px}
 body.pip-fallback td.n{position:static;width:1%;white-space:nowrap}
 body.pip-fallback td.n .cnt{display:none}
@@ -325,11 +278,11 @@ body.pip-fallback .cell .ic{width:30px;height:30px}
   </table>
 </main>
 
-<p class="hint">
-  Клик по иконке — отметить «есть / нет» (только в своей строке). Серое — нет умения, цветное + ✓ — есть.<br>
-  ◀ ▶ под иконками — переставить столбцы <b>лично у себя</b>. Стрелки ↑ ↓ рядом с паком — переставить строки (если есть права).<br>
-  При первом входе выбери себя в списке «Я» — это запомнится в этом браузере.<br>
-  <b>📌 Поверх игры</b> — откроет узкую полоску только с твоим паком. Закрой окно — вернёшься сюда.
+<p class="hint" id="hint-text">
+  Клик по иконке — отметить «есть / нет». Серое — нет умения, цветное + ✓ — есть.<br>
+  Обычный игрок может менять только свой пак. Лидер и админ — любой пак.<br>
+  ◀ ▶ под иконками — переставить столбцы лично у себя. ↑ ↓ / drag — переставить строки (лидер/админ).<br>
+  <b>📌 Поверх игры</b> — узкая полоска только с твоим паком.
 </p>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -411,7 +364,6 @@ const state = {
   marks: {},
   me: null,
   colOrder: SK.map(s => s.id),
-  connected: false,
   loading: true,
 };
 
@@ -459,13 +411,21 @@ function loadOrder() {
 
 function isLeader(nick) { return LEADERS.includes(nick); }
 
-/* ============ ПРАВА ============ */
-function canEditComposition() {
-  return !!(state.me && (state.me.isAdmin || state.me.canEditComposition));
+/* ============ ПРАВА (ФИНАЛ) ============ */
+// Лидер или админ — может всё (отметки везде, состав, порядок, обнуление)
+function isAllPower() {
+  return !!(state.me && state.me.isAdmin);
 }
-function canReset() {
-  return !!(state.me && (state.me.isAdmin || state.me.canReset));
+// Может менять отметки в паке packId
+function canEditPack(packId) {
+  if (!state.me) return false;
+  if (isAllPower()) return true;
+  const my = myPack();
+  return !!(my && my.id === packId);
 }
+function canEditComposition() { return isAllPower(); }
+function canReset() { return isAllPower(); }
+
 function myPackName() {
   if (!state.me) return null;
   if (NICK_TO_PACK[state.me.nick]) return NICK_TO_PACK[state.me.nick];
@@ -511,7 +471,6 @@ async function loadAll() {
       if (m.has_skill) state.marks[`${m.player_id}:${m.skill_id}`] = true;
     }
 
-    state.connected = true;
     state.loading = false;
     setConn("● онлайн", "ok");
     renderAll();
@@ -583,8 +542,6 @@ function applyMeFromSelection() {
       nick,
       packName: packFromMap || nick,
       isAdmin: isAdm,
-      canEditComposition: isAdm,
-      canReset: isAdm,
     };
   }
   renderAll();
@@ -618,6 +575,7 @@ function renderBody() {
 
   $("body").innerHTML = packs.map((p) => {
     const isMine = my && my.id === p.id;
+    const canAny = canEditPack(p.id);
     return `<tr data-pack="${p.id}" class="${isMine ? "me" : ""}" draggable="${canEditComposition()}">
       <td class="n" style="--c:${packColor(p)}">
         <div class="w">
@@ -633,7 +591,7 @@ function renderBody() {
       ${skills.map(s => {
         const k = `${p.id}:${s.id}`;
         const on = !!state.marks[k];
-        const canToggle = isMine && state.me && !state.loading;
+        const canToggle = canAny && !state.loading;
         return `<td>
           <button class="cell" data-k="${k}" data-packid="${p.id}" data-skillid="${s.id}"
             aria-pressed="${on}" ${canToggle ? "" : "disabled"}
@@ -694,13 +652,25 @@ function renderAll() {
   $("add-pack").style.display = canEditComposition() ? "" : "none";
   $("clear-btn").style.display = canReset() ? "" : "none";
   $("admin-btn").style.display = canEditComposition() ? "" : "none";
+  const hint = $("hint-text");
+  if (!state.me) {
+    hint.innerHTML = `<b style="color:var(--warn)">Выбери себя в списке «Я» — после этого сможешь отмечать свой пак.</b><br>` +
+      `Серое — нет умения, цветное + ✓ — есть. ◀ ▶ — личный порядок столбцов.`;
+  } else {
+    hint.innerHTML =
+      `Клик по иконке — отметить «есть / нет». Серое — нет умения, цветное + ✓ — есть.<br>` +
+      (isAllPower()
+        ? `У тебя <b>полные права</b> — можешь менять любой пак, состав, порядок и обнулять.`
+        : `Ты — <b>${escapeHtml(state.me.nick)}</b> (пак <b>${escapeHtml(myPackName() || "—")}</b>). Можешь менять только свой пак.`) +
+      `<br>◀ ▶ под иконками — переставить столбцы лично у себя. <b>📌 Поверх игры</b> — узкая полоска только с твоим паком.`;
+  }
 }
 
 /* ============ ОТМЕТКИ ============ */
 async function toggleMark(packId, skillId) {
   if (state.loading) return;
-  const my = myPack();
-  if (!my || my.id !== packId) { toast("Можно менять только свой пак", true); return; }
+  if (!state.me) { toast("Сначала выбери себя в списке «Я»", true); return; }
+  if (!canEditPack(packId)) { toast("Можно менять только свой пак", true); return; }
   const k = `${packId}:${skillId}`;
   const next = !state.marks[k];
 
@@ -722,7 +692,7 @@ async function toggleMark(packId, skillId) {
   }
 }
 
-/* ============ ПЕРЕСТАНОВКА СТОЛБЦОВ ============ */
+/* ============ ПЕРЕСТАНОВКА СТОЛБЦОВ (ЛИЧНО) ============ */
 function moveColumn(skillId, dir) {
   const i = state.colOrder.indexOf(skillId);
   const j = i + dir;
@@ -742,7 +712,7 @@ $("reset-order").onclick = () => {
   toast("Порядок столбцов сброшен");
 };
 
-/* ============ ПЕРЕСТАНОВКА ПАКОВ ============ */
+/* ============ ПЕРЕСТАНОВКА ПАКОВ (ЛИДЕР/АДМИН) ============ */
 async function movePack(packId, dir) {
   if (!canEditComposition()) return;
   const visible = state.packs.filter(p => !p.hidden).sort((a,b)=>a.position-b.position);
@@ -761,7 +731,7 @@ async function movePack(packId, dir) {
   }
 }
 
-/* ============ DRAG-AND-DROP ============ */
+/* ============ DRAG-AND-DROP (ЛИДЕР/АДМИН) ============ */
 let dragPackId = null;
 function setupDragAndDrop() {
   if (!canEditComposition()) return;
@@ -842,13 +812,13 @@ function renderAdminLists() {
       const id = btn.dataset.toggleAdmin;
       const p = state.packs.find(x => x.id === id);
       if (!p) return;
-      if (isLeader(p.name)) { toast("Лидер — права всегда", true); return; }
+      if (LEADERS.includes(p.name)) { toast("Лидер — права всегда", true); return; }
       const next = !p.is_admin;
       const { error } = await sb.from("players").update({ is_admin: next }).eq("id", id);
       if (error) { toast("Ошибка: " + error.message, true); return; }
       p.is_admin = next;
       renderAdminLists();
-      renderAll();
+      await loadAll(); // перечитать, чтобы у всех обновились права
       toast(next ? `${p.name} — админ` : `${p.name} — не админ`);
     };
   });
@@ -890,7 +860,7 @@ function renderAdminLists() {
 async function deletePack(id) {
   const p = state.packs.find(x => x.id === id);
   if (!p) return;
-  if (isLeader(p.name) || LEADERS.includes(p.name)) {
+  if (LEADERS.includes(p.name)) {
     toast("Лидера удалить нельзя", true);
     return;
   }
@@ -949,7 +919,7 @@ $("new-pack-name").addEventListener("keydown", (e) => {
   if (e.key === "Enter") { e.preventDefault(); $("add-pack-ok").click(); }
 });
 
-/* ============ ОБНУЛИТЬ ОТМЕТКИ ============ */
+/* ============ ОБНУЛИТЬ ОТМЕТКИ (ЛИДЕР/АДМИН) ============ */
 $("clear-btn").onclick = async () => {
   if (!canReset()) { toast("Нет прав", true); return; }
   if (!confirm("Обнулить ВСЕ отметки у ВСЕХ паков? Отменить потом нельзя.")) return;
@@ -1041,7 +1011,7 @@ $("json-apply").onclick = async () => {
 /* ============ WHOAMI ============ */
 $("whoami").onchange = applyMeFromSelection;
 
-/* ============ PiP (ПОВЕРХ ИГРЫ) — узкая полоска ============ */
+/* ============ PiP — узкая полоска ============ */
 let pipWin = null;
 let pipReturned = false;
 
@@ -1050,7 +1020,6 @@ $("pip-btn").onclick = async () => {
     pipWin.close();
     return;
   }
-
   const my = myPack();
   if (!my) {
     toast("Сначала выбери себя в списке «Я»", true);
