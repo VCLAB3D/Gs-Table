@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Chargy — таблица паков</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
 <style>
 :root{
   color-scheme:dark;
@@ -20,8 +21,6 @@ body{
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px);
 }
-body.compact{--row:40px;--ic:32px}
-body.roomy{--row:58px;--ic:44px}
 
 header{
   display:flex;flex-wrap:wrap;align-items:center;gap:10px;
@@ -75,9 +74,7 @@ th{
 th.g{
   text-align:left;padding-left:10px;width:260px;font-weight:400;
 }
-th .hi{
-  margin:0 auto 4px;
-}
+th .hi{margin:0 auto 4px}
 th .move{
   display:flex;justify-content:center;gap:4px;margin-top:4px;
 }
@@ -166,18 +163,6 @@ tr.me td.n .nm::after{
 .toast.show{opacity:1}
 .toast.err{background:#3a1a1a;border-color:#6b2a2a;color:#fca5a5}
 
-.undo-bar{
-  position:fixed;left:50%;bottom:70px;transform:translateX(-50%);
-  background:#1c2338;border:1px solid #2a3350;border-radius:8px;
-  padding:8px 12px;font-size:12px;display:none;gap:10px;align-items:center;
-  z-index:998;box-shadow:0 4px 20px rgba(0,0,0,.5);
-}
-.undo-bar.show{display:flex}
-.undo-bar button{
-  background:var(--accent);color:#fff;border:0;border-radius:4px;
-  padding:4px 10px;font:inherit;font-size:12px;cursor:pointer;
-}
-
 .modal-back{
   position:fixed;inset:0;background:rgba(0,0,0,.55);
   display:none;align-items:center;justify-content:center;z-index:1000;
@@ -191,13 +176,9 @@ tr.me td.n .nm::after{
   box-shadow:0 10px 40px rgba(0,0,0,.6);
 }
 .modal h3{margin:0 0 12px;font-size:15px}
-.modal .row{
-  display:flex;align-items:center;gap:10px;margin-bottom:10px;
-}
+.modal .row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .modal .row input[type="text"]{flex:1}
-.modal .actions{
-  display:flex;justify-content:flex-end;gap:8px;margin-top:14px;
-}
+.modal .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 .modal .list{display:flex;flex-direction:column;gap:6px}
 .modal .item{
   display:flex;align-items:center;gap:8px;
@@ -215,6 +196,78 @@ textarea{
   border-radius:8px;padding:10px;font-family:monospace;font-size:12px;
   width:100%;height:260px;resize:vertical;
 }
+
+/* ============ PiP (Поверх игры) ============ */
+body.pip{
+  background:#0a0d1a;
+  min-height:auto;
+  padding:0;
+}
+body.pip header,
+body.pip .hint,
+body.pip .badge,
+body.pip #toast{display:none!important}
+body.pip .panel{
+  margin:0;padding:4px;border-radius:0;overflow:hidden;
+  background:#0a0d1a;
+}
+body.pip table{
+  min-width:0;width:100%;table-layout:auto;
+}
+body.pip th.g{display:none}
+body.pip th{
+  min-width:0;padding:0 1px 2px;font-size:0;overflow:hidden;
+}
+body.pip th .hi{
+  width:30px;height:30px;margin:0 auto;
+}
+body.pip th .hi img{width:100%;height:100%}
+body.pip th .move,
+body.pip th .timer-hint,
+body.pip th > div:not(.hi):not(.move){display:none!important}
+body.pip td{
+  height:44px;
+  padding:0;
+}
+body.pip td.n{
+  position:static;
+  padding:0 6px;
+  min-width:0;
+  width:1%;
+  white-space:nowrap;
+  border-left-width:2px;
+  background:transparent;
+}
+body.pip td.n .w{gap:4px}
+body.pip td.n .nm{font-size:12px}
+body.pip td.n .cnt{font-size:10px;min-width:0}
+body.pip td.n .nm::after{content:""!important}
+body.pip td.n > div:not(.w){display:none}
+body.pip .cell{
+  width:32px;height:32px;
+}
+body.pip .cell .ic{
+  width:32px;height:32px;
+}
+body.pip .cell .check{
+  width:12px;height:12px;line-height:12px;font-size:9px;
+  top:-3px;right:-3px;
+}
+body.pip tr:not(.me){display:none}
+
+/* Фолбэк, если PiP недоступен */
+body.pip-fallback header,
+body.pip-fallback .hint{display:none}
+body.pip-fallback .panel{margin:8px;padding:8px}
+body.pip-fallback th.g{display:none}
+body.pip-fallback tr:not(.me){display:none}
+body.pip-fallback th{min-width:0;font-size:0}
+body.pip-fallback th .move,
+body.pip-fallback th .timer-hint{display:none}
+body.pip-fallback th .hi{width:34px;height:34px}
+body.pip-fallback .cell,
+body.pip-fallback .cell .ic{width:34px;height:34px}
+body.pip-fallback td.n{position:static;width:1%;white-space:nowrap}
 
 @media(max-width:700px){
   header{padding:10px 12px;gap:6px}
@@ -236,6 +289,7 @@ textarea{
   </div>
   <span class="badge" id="conn-badge">⏳ соединение…</span>
   <span class="badge" id="total-badge">0 / 0</span>
+  <button class="btn" id="pip-btn" type="button">📌 Поверх игры</button>
   <button class="btn sec" id="add-pack" type="button">➕ Пак</button>
   <button class="btn sec" id="admin-btn" type="button">🛡 Админка</button>
   <button class="btn sec" id="reset-order" type="button">↺ Порядок столбцов</button>
@@ -255,14 +309,11 @@ textarea{
 <p class="hint">
   Клик по иконке — отметить «есть / нет» (только в своей строке). Серое — нет умения, цветное + ✓ — есть.<br>
   ◀ ▶ под иконками — переставить столбцы <b>лично у себя</b>. Стрелки ↑ ↓ рядом с паком — переставить строки (если есть права).<br>
-  При первом входе выбери себя в списке «Я» — это запомнится в этом браузере.
+  При первом входе выбери себя в списке «Я» — это запомнится в этом браузере.<br>
+  <b>📌 Поверх игры</b> — откроет маленькое окно только с твоим паком (11 иконок в ряд). Закрой окно — вернёшься сюда.
 </p>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<div class="undo-bar" id="undo-bar">
-  <span id="undo-text"></span>
-  <button id="undo-btn" type="button">Отменить</button>
-</div>
 
 <!-- Админка -->
 <div class="modal-back" id="admin-modal">
@@ -381,7 +432,6 @@ function loadOrder() {
     if (!Array.isArray(arr)) return;
     const ids = new Set(SK.map(s => s.id));
     const clean = arr.filter(id => ids.has(id));
-    // добавить недостающие в конец
     const missing = SK.map(s => s.id).filter(id => !clean.includes(id));
     const full = [...clean, ...missing];
     if (full.length === SK.length) state.colOrder = full;
@@ -486,16 +536,13 @@ function sortedSkills() {
 function renderWhoami() {
   const sel = $("whoami");
   const current = loadWho();
-
   const options = [];
   LEADERS.forEach(n => options.push(n));
   state.packs.forEach(p => {
     if (!p.hidden && !options.includes(p.name)) options.push(p.name);
   });
-
   sel.innerHTML = `<option value="">— выбери себя —</option>` +
     options.map(n => `<option value="${n}">${n}</option>`).join("");
-
   if (current && options.includes(current)) sel.value = current;
   else sel.value = "";
 }
@@ -503,7 +550,6 @@ function renderWhoami() {
 function applyMeFromSelection() {
   const nick = $("whoami").value;
   saveWho(nick);
-
   if (!nick) {
     state.me = null;
   } else {
@@ -550,7 +596,7 @@ function renderBody() {
   const packs = state.packs.filter(p => !p.hidden).sort((a,b) => a.position - b.position);
   const my = myPack();
 
-  $("body").innerHTML = packs.map((p, idx) => {
+  $("body").innerHTML = packs.map((p) => {
     const isMine = my && my.id === p.id;
     return `<tr data-pack="${p.id}" class="${isMine ? "me" : ""}" draggable="${canEditComposition()}">
       <td class="n" style="--c:${packColor(p)}">
@@ -768,7 +814,6 @@ function renderAdminLists() {
     </div>
   `).join("") || `<div style="color:var(--mute);font-size:12px">Нет скрытых</div>`;
 
-  // handlers
   $("admin-list").querySelectorAll("[data-toggle-admin]").forEach(btn => {
     btn.onclick = async () => {
       const id = btn.dataset.toggleAdmin;
@@ -832,7 +877,6 @@ async function deletePack(id) {
   const { error } = await sb.from("players").delete().eq("id", id);
   if (error) { toast("Ошибка удаления: " + error.message, true); return; }
   state.packs = state.packs.filter(x => x.id !== id);
-  // очистить отметки локально
   Object.keys(state.marks).forEach(k => { if (k.startsWith(id + ":")) delete state.marks[k]; });
   renderAdminLists();
   renderAll();
@@ -895,9 +939,6 @@ $("clear-btn").onclick = async () => {
 
 /* ============ ЭКСПОРТ / ИМПОРТ ============ */
 $("exp-btn").onclick = () => {
-  if (!canEditComposition() && !canReset()) {
-    // экспорт доступен всем — просто данные
-  }
   const visible = state.packs.filter(p => !p.hidden).sort((a,b)=>a.position-b.position);
   const data = {
     version: 5,
@@ -939,14 +980,11 @@ $("json-apply").onclick = async () => {
   try {
     const data = JSON.parse($("json-text").value);
     if (!data || !Array.isArray(data.packs)) throw new Error("Неверный формат");
-
     if (!confirm("Импорт перезапишет состав и отметки. Продолжить?")) return;
 
-    // Удалить всё
     await sb.from("marks").delete().neq("player_id", "00000000-0000-0000-0000-000000000000");
     await sb.from("players").delete().neq("id", "00000000-0000-0000-0000-000000000000");
 
-    // Вставить паки
     const rows = data.packs.map((p, i) => ({
       name: p.name, position: i, hidden: false,
       is_admin: !!p.is_admin, is_leader: false,
@@ -954,7 +992,6 @@ $("json-apply").onclick = async () => {
     const { data: inserted, error: insErr } = await sb.from("players").insert(rows).select();
     if (insErr) throw insErr;
 
-    // Вставить отметки
     const nameToId = Object.fromEntries(inserted.map(p => [p.name, p.id]));
     const markRows = [];
     for (const [key, val] of Object.entries(data.marks || {})) {
@@ -980,12 +1017,109 @@ $("json-apply").onclick = async () => {
 /* ============ WHOAMI ============ */
 $("whoami").onchange = applyMeFromSelection;
 
+/* ============ PiP (ПОВЕРХ ИГРЫ) ============ */
+let pipWin = null;
+let pipReturned = false;
+
+$("pip-btn").onclick = async () => {
+  // Если PiP уже открыт — закрываем
+  if (pipWin && !pipWin.closed) {
+    pipWin.close();
+    return;
+  }
+
+  // Нужно выбрать себя
+  const my = myPack();
+  if (!my) {
+    toast("Сначала выбери себя в списке «Я»", true);
+    return;
+  }
+
+  if ("documentPictureInPicture" in window) {
+    try {
+      const w = await documentPictureInPicture.requestWindow({
+        width: 620,
+        height: 110,
+      });
+      pipWin = w;
+      pipReturned = false;
+
+      // Копируем стили
+      [...document.styleSheets].forEach((s) => {
+        try {
+          const t = w.document.createElement("style");
+          t.textContent = [...s.cssRules].map((r) => r.cssText).join("");
+          w.document.head.appendChild(t);
+        } catch (e) { /* cross-origin */ }
+      });
+
+      w.document.title = "Chargy — " + my.name;
+      w.document.body.className = "pip";
+
+      // Создаём клон панели с только моей строкой
+      const panel = $("panel");
+      const clone = panel.cloneNode(true);
+
+      // Оставим только мою строку
+      clone.querySelectorAll("#body tr").forEach((tr) => {
+        if (tr.dataset.pack !== my.id) tr.remove();
+      });
+
+      // В PiP-клоне убираем кнопки перестановки столбцов
+      clone.querySelectorAll(".move").forEach((el) => el.remove());
+
+      w.document.body.append(clone);
+
+      // Перепривязываем обработчики на клоне (клики по ячейкам)
+      clone.querySelectorAll(".cell").forEach((btn) => {
+        btn.onclick = () => toggleMark(btn.dataset.packid, +btn.dataset.skillid);
+      });
+
+      // Синхронизация visual при изменениях
+      w._syncVisual = () => {
+        clone.querySelectorAll(".cell").forEach((btn) => {
+          btn.setAttribute("aria-pressed", !!state.marks[btn.dataset.k]);
+        });
+      };
+
+      const restore = () => {
+        if (pipReturned) return;
+        pipReturned = true;
+        pipWin = null;
+        $("pip-btn").textContent = "📌 Поверх игры";
+      };
+      w.addEventListener("pagehide", restore);
+
+      $("pip-btn").textContent = "Вернуть";
+      toast("Окно поверх игры открыто");
+      return;
+    } catch (e) {
+      console.error(e);
+      toast("PiP недоступен: " + (e.message || e), true);
+    }
+  }
+
+  // Фолбэк — компактный CSS-режим
+  document.body.classList.toggle("pip-fallback");
+  const on = document.body.classList.contains("pip-fallback");
+  $("pip-btn").textContent = on ? "Обычный вид" : "📌 Поверх игры";
+  toast(on
+    ? "Компактный режим. Закрепи окно через PowerToys: Win+Ctrl+T"
+    : "Обычный вид");
+};
+
+// При изменении отметок обновлять и PiP-клон, если открыт
+const _origToggleMark = toggleMark;
+toggleMark = async function(packId, skillId) {
+  await _origToggleMark(packId, skillId);
+  if (pipWin && pipWin._syncVisual) pipWin._syncVisual();
+};
+
 /* ============ СТАРТ ============ */
 function boot() {
   loadOrder();
   renderAll();
   loadAll().then(() => {
-    // после загрузки — применить сохранённого «я»
     const saved = loadWho();
     if (saved) {
       $("whoami").value = saved;
