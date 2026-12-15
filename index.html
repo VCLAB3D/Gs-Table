@@ -87,8 +87,7 @@ td.n{
   border-left:3px solid var(--c, #555);
   background:color-mix(in srgb, var(--c, #555) 10%, #0c1020);
   position:sticky;left:0;z-index:2;
-  width:var(--packcol);
-  max-width:var(--packcol);
+  width:var(--packcol);max-width:var(--packcol);
 }
 td.n .w{display:flex;justify-content:space-between;align-items:center;gap:6px}
 td.n .nm{color:var(--c, #ddd);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -96,10 +95,7 @@ td.n .cnt{color:var(--warn);font-size:11px;min-width:28px;text-align:right;flex-
 tr.me td.n{box-shadow:inset 0 0 0 2px var(--accent)}
 tr.me td.n .nm::after{content:" (я)";font-size:10px;color:var(--mute);font-weight:400}
 
-/* тонкие стрелки ▴ ▾ */
-.pack-arrows{
-  display:flex;gap:4px;margin-top:3px;
-}
+.pack-arrows{display:flex;gap:4px;margin-top:3px}
 .pack-arrows button{
   background:#161c30;border:1px solid var(--line);color:var(--mute);
   border-radius:3px;font-size:9px;line-height:1;
@@ -107,29 +103,38 @@ tr.me td.n .nm::after{content:" (я)";font-size:10px;color:var(--mute);font-weig
 }
 .pack-arrows button:hover{opacity:1;color:var(--text);border-color:#3a4468}
 
+/* ============ КЛЕТКА: по умолчанию ЦВЕТНАЯ (есть), нажал — СЕРАЯ (отдал) ============ */
 .cell{
   background:none;border:0;padding:0;cursor:pointer;border-radius:9px;
   width:var(--ic);height:var(--ic);margin:auto;display:block;position:relative;
 }
 .cell:disabled{cursor:not-allowed}
-.cell .ic{filter:grayscale(1) brightness(.35);opacity:.5}
-.cell:hover .ic{filter:grayscale(.6) brightness(.6);opacity:.8}
-.cell[aria-pressed="true"] .ic{
+/* есть (по умолчанию) — яркая */
+.cell .ic{
   filter:none;opacity:1;
   border-color:hsl(140 70% 60%);
   box-shadow:0 0 0 1px hsl(140 80% 65%), 0 0 10px hsl(140 90% 55% / .7);
 }
-.cell[aria-pressed="true"]:hover .ic{filter:brightness(1.12)}
+.cell:hover .ic{filter:brightness(1.12)}
+/* отдал (нажато) — серая */
+.cell[aria-pressed="true"] .ic{
+  filter:grayscale(1) brightness(.35);
+  opacity:.5;
+  border-color:#2a3350;
+  box-shadow:none;
+}
+.cell[aria-pressed="true"]:hover .ic{filter:grayscale(.6) brightness(.55);opacity:.7}
 .cell:disabled .ic{opacity:.35}
+/* крошечная галка — на цветных (есть) */
 .cell .check{
-  position:absolute;top:-4px;right:-4px;width:16px;height:16px;border-radius:50%;
-  background:var(--ok);color:#052010;font-size:11px;font-weight:900;
-  line-height:16px;text-align:center;
-  box-shadow:0 0 6px var(--ok), 0 1px 2px rgba(0,0,0,.6);
-  opacity:0;transform:scale(.5);transition:opacity .15s, transform .15s;
+  position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;
+  background:var(--ok);color:#052010;font-size:7px;font-weight:900;
+  line-height:10px;text-align:center;
+  box-shadow:0 0 4px var(--ok), 0 1px 2px rgba(0,0,0,.6);
+  opacity:1;transform:scale(1);transition:opacity .15s, transform .15s;
   pointer-events:none;
 }
-.cell[aria-pressed="true"] .check{opacity:1;transform:scale(1)}
+.cell[aria-pressed="true"] .check{opacity:0;transform:scale(.5)}
 
 .hint{margin:0 20px 20px;color:var(--mute);font-size:11px;line-height:1.5}
 
@@ -179,7 +184,7 @@ textarea{
 .width-wrap{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:11px}
 .width-wrap input[type="range"]{width:90px;accent-color:var(--accent)}
 
-/* ============ PiP — узкая полоска (только мой пак) ============ */
+/* ============ PiP — только мой пак ============ */
 body.pip{background:#0a0d1a;min-height:auto;padding:0;margin:0;overflow:hidden}
 body.pip header,body.pip .hint,body.pip .badge,body.pip #toast{display:none!important}
 body.pip .panel{margin:0;padding:4px 4px 2px;border-radius:0;background:#0a0d1a;overflow:hidden}
@@ -196,7 +201,7 @@ body.pip td.n .cnt{display:none}
 body.pip td.n .nm::after{content:""!important}
 body.pip td.n > div:not(.w){display:none}
 body.pip .cell,body.pip .cell .ic{width:28px;height:28px}
-body.pip .cell .check{width:11px;height:11px;line-height:11px;font-size:8px;top:-2px;right:-2px}
+body.pip .cell .check{width:8px;height:8px;line-height:8px;font-size:6px;top:-2px;right:-2px}
 body.pip tr:not(.me){display:none}
 body.pip .pip-clear{
   background:#7a2a2a;color:#fff;border:0;border-radius:5px;
@@ -219,14 +224,12 @@ body.pip-all td.n{
   position:static;text-align:left;padding:0 8px 0 6px;font-weight:700;font-size:11px;
   border-left:3px solid var(--c);background:transparent;white-space:nowrap;width:1%;
 }
-body.pip-all td.n .w{gap:0}
+body.pip-all td.n .w{gap:4px;align-items:center}
 body.pip-all td.n .cnt{display:none}
 body.pip-all td.n .nm::after{content:""!important}
 body.pip-all td.n > div:not(.w){display:none}
 body.pip-all .cell,body.pip-all .cell .ic{width:28px;height:28px}
-body.pip-all .cell .check{
-  width:11px;height:11px;line-height:11px;font-size:8px;top:-2px;right:-2px;
-}
+body.pip-all .cell .check{width:8px;height:8px;line-height:8px;font-size:6px;top:-2px;right:-2px}
 body.pip-all tr.me td.n{box-shadow:none}
 body.pip-all .pip-clear{
   background:#7a2a2a;color:#fff;border:0;border-radius:5px;
@@ -237,8 +240,6 @@ body.pip-all .pip-clear{
 }
 body.pip-all .pip-clear:hover{background:#9a3a3a}
 body.pip-all .pip-clear.confirm{background:#c88a00;width:auto;padding:0 8px;font-size:11px;font-weight:700}
-
-/* стрелки в PiP «Все паки» — компактные */
 body.pip-all .pack-arrows{
   display:inline-flex;gap:2px;margin:0 0 0 4px;vertical-align:middle;
 }
@@ -248,8 +249,6 @@ body.pip-all .pack-arrows button{
   padding:1px 4px;cursor:pointer;opacity:.8;
 }
 body.pip-all .pack-arrows button:hover{opacity:1;color:var(--text);border-color:#3a4468}
-body.pip-all td.n .w{align-items:center}
-body.pip-all td.n .nm{font-size:11px}
 
 @media(max-width:700px){
   header{padding:10px 12px;gap:6px}
@@ -296,7 +295,7 @@ body.pip-all td.n .nm{font-size:11px}
 
 <p class="hint" id="hint-text">
   Выбери себя в списке «Я» и подтверди PIN. Без PIN можно смотреть, но нельзя менять.<br>
-  Серое — нет умения, цветное + ✓ — есть. ◀ ▶ — личный порядок столбцов. ▴ ▾ — порядок паков.<br>
+  <b>По умолчанию все умения есть</b> (цветные). Клик по иконке — «отдал» (серая). Повторный — вернул (цветная).<br>
   <b>📌 Поверх игры</b> — только твой пак. <b>📌 Все паки</b> — вся таблица поверх игры.
 </p>
 
@@ -386,7 +385,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const state = {
   packs: [],
-  marks: {},
+  marks: {},      // ключ "packId:skillId" -> true = ОТДАЛ (серый). Нет ключа = ЕСТЬ (цветной)
   me: null,
   verified: false,
   colOrder: SK.map(s => s.id),
@@ -564,9 +563,12 @@ async function loadAll() {
     const { data: marks, error: mErr } = await sb.from("marks").select("*");
     if (mErr) throw mErr;
 
+    // ИНВЕРТИРОВАННАЯ ЛОГИКА:
+    // в state.marks храним только "отдал" (has_skill = false).
+    // Записи с has_skill = true — игнорируем (по умолчанию всё есть).
     state.marks = {};
     for (const m of marks || []) {
-      if (m.has_skill) state.marks[`${m.player_id}:${m.skill_id}`] = true;
+      if (m.has_skill === false) state.marks[`${m.player_id}:${m.skill_id}`] = true;
     }
 
     state.loading = false;
@@ -588,8 +590,12 @@ function subscribeRealtime() {
       const m = payload.new || payload.old;
       if (!m) return;
       const k = `${m.player_id}:${m.skill_id}`;
-      if (payload.eventType === "DELETE" || !m.has_skill) delete state.marks[k];
-      else state.marks[k] = true;
+      // отдал = has_skill false
+      if (payload.eventType === "DELETE" || m.has_skill === true) {
+        delete state.marks[k];
+      } else {
+        state.marks[k] = true;
+      }
       updateCellVisual(m.player_id, m.skill_id);
       updateCounts();
       if (pipWin && pipWin._syncVisual) pipWin._syncVisual();
@@ -706,7 +712,7 @@ async function verifyPinForCurrentNick() {
       toast("Неверный PIN. Блокировка на 1 минуту.", true);
     } else {
       toast(`Неверный PIN. Осталось попыток: ${5 - n.count}`, true);
-      return verifyPinForNick;
+      return verifyPinForCurrentNick();
     }
   }
 }
@@ -754,11 +760,11 @@ function renderBody() {
       </td>
       ${skills.map(s => {
         const k = `${p.id}:${s.id}`;
-        const on = !!state.marks[k];
+        const gave = !!state.marks[k]; // отдал = серый = aria-pressed true
         const canToggle = canAny && !state.loading;
         return `<td>
           <button class="cell" data-k="${k}" data-packid="${p.id}" data-skillid="${s.id}"
-            aria-pressed="${on}" ${canToggle ? "" : "disabled"}
+            aria-pressed="${gave}" ${canToggle ? "" : "disabled"}
             title="${escapeHtml(p.name)} — ${s.name}">
             <div class="ic"><img src="icons/${s.file}" alt="${s.name}"></div>
             <span class="check">✓</span>
@@ -793,11 +799,12 @@ function updateCounts() {
   const packs = state.packs.filter(p => !p.hidden).sort((a,b)=>a.position-b.position);
   let grand = 0;
   packs.forEach(p => {
-    let n = 0;
-    SK.forEach(s => { if (state.marks[`${p.id}:${s.id}`]) n++; });
-    grand += n;
+    // "есть" = НЕ отдано
+    let have = 0;
+    SK.forEach(s => { if (!state.marks[`${p.id}:${s.id}`]) have++; });
+    grand += have;
     const el = document.querySelector(`[data-cnt="${p.id}"]`);
-    if (el) el.textContent = `${n}/${SK.length}`;
+    if (el) el.textContent = `${have}/${SK.length}`;
   });
   const tb = $("total-badge");
   if (tb) tb.textContent = `${grand} / ${packs.length * SK.length}`;
@@ -820,17 +827,17 @@ function renderAll() {
   const hint = $("hint-text");
   if (!state.me) {
     hint.innerHTML = `<b style="color:var(--warn)">Выбери себя в списке «Я» — после этого сможешь отмечать свой пак (нужен PIN).</b><br>` +
-      `Серое — нет умения, цветное + ✓ — есть. ◀ ▶ — личный порядок столбцов.`;
+      `<b>По умолчанию все умения есть</b> (цветные). Клик — «отдал» (серая).`;
   } else if (!state.verified) {
     hint.innerHTML = `<b style="color:var(--warn)">🔒 PIN не подтверждён — режим просмотра.</b><br>` +
       `Выбери себя ещё раз или обнови страницу, чтобы ввести PIN.`;
   } else {
     hint.innerHTML =
-      `Клик по иконке — отметить «есть / нет». Серое — нет умения, цветное + ✓ — есть.<br>` +
+      `<b>По умолчанию все умения есть</b> (цветные). Клик по иконке — «отдал» (серая), повторный — вернул.<br>` +
       (isAllPower()
         ? `У тебя <b>полные права</b> — можешь менять любой пак, состав, порядок и обнулять.`
         : `Ты — <b>${escapeHtml(state.me.nick)}</b> (пак <b>${escapeHtml(myPackName() || "—")}</b>). Можешь менять только свой пак.`) +
-      `<br>◀ ▶ — порядок столбцов. ▴ ▾ — порядок паков (лидер/админ). <b>📌 Поверх игры</b> — только твой пак, <b>📌 Все паки</b> — вся таблица.`;
+      `<br><b>📌 Поверх игры</b> — только твой пак, <b>📌 Все паки</b> — вся таблица.`;
   }
 }
 
@@ -841,20 +848,23 @@ async function toggleMark(packId, skillId) {
   if (!state.verified) { toast("PIN не подтверждён — только просмотр", true); return; }
   if (!canEditPack(packId)) { toast("Можно менять только свой пак", true); return; }
   const k = `${packId}:${skillId}`;
-  const next = !state.marks[k];
+  // если сейчас "есть" (нет в state.marks) → отдаём (true); если "отдал" → возвращаем
+  const wasGave = !!state.marks[k];
+  const nextGave = !wasGave;
 
-  if (next) state.marks[k] = true; else delete state.marks[k];
+  if (nextGave) state.marks[k] = true; else delete state.marks[k];
   updateCellVisual(packId, skillId);
   updateCounts();
   if (pipWin && pipWin._syncVisual) pipWin._syncVisual();
   if (pipAllWin && pipAllWin._syncVisual) pipAllWin._syncVisual();
 
+  // В Supabase: отдал = has_skill = false. Вернул = has_skill = true.
   const { error } = await sb.from("marks").upsert({
-    player_id: packId, skill_id: skillId, has_skill: next,
+    player_id: packId, skill_id: skillId, has_skill: !nextGave,
   }, { onConflict: "player_id,skill_id" });
 
   if (error) {
-    if (next) delete state.marks[k]; else state.marks[k] = true;
+    if (nextGave) delete state.marks[k]; else state.marks[k] = true;
     updateCellVisual(packId, skillId);
     updateCounts();
     if (pipWin && pipWin._syncVisual) pipWin._syncVisual();
@@ -1099,7 +1109,7 @@ async function doResetMarks() {
   if (mErr) { toast("Ошибка перечитывания: " + mErr.message, true); return false; }
   state.marks = {};
   for (const m of marks || []) {
-    if (m.has_skill) state.marks[`${m.player_id}:${m.skill_id}`] = true;
+    if (m.has_skill === false) state.marks[`${m.player_id}:${m.skill_id}`] = true;
   }
   renderAll();
   if (pipWin && pipWin._syncVisual) pipWin._syncVisual();
@@ -1109,24 +1119,21 @@ async function doResetMarks() {
 
 $("clear-btn").onclick = async () => {
   if (!canReset()) { toast("Нет прав", true); return; }
-  if (!confirm("Обнулить ВСЕ отметки у ВСЕХ паков? Отменить потом нельзя.")) return;
+  if (!confirm("Вернуть ВСЕ умения всем пакам (всё станет цветным)?")) return;
   const ok = await doResetMarks();
   if (!ok) return;
-  if (Object.keys(state.marks).length > 0) {
-    toast("В базе осталось " + Object.keys(state.marks).length + " отметок — проверь права в Supabase", true);
-  } else {
-    toast("Все отметки обнулены");
-  }
+  toast("Все умения возвращены (цветные)");
 };
 
 /* ============ ЭКСПОРТ / ИМПОРТ ============ */
 $("exp-btn").onclick = () => {
   const visible = state.packs.filter(p => !p.hidden).sort((a,b)=>a.position-b.position);
   const data = {
-    version: 6,
+    version: 7,
     exportedAt: new Date().toISOString(),
     packs: visible.map(p => ({ name: p.name, position: p.position, is_admin: p.is_admin })),
-    marks: Object.fromEntries(
+    // экспортируем "отдано" (has_skill=false)
+    gave: Object.fromEntries(
       Object.entries(state.marks).filter(([k, v]) => v)
         .map(([k]) => {
           const [pid, sid] = k.split(":");
@@ -1169,11 +1176,13 @@ $("json-apply").onclick = async () => {
     if (insErr) throw insErr;
     const nameToId = Object.fromEntries(inserted.map(p => [p.name, p.id]));
     const markRows = [];
-    for (const [key, val] of Object.entries(data.marks || {})) {
+    // поддержка нового формата (gave) и старого (marks)
+    const gaveMap = data.gave || data.marks || {};
+    for (const [key, val] of Object.entries(gaveMap)) {
       if (!val) continue;
       const [pname, sid] = key.split(":");
       const pid = nameToId[pname];
-      if (pid && sid) markRows.push({ player_id: pid, skill_id: +sid, has_skill: true });
+      if (pid && sid) markRows.push({ player_id: pid, skill_id: +sid, has_skill: false });
     }
     if (markRows.length) {
       const { error: mErr } = await sb.from("marks").upsert(markRows, { onConflict: "player_id,skill_id" });
@@ -1205,11 +1214,11 @@ packWidthInput.oninput = () => {
   savePackWidth(v);
 };
 
-/* ============ ВСПОМОГАТЕЛЬНОЕ: кнопка 🧹 для PiP ============ */
+/* ============ ВСПОМОГАТЕЛЬНОЕ: кнопка 🧹 ============ */
 function makePipClearButton(doc) {
   const clearBtn = doc.createElement("button");
   clearBtn.className = "pip-clear";
-  clearBtn.title = "Сбросить все отметки";
+  clearBtn.title = "Вернуть все умения";
   clearBtn.textContent = "🧹";
   let armed = false;
   let armTimer = null;
@@ -1218,14 +1227,14 @@ function makePipClearButton(doc) {
     clearTimeout(armTimer);
     clearBtn.classList.remove("confirm");
     clearBtn.textContent = "🧹";
-    clearBtn.title = "Сбросить все отметки";
+    clearBtn.title = "Вернуть все умения";
   };
   clearBtn.onclick = async () => {
     if (!armed) {
       armed = true;
       clearBtn.classList.add("confirm");
       clearBtn.textContent = "Точно?";
-      clearBtn.title = "Нажми ещё раз для сброса";
+      clearBtn.title = "Нажми ещё раз — всё снова будет цветным";
       armTimer = setTimeout(disarm, 3000);
       return;
     }
@@ -1243,7 +1252,7 @@ function makePipClearButton(doc) {
   return clearBtn;
 }
 
-/* ============ ВСПОМОГАТЕЛЬНОЕ: привязать стрелки ▴ ▾ к клону ============ */
+/* ============ ВСПОМОГАТЕЛЬНОЕ: стрелки ▴ ▾ в клоне ============ */
 function bindPackArrows(clone, pipRef) {
   clone.querySelectorAll("[data-packmove]").forEach((btn) => {
     btn.onclick = async (e) => {
@@ -1335,7 +1344,7 @@ $("pip-btn").onclick = async () => {
   toast("PiP недоступен. Используй Chrome/Edge 116+", true);
 };
 
-/* ============ PiP — все паки (таблица) ============ */
+/* ============ PiP — все паки ============ */
 let pipAllWin = null;
 let pipAllReturned = false;
 
@@ -1361,11 +1370,8 @@ $("pip-all-btn").onclick = async () => {
 
       const panel = $("panel");
       const clone = panel.cloneNode(true);
-
-      // В «Все паки» НЕ удаляем стрелки ▴ ▾ — они должны работать
       clone.querySelectorAll(".move").forEach((el) => el.remove());
 
-      // Кнопка 🧹 — если есть права (с двухшаговым подтверждением)
       if (canReset()) {
         const clearBtn = makePipClearButton(w.document);
         const firstRow = clone.querySelector("#body tr");
@@ -1389,7 +1395,6 @@ $("pip-all-btn").onclick = async () => {
       });
       syncDisabled();
 
-      // Привязываем стрелки ▴ ▾ — чтобы работали в PiP
       bindPackArrows(clone, w);
 
       w._syncVisual = () => {
