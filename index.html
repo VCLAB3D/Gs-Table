@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Chargy — таблица группы</title>
+<title>Chargy — таблица паков</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{
@@ -12,10 +12,7 @@
   --ok:#4ade80;--warn:#f4c542;--err:#f87171;
 }
 *{box-sizing:border-box}
-html{
-  scroll-padding-top:env(safe-area-inset-top,0px);
-  -webkit-text-size-adjust:100%;
-}
+html{-webkit-text-size-adjust:100%}
 body{
   margin:0;background:var(--bg);color:var(--text);
   font:13px/1.3 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
@@ -25,174 +22,138 @@ body{
 }
 body.compact{--row:40px;--ic:32px}
 body.roomy{--row:58px;--ic:44px}
-body.overlay{background:rgba(5,7,20,.55);--ic:28px;--row:36px}
-body.overlay .panel{margin:0;padding:8px 6px;border-radius:0;overflow-x:hidden}
-body.overlay table{min-width:0;width:100%;table-layout:fixed}
-body.overlay th{min-width:0;padding:0 1px 6px;font-size:10px;overflow-wrap:anywhere}
-body.overlay th.g{width:110px;padding-left:6px}
-body.overlay td.n{padding:0 8px 0 6px}
-body.overlay td.n span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-body.overlay .hint{display:none}
-body.overlay header{padding:8px 10px}
-body.overlay .panel{background:rgba(15,20,36,.6)}
 
 header{
-  display:flex;flex-wrap:wrap;align-items:center;gap:12px;
-  padding:16px 24px;
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px;
+  padding:14px 20px;border-bottom:1px solid var(--line);
 }
-.avatar{
-  width:24px;height:24px;border-radius:5px;
-  background:radial-gradient(circle at 35% 30%,#ffb347,#c2410c 60%,#3b1308);
-  border:1px solid #6b3410;flex-shrink:0;
+.title{
+  font-size:16px;font-weight:700;color:#b46bff;margin-right:6px;
+  white-space:nowrap;
 }
-.leader{
-  font-size:17px;font-weight:700;color:#b46bff;
-  background:none;border:0;padding:2px 6px;border-radius:4px;
-  font-family:inherit;cursor:pointer;
+.who{
+  display:flex;align-items:center;gap:6px;color:var(--mute);font-size:12px;
 }
-.leader:hover{background:#161c30}
-.leader[contenteditable="true"]{
-  outline:2px solid var(--accent);background:#111830;
-  min-width:80px;
+select,input[type="text"]{
+  background:#111830;color:var(--text);border:1px solid #2a3350;
+  border-radius:6px;padding:7px 10px;font:inherit;
 }
+select{min-width:140px}
+input[type="text"]{min-width:120px}
 .badge{
   font-size:11px;color:var(--mute);background:#161c30;
-  border:1px solid var(--line);border-radius:4px;padding:5px 9px;
+  border:1px solid var(--line);border-radius:4px;padding:4px 8px;
   white-space:nowrap;
 }
 .badge.ok{color:var(--ok);border-color:#2a4a3a}
 .badge.warn{color:var(--warn);border-color:#4a3a1a}
-.badge.terr{color:#fca5a5;border-color:#6b2a2a}
-label.f{color:var(--mute);display:flex;align-items:center;gap:8px}
-select,input[type="text"]{
-  background:#111830;color:var(--text);border:1px solid #2a3350;
-  border-radius:6px;padding:9px 12px;font:inherit;min-width:136px;
-}
-input[type="text"]{min-width:120px}
-.chk{color:var(--text);cursor:pointer;display:flex;align-items:center;gap:8px}
-.chk input{width:15px;height:15px;accent-color:var(--accent)}
+.badge.err{color:#fca5a5;border-color:#6b2a2a}
 .btn{
   background:var(--accent);color:#fff;border:0;border-radius:6px;
-  padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;
-  min-height:38px;
+  padding:8px 12px;font:inherit;font-weight:600;cursor:pointer;
+  min-height:34px;font-size:12px;
 }
 .btn:hover{background:#8f3ff0}
 .btn.sec{background:#2a3350}
 .btn.sec:hover{background:#3a4468}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.btn.sm{padding:6px 10px;font-size:12px;min-height:30px}
+.btn.danger{background:#7a2a2a}
+.btn.danger:hover{background:#9a3a3a}
+.btn.sm{padding:4px 8px;font-size:11px;min-height:26px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
 :focus-visible{outline:2px solid #b46bff;outline-offset:2px}
 
 .panel{
-  margin:0 24px 24px;background:var(--panel);border-radius:18px;
-  padding:28px 24px 24px;overflow-x:auto;
-  -webkit-overflow-scrolling:touch;
+  margin:16px 20px;background:var(--panel);border-radius:14px;
+  padding:16px;overflow-x:auto;-webkit-overflow-scrolling:touch;
 }
-table{border-collapse:separate;border-spacing:0;width:100%;min-width:980px}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:900px}
 th{
   font-weight:600;font-size:11px;color:var(--mute);
-  padding:0 6px 10px;text-align:center;white-space:normal;
-  min-width:76px;vertical-align:bottom;position:relative;
+  padding:0 4px 10px;text-align:center;vertical-align:bottom;
+  position:relative;min-width:76px;
 }
-th.g{text-align:left;padding-left:12px;width:345px;font-weight:400}
-th .hi{display:block;margin:0 auto 4px}
+th.g{
+  text-align:left;padding-left:10px;width:260px;font-weight:400;
+}
+th .hi{
+  margin:0 auto 4px;
+}
+th .move{
+  display:flex;justify-content:center;gap:4px;margin-top:4px;
+}
+th .move button{
+  background:#161c30;border:1px solid var(--line);color:var(--mute);
+  border-radius:4px;font-size:10px;line-height:1;padding:3px 6px;
+  cursor:pointer;
+}
+th .move button:hover{color:var(--text);border-color:#3a4468}
 th .timer-hint{
   display:block;font-size:9px;color:var(--mute);opacity:.7;
   margin-top:2px;font-weight:400;
 }
+
 .hi,.ic{
   width:var(--ic);height:var(--ic);border-radius:7px;
+  position:relative;overflow:hidden;
   display:grid;place-items:center;
-  font-size:calc(var(--ic) * .52);color:#fff;
-  background:radial-gradient(circle at 35% 25%,
-    hsl(var(--h) 80% 62%),
-    hsl(var(--h) 70% 34%) 55%,
-    hsl(var(--h) 60% 14%));
-  border:1px solid hsl(var(--h) 50% 40%);
-  text-shadow:0 1px 3px #000;
-  position:relative;
+  background:#0a0d1a;border:1px solid #2a3350;
+  transition:filter .15s, box-shadow .15s, opacity .15s;
 }
+.hi img,.ic img{
+  width:100%;height:100%;object-fit:cover;display:block;border-radius:6px;
+}
+
 td{padding:0;text-align:center;height:var(--row)}
 td.n{
-  text-align:left;padding:0 14px 0 12px;font-weight:600;
-  border-left:3px solid var(--c);
-  background:var(--c-fallback,#0c1020);
-  background:color-mix(in srgb,var(--c) 11%,#0c1020);
-  position:sticky;left:0;z-index:1;
+  text-align:left;padding:0 10px;font-weight:600;
+  border-left:3px solid var(--c, #555);
+  background:color-mix(in srgb, var(--c, #555) 10%, #0c1020);
+  position:sticky;left:0;z-index:2;
 }
-td.n .w{display:flex;justify-content:space-between;align-items:center;gap:10px}
-td.n b{color:var(--warn);font-size:12px;min-width:20px;text-align:right}
-td.n span{
-  color:var(--c);cursor:text;padding:2px 4px;border-radius:3px;
-  transition:background .1s;
+td.n .w{display:flex;justify-content:space-between;align-items:center;gap:8px}
+td.n .nm{color:var(--c, #ddd)}
+td.n .cnt{color:var(--warn);font-size:11px;min-width:34px;text-align:right}
+tr.me td.n{box-shadow:inset 0 0 0 2px var(--accent)}
+tr.me td.n .nm::after{
+  content:" (я)";font-size:10px;color:var(--mute);font-weight:400;
 }
-td.n span:hover{background:#161c30}
-td.n span[contenteditable="true"]{
-  outline:2px solid var(--accent);background:#111830;
-  padding:2px 6px;min-width:60px;cursor:text;
-}
-td.n .note-btn{
-  background:none;border:0;color:var(--warn);cursor:pointer;
-  font-size:13px;padding:0 2px;line-height:1;
-  opacity:.65;
-}
-td.n .note-btn:hover{opacity:1}
-td.n .note-btn.has{opacity:1;filter:drop-shadow(0 0 3px var(--warn))}
-.row-note{
-  font-size:10px;color:var(--warn);font-weight:400;
-  margin-top:2px;line-height:1.2;
-  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-}
-tr.selected td.n{box-shadow:inset 0 0 0 2px var(--accent)}
-tr.hidden{display:none}
 
 .cell{
   background:none;border:0;padding:0;cursor:pointer;border-radius:9px;
   width:var(--ic);height:var(--ic);margin:auto;display:block;
   position:relative;
 }
-.ic{
-  margin:auto;
-  filter:grayscale(.7) brightness(.45);opacity:.85;
-  transition:filter .12s,box-shadow .12s,transform .08s;
-  border-color:#2a3350;
+.cell:disabled{cursor:not-allowed}
+.cell .ic{
+  filter:grayscale(1) brightness(.35);
+  opacity:.5;
 }
-.cell:active .ic{transform:scale(.92)}
+.cell:hover .ic{filter:grayscale(.6) brightness(.6);opacity:.8}
 .cell[aria-pressed="true"] .ic{
   filter:none;opacity:1;
-  border-color:hsl(var(--h) 80% 65%);
-  box-shadow:0 0 12px hsl(var(--h) 90% 55% / .6);
+  border-color:hsl(140 70% 60%);
+  box-shadow:0 0 0 1px hsl(140 80% 65%), 0 0 10px hsl(140 90% 55% / .7);
 }
-.cell:hover .ic{filter:grayscale(.3) brightness(.75)}
-.cell[aria-pressed="true"]:hover .ic{filter:brightness(1.1)}
-.cell .timer-text{
-  position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);
-  background:rgba(0,0,0,.85);color:#fff;font-size:9px;
-  padding:0 3px;border-radius:3px;line-height:12px;
-  font-weight:700;pointer-events:none;white-space:nowrap;
-  font-variant-numeric:tabular-nums;
-}
-.cell .timer-ring{
-  position:absolute;inset:-3px;border-radius:10px;
+.cell[aria-pressed="true"]:hover .ic{filter:brightness(1.12)}
+.cell:disabled .ic{opacity:.35}
+.cell .check{
+  position:absolute;top:-4px;right:-4px;
+  width:16px;height:16px;border-radius:50%;
+  background:var(--ok);color:#052010;
+  font-size:11px;font-weight:900;line-height:16px;text-align:center;
+  box-shadow:0 0 6px var(--ok), 0 1px 2px rgba(0,0,0,.6);
+  opacity:0;transform:scale(.5);
+  transition:opacity .15s, transform .15s;
   pointer-events:none;
-  background:conic-gradient(var(--ok) var(--p,0%), transparent 0);
-  -webkit-mask:radial-gradient(circle, transparent 60%, #000 61%);
-  mask:radial-gradient(circle, transparent 60%, #000 61%);
-  opacity:0;transition:opacity .15s;
 }
-.cell[data-timer] .timer-ring{opacity:1}
-.cell[data-timer="done"] .ic{animation:flash 1s infinite}
-@keyframes flash{50%{filter:brightness(1.6)}}
+.cell[aria-pressed="true"] .check{opacity:1;transform:scale(1)}
 
-body.hl tr:hover td{background:rgba(124,47,214,.12)}
-body.hl tr:hover td.n{
-  background:var(--c-fallback,#0c1020);
-  background:color-mix(in srgb,var(--c) 22%,#0c1020);
+.hint{
+  margin:0 20px 20px;color:var(--mute);font-size:11px;line-height:1.5;
 }
-.hint{margin:0 24px 28px;color:var(--mute);font-size:12px;line-height:1.5}
 .hint kbd{
   background:#161c30;border:1px solid var(--line);border-radius:3px;
-  padding:1px 5px;font-size:11px;font-family:monospace;
+  padding:1px 4px;font-size:10px;font-family:monospace;
 }
 
 .toast{
@@ -208,9 +169,8 @@ body.hl tr:hover td.n{
 .undo-bar{
   position:fixed;left:50%;bottom:70px;transform:translateX(-50%);
   background:#1c2338;border:1px solid #2a3350;border-radius:8px;
-  padding:8px 12px;font-size:12px;color:var(--text);
-  display:none;gap:10px;align-items:center;z-index:998;
-  box-shadow:0 4px 20px rgba(0,0,0,.5);
+  padding:8px 12px;font-size:12px;display:none;gap:10px;align-items:center;
+  z-index:998;box-shadow:0 4px 20px rgba(0,0,0,.5);
 }
 .undo-bar.show{display:flex}
 .undo-bar button{
@@ -218,7 +178,6 @@ body.hl tr:hover td.n{
   padding:4px 10px;font:inherit;font-size:12px;cursor:pointer;
 }
 
-/* Модалка */
 .modal-back{
   position:fixed;inset:0;background:rgba(0,0,0,.55);
   display:none;align-items:center;justify-content:center;z-index:1000;
@@ -227,1161 +186,816 @@ body.hl tr:hover td.n{
 .modal-back.show{display:flex}
 .modal{
   background:var(--panel);border:1px solid var(--line);
-  border-radius:14px;padding:20px;max-width:560px;width:100%;
+  border-radius:14px;padding:20px;max-width:640px;width:100%;
   max-height:85vh;overflow-y:auto;
   box-shadow:0 10px 40px rgba(0,0,0,.6);
 }
-.modal h3{margin:0 0 14px;font-size:15px}
-.modal .row{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
-.modal .row label{flex:1;min-width:120px;color:var(--mute);font-size:12px}
-.modal .row input[type="text"]{flex:2;min-width:160px}
-.modal .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
-
-.hk-grid{
-  display:grid;grid-template-columns:1fr auto auto;gap:8px;
-  align-items:center;margin-bottom:8px;
+.modal h3{margin:0 0 12px;font-size:15px}
+.modal .row{
+  display:flex;align-items:center;gap:10px;margin-bottom:10px;
 }
-.hk-grid .hk-name{font-size:12px;color:var(--text)}
-.hk-key{
-  background:#111830;border:1px solid #2a3350;border-radius:5px;
-  padding:4px 10px;font:12px/1.2 monospace;color:var(--text);
-  min-width:60px;text-align:center;
+.modal .row input[type="text"]{flex:1}
+.modal .actions{
+  display:flex;justify-content:flex-end;gap:8px;margin-top:14px;
 }
-.hk-key.recording{
-  border-color:var(--accent);background:#2a1a3a;
-  animation:pulse 1s infinite;
+.modal .list{display:flex;flex-direction:column;gap:6px}
+.modal .item{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 10px;background:#111830;border:1px solid var(--line);
+  border-radius:8px;
 }
-@keyframes pulse{50%{opacity:.6}}
-
-/* Статистика */
-.stats-table{width:100%;border-collapse:collapse;font-size:12px}
-.stats-table th,.stats-table td{
-  padding:4px 8px;border-bottom:1px solid var(--line);
-  text-align:left;
+.modal .item .grow{flex:1;font-weight:600}
+.modal .item .tag{
+  font-size:10px;color:var(--mute);border:1px solid var(--line);
+  border-radius:4px;padding:1px 6px;
 }
-.stats-table th{color:var(--mute);font-weight:600;font-size:11px}
-.stats-table td.num{text-align:right;font-variant-numeric:tabular-nums}
-.stats-table tr:hover{background:#161c30}
-
-/* Поиск */
-.search-wrap{display:flex;align-items:center;gap:6px}
-.search-wrap input{padding:7px 10px;min-width:100px;width:140px}
+.modal .item.hidden-row{opacity:.55}
+textarea{
+  background:#0b0f1c;color:var(--text);border:1px solid var(--line);
+  border-radius:8px;padding:10px;font-family:monospace;font-size:12px;
+  width:100%;height:260px;resize:vertical;
+}
 
 @media(max-width:700px){
-  header{padding:12px;gap:8px}
-  .panel{margin:0 8px 16px;padding:16px 8px}
-  .hint{margin:0 12px 20px}
-  th.g{width:150px}
-  .leader{font-size:15px}
-  .btn{padding:8px 12px;font-size:12px}
-  select,input[type="text"]{padding:7px 10px;min-width:110px}
-  .badge{font-size:10px;padding:4px 7px}
-}
-@media(max-width:480px){
-  th.g{width:110px}
-  td.n span{font-size:12px}
-  .btn{padding:7px 10px;font-size:11px}
-}
-@media(prefers-reduced-motion:reduce){
-  *{transition:none!important;animation:none!important}
+  header{padding:10px 12px;gap:6px}
+  .panel{margin:10px 8px;padding:10px}
+  th.g{width:160px}
+  .title{font-size:14px}
+  .btn{padding:6px 10px;font-size:11px}
+  select{min-width:110px;padding:6px 8px}
 }
 </style>
 </head>
 <body>
+
 <header>
-  <div class="avatar" aria-hidden="true"></div>
-  <button class="leader" id="leader" title="Нажмите, чтобы переименовать">Хрен Его Знает х50</button>
-  <span class="badge" id="leader-badge">Групповой лидер</span>
-  <span class="badge" id="total-badge" title="Всего отмечено умений">0 / 0</span>
-  <span class="badge" id="save-badge" title="Автосохранение">● сохранено</span>
-  <span class="search-wrap">
-    <input type="text" id="search" placeholder="🔍 поиск игрока" aria-label="Поиск игрока">
-  </span>
-  <label class="f">Внешний вид:
-    <select id="density" aria-label="Внешний вид">
-      <option value="compact">Плотно</option>
-      <option value="">Обычно</option>
-      <option value="roomy">Свободно</option>
-    </select>
-  </label>
-  <label class="chk"><input type="checkbox" id="hl"> Выделять строку</label>
-  <label class="chk"><input type="checkbox" id="timers"> Таймеры</label>
-  <label class="chk"><input type="checkbox" id="sound" title="Звук при отметке и окончании таймера"> Звук</label>
-  <button class="btn" id="over" type="button">Поверх игры</button>
-  <button class="btn sec" id="hk-btn" type="button" title="Переназначить горячие клавиши">Клавиши</button>
-  <button class="btn sec" id="stats-btn" type="button">Статистика</button>
-  <button class="btn sec" id="exp" type="button">Экспорт</button>
-  <button class="btn sec" id="imp" type="button">Импорт</button>
-  <button class="btn sec" id="quick-rst" type="button" title="Сбросить все отметки (ники сохранятся)">Сброс отметок</button>
-  <button class="btn sec" id="rst" type="button">Полный сброс</button>
+  <span class="title">Chargy — паки</span>
+  <div class="who">
+    <span>Я:</span>
+    <select id="whoami" aria-label="Выбрать свой ник"></select>
+  </div>
+  <span class="badge" id="conn-badge">⏳ соединение…</span>
+  <span class="badge" id="total-badge">0 / 0</span>
+  <button class="btn sec" id="add-pack" type="button">➕ Пак</button>
+  <button class="btn sec" id="admin-btn" type="button">🛡 Админка</button>
+  <button class="btn sec" id="reset-order" type="button">↺ Порядок столбцов</button>
+  <button class="btn sec" id="clear-btn" type="button">🧹 Обнулить отметки</button>
+  <button class="btn sec" id="exp-btn" type="button">⤓ Экспорт</button>
+  <button class="btn sec" id="imp-btn" type="button">⤒ Импорт</button>
   <input type="file" id="file" accept="application/json" hidden>
 </header>
+
 <main class="panel" id="panel">
-  <table role="grid" aria-label="Таблица умений группы">
+  <table>
     <thead id="head"></thead>
     <tbody id="body"></tbody>
   </table>
 </main>
-<p class="hint" id="hint">
-  Клик по иконке — отметить умение. Клик по нику — переименовать (<kbd>Enter</kbd>/<kbd>Esc</kbd>).
-  Клик по строке (вне ника) — выбрать игрока для горячих клавиш. <kbd>1</kbd>–<kbd>8</kbd> — отметить умение у выбранного игрока.
-  <kbd>Tab</kbd> — следующий игрок. Двойной клик по заголовку — сбросить столбец. <kbd>Ctrl</kbd>+<kbd>Z</kbd> — отмена.
-  📝 — заметка к игроку. Клавиши переназначаются кнопкой «Клавиши».
+
+<p class="hint">
+  Клик по иконке — отметить «есть / нет» (только в своей строке). Серое — нет умения, цветное + ✓ — есть.<br>
+  ◀ ▶ под иконками — переставить столбцы <b>лично у себя</b>. Стрелки ↑ ↓ рядом с паком — переставить строки (если есть права).<br>
+  При первом входе выбери себя в списке «Я» — это запомнится в этом браузере.
 </p>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="undo-bar" id="undo-bar">
   <span id="undo-text"></span>
   <button id="undo-btn" type="button">Отменить</button>
 </div>
 
-<!-- Модалка: заметка -->
-<div class="modal-back" id="note-modal">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="note-title">
-    <h3 id="note-title">Заметка к игроку</h3>
+<!-- Админка -->
+<div class="modal-back" id="admin-modal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3>🛡 Админка</h3>
     <div class="row">
-      <input type="text" id="note-input" placeholder="Например: стоит на куполе, без саблима..." maxlength="120">
+      <input type="text" id="new-pack-name" placeholder="Название нового пака" maxlength="24">
+      <button class="btn sm" id="add-pack-ok" type="button">Добавить</button>
     </div>
+    <div style="color:var(--mute);font-size:11px;margin:12px 0 6px">Все паки</div>
+    <div class="list" id="admin-list"></div>
+    <div style="color:var(--mute);font-size:11px;margin:14px 0 6px">Скрытые паки</div>
+    <div class="list" id="hidden-list"></div>
     <div class="actions">
-      <button class="btn sec sm" id="note-clear" type="button">Очистить</button>
-      <button class="btn sec sm" id="note-cancel" type="button">Отмена</button>
-      <button class="btn sm" id="note-save" type="button">Сохранить</button>
+      <button class="btn sec sm" id="admin-close" type="button">Закрыть</button>
     </div>
   </div>
 </div>
 
-<!-- Модалка: горячие клавиши -->
-<div class="modal-back" id="hk-modal">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="hk-title">
-    <h3 id="hk-title">Горячие клавиши</h3>
-    <p style="color:var(--mute);font-size:12px;margin:0 0 12px">
-      Нажмите «Записать» и затем нужную клавишу на клавиатуре. Поддерживаются цифры, буквы, F1–F12, знаки.
-    </p>
-    <div id="hk-grid"></div>
+<!-- Экспорт/Импорт JSON -->
+<div class="modal-back" id="json-modal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3 id="json-title">Экспорт</h3>
+    <textarea id="json-text"></textarea>
     <div class="actions">
-      <button class="btn sec sm" id="hk-reset" type="button">Сбросить по умолчанию</button>
-      <button class="btn sm" id="hk-close" type="button">Готово</button>
+      <button class="btn sec sm" id="json-close" type="button">Закрыть</button>
+      <button class="btn sm" id="json-apply" type="button">Применить</button>
     </div>
   </div>
 </div>
 
-<!-- Модалка: статистика -->
-<div class="modal-back" id="stats-modal">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="stats-title">
-    <h3 id="stats-title">Статистика сессии</h3>
-    <div id="stats-body"></div>
-    <div class="actions">
-      <button class="btn sec sm" id="stats-csv" type="button">Экспорт CSV</button>
-      <button class="btn sec sm" id="stats-clear" type="button">Сбросить статистику</button>
-      <button class="btn sm" id="stats-close" type="button">Закрыть</button>
-    </div>
-  </div>
-</div>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 "use strict";
 
-/* ============ Конфигурация ============ */
+/* ============ КОНФИГ ============ */
+const SUPABASE_URL = "https://zkizkuqkdatbdbrfjctf.supabase.co";
+const SUPABASE_KEY = "sb_publishable_tQz6vah9sb84kn0QUYDjtQ_V5rKcT70";
+
+const LEADERS = ["AMG-POWER", "Чемодан"];
+const NICK_TO_PACK = { "AMG-POWER": "AMG", "Чемодан": "TH" };
+
 const SK = [
-  ["Саблим", "✝", 14],
-  ["Мас клинс", "✠", 42],
-  ["Маг купол", "◈", 175],
-  ["Нойз", "≋", 215],
-  ["Фое", "❂", 330],
-  ["Бабл", "◍", 150],
-  ["Купола (танк, ВЛ, дестр)", "⬢", 255],
-  ["Анаким", "✦", 95],
-];
-const PL = [
-  ["РС", 1, 272],
-  ["SZC", 1, 272],
-  ["AMG", 1, 215],
-  ["JK", 2, 215],
-  ["TH", 2, 272],
-  ["OPG", 2, 5],
-  ["ARS", 3, 215],
+  { id: 1,  name: "Саблим",     file: "sablim.png",     sec: 14 },
+  { id: 2,  name: "Мас клинс",  file: "masscleanse.png", sec: 42 },
+  { id: 3,  name: "Маг купол",  file: "cap.png",        sec: 175 },
+  { id: 4,  name: "Нойз",       file: "noise.png",      sec: 215 },
+  { id: 5,  name: "Фое",        file: "foe.png",        sec: 330 },
+  { id: 6,  name: "Бабл",       file: "bubble.png",     sec: 150 },
+  { id: 7,  name: "Купола",     file: "tankdome.png",   sec: 255 },
+  { id: 8,  name: "Анаким",     file: "anakim.png",     sec: 95 },
+  { id: 9,  name: "Хиро сало",  file: "herosalo.png",   sec: 120 },
+  { id: 10, name: "Валор",      file: "valor.png",      sec: 120 },
+  { id: 11, name: "Dod",        file: "dod.png",        sec: 0 },
 ];
 
-const KEY = "chargy:v1";
-const SCHEMA_VERSION = 3;
+const DEFAULT_PACKS = [
+  { name: "PC",  color: 272 },
+  { name: "SZC", color: 150 },
+  { name: "AMG", color: 215 },
+  { name: "JK",  color: 42 },
+  { name: "TH",  color: 272 },
+  { name: "OPG", color: 14 },
+  { name: "ARS", color: 215 },
+];
 
-const DEFAULT_HOTKEYS = (() => {
-  const o = {};
-  for (let i = 0; i < 8; i++) o[i] = String(i + 1);
-  return o;
-})();
+const LS_WHO = "chargy:v5:who";
+const LS_ORDER = "chargy:v5:colorder";
 
-const DEFAULT_STATE = {
-  version: SCHEMA_VERSION,
-  on: {},
-  names: {},
-  notes: {},
-  timers: {},   // ключ "r:c" -> timestamp окончания (ms)
-  hotkeys: { ...DEFAULT_HOTKEYS },
-  stats: {},    // ключ "r:c" -> счётчик нажатий за сессию
-  leader: "Хрен Его Знает х50",
-  density: "compact",
-  hl: false,
-  showTimers: false,
-  sound: false,
+/* ============ SUPABASE ============ */
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+/* ============ СОСТОЯНИЕ ============ */
+const state = {
+  packs: [],
+  marks: {},
+  me: null,
+  colOrder: SK.map(s => s.id),
+  connected: false,
+  loading: true,
 };
 
-/* ============ Состояние ============ */
-function migrate(raw) {
-  const st = { ...DEFAULT_STATE, ...(raw || {}) };
-  st.version = SCHEMA_VERSION;
-
-  if (typeof st.on !== "object" || !st.on) st.on = {};
-  for (const k of Object.keys(st.on)) {
-    if (typeof st.on[k] !== "boolean" || !/^\d+:\d+$/.test(k)) delete st.on[k];
-  }
-  if (typeof st.names !== "object" || !st.names) st.names = {};
-  if (typeof st.notes !== "object" || !st.notes) st.notes = {};
-  if (typeof st.timers !== "object" || !st.timers) st.timers = {};
-  for (const k of Object.keys(st.timers)) {
-    const v = st.timers[k];
-    if (typeof v !== "number" || !isFinite(v)) delete st.timers[k];
-  }
-  if (typeof st.stats !== "object" || !st.stats) st.stats = {};
-  for (const k of Object.keys(st.stats)) {
-    if (typeof st.stats[k] !== "number") delete st.stats[k];
-  }
-  if (typeof st.hotkeys !== "object" || !st.hotkeys) st.hotkeys = { ...DEFAULT_HOTKEYS };
-  for (let i = 0; i < SK.length; i++) {
-    if (typeof st.hotkeys[i] !== "string" || !st.hotkeys[i]) st.hotkeys[i] = String(i + 1);
-  }
-  if (typeof st.leader !== "string") st.leader = DEFAULT_STATE.leader;
-  if (!["compact", "", "roomy"].includes(st.density)) st.density = "compact";
-  st.hl = !!st.hl;
-  st.showTimers = !!st.showTimers;
-  st.sound = !!st.sound;
-  return st;
-}
-
-let st;
-try {
-  const r = localStorage.getItem(KEY);
-  st = r ? migrate(JSON.parse(r)) : migrate({});
-} catch (e) {
-  console.warn("Не удалось прочитать состояние:", e);
-  st = migrate({});
-}
-
-let storageAvailable = true;
-try {
-  localStorage.setItem(KEY + ":test", "1");
-  localStorage.removeItem(KEY + ":test");
-} catch (e) {
-  storageAvailable = false;
-}
-
-/* ============ Утилиты ============ */
+/* ============ УТИЛИТЫ ============ */
 const $ = (id) => document.getElementById(id);
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const now = () => Date.now();
+const packColor = (p) => `hsl(${p.color || 215} 65% 62%)`;
 
-const saveBadge = $("save-badge");
-let saveTimer = null;
-
-function save() {
-  if (!storageAvailable) return;
-  try {
-    localStorage.setItem(KEY, JSON.stringify(st));
-    saveBadge.textContent = "● сохранено";
-    saveBadge.classList.remove("warn");
-    saveBadge.classList.add("ok");
-  } catch (e) {
-    saveBadge.textContent = "⚠ не сохранено";
-    saveBadge.classList.remove("ok");
-    saveBadge.classList.add("warn");
-  }
-}
-
-function markDirty() {
-  saveBadge.textContent = "◌ сохраняется…";
-  saveBadge.classList.remove("ok", "warn");
-  saveBadge.classList.add("warn");
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(save, 250);
-}
-
-function toast(msg, isError) {
+function toast(msg, isErr) {
   const t = $("toast");
-  if (t) {
-    t.textContent = msg;
-    t.classList.toggle("err", !!isError);
-    t.classList.add("show");
-    clearTimeout(t._t);
-    t._t = setTimeout(() => t.classList.remove("show"), 2400);
-  }
-  const pipWin = window.documentPictureInPicture && window.documentPictureInPicture.window;
-  if (pipWin && pipWin.document) {
-    let pt = pipWin.document.getElementById("pip-toast");
-    if (!pt) {
-      pt = pipWin.document.createElement("div");
-      pt.id = "pip-toast";
-      pt.className = "toast";
-      pipWin.document.body.append(pt);
+  t.textContent = msg;
+  t.classList.toggle("err", !!isErr);
+  t.classList.add("show");
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.remove("show"), 2400);
+}
+
+function setConn(text, cls) {
+  const b = $("conn-badge");
+  b.textContent = text;
+  b.className = "badge " + (cls || "");
+}
+
+function saveWho(nick) {
+  try { localStorage.setItem(LS_WHO, nick || ""); } catch(e) {}
+}
+function loadWho() {
+  try { return localStorage.getItem(LS_WHO) || ""; } catch(e) { return ""; }
+}
+function saveOrder() {
+  try { localStorage.setItem(LS_ORDER, JSON.stringify(state.colOrder)); } catch(e) {}
+}
+function loadOrder() {
+  try {
+    const raw = localStorage.getItem(LS_ORDER);
+    if (!raw) return;
+    const arr = JSON.parse(raw);
+    if (!Array.isArray(arr)) return;
+    const ids = new Set(SK.map(s => s.id));
+    const clean = arr.filter(id => ids.has(id));
+    // добавить недостающие в конец
+    const missing = SK.map(s => s.id).filter(id => !clean.includes(id));
+    const full = [...clean, ...missing];
+    if (full.length === SK.length) state.colOrder = full;
+  } catch(e) {}
+}
+
+function isLeader(nick) { return LEADERS.includes(nick); }
+
+/* ============ ПРАВА ============ */
+function canEditComposition() {
+  return !!(state.me && (state.me.isAdmin || state.me.canEditComposition));
+}
+function canReset() {
+  return !!(state.me && (state.me.isAdmin || state.me.canReset));
+}
+function myPackName() {
+  if (!state.me) return null;
+  if (NICK_TO_PACK[state.me.nick]) return NICK_TO_PACK[state.me.nick];
+  return state.me.packName || state.me.nick;
+}
+function myPack() {
+  const nm = myPackName();
+  if (!nm) return null;
+  return state.packs.find(p => p.name === nm && !p.hidden) || null;
+}
+
+/* ============ ЗАГРУЗКА ============ */
+async function loadAll() {
+  setConn("⏳ загрузка…", "");
+  try {
+    const { data: packs, error } = await sb.from("players").select("*").order("position");
+    if (error) throw error;
+
+    if (!packs || packs.length === 0) {
+      const rows = DEFAULT_PACKS.map((p, i) => ({
+        name: p.name, position: i, hidden: false, is_admin: false, is_leader: false,
+      }));
+      const { error: insErr } = await sb.from("players").insert(rows);
+      if (insErr) throw insErr;
+      return loadAll();
     }
-    pt.textContent = msg;
-    pt.classList.toggle("err", !!isError);
-    pt.classList.add("show");
-    clearTimeout(pt._t);
-    pt._t = setTimeout(() => pt.classList.remove("show"), 2400);
+
+    state.packs = packs.map((p, i) => ({
+      id: p.id,
+      name: p.name,
+      position: p.position ?? i,
+      hidden: !!p.hidden,
+      is_admin: !!p.is_admin,
+      is_leader: !!p.is_leader,
+      color: DEFAULT_PACKS.find(d => d.name === p.name)?.color || (100 + i * 37) % 360,
+    }));
+
+    const { data: marks, error: mErr } = await sb.from("marks").select("*");
+    if (mErr) throw mErr;
+
+    state.marks = {};
+    for (const m of marks || []) {
+      if (m.has_skill) state.marks[`${m.player_id}:${m.skill_id}`] = true;
+    }
+
+    state.connected = true;
+    state.loading = false;
+    setConn("● онлайн", "ok");
+    renderAll();
+  } catch (e) {
+    console.error(e);
+    setConn("⚠ нет соединения", "err");
+    state.loading = false;
+    renderAll();
+    toast("Ошибка загрузки: " + (e.message || e), true);
   }
 }
 
-/* ============ Звук (WebAudio, без файлов) ============ */
-let audioCtx = null;
-function getAudio() {
-  if (!audioCtx) {
-    try {
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    } catch (e) { return null; }
+/* ============ РЕАЛТАЙМ ============ */
+function subscribeRealtime() {
+  sb.channel("chargy-v5")
+    .on("postgres_changes", { event: "*", schema: "public", table: "marks" }, (payload) => {
+      const m = payload.new || payload.old;
+      if (!m) return;
+      const k = `${m.player_id}:${m.skill_id}`;
+      if (payload.eventType === "DELETE" || !m.has_skill) delete state.marks[k];
+      else state.marks[k] = true;
+      updateCellVisual(m.player_id, m.skill_id);
+      updateCounts();
+    })
+    .on("postgres_changes", { event: "*", schema: "public", table: "players" }, async () => {
+      await loadAll();
+    })
+    .subscribe((status) => {
+      if (status === "SUBSCRIBED") setConn("● онлайн", "ok");
+      else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT")
+        setConn("⚠ переподключение…", "warn");
+    });
+}
+
+/* ============ РЕНДЕР ============ */
+function sortedSkills() {
+  const map = Object.fromEntries(SK.map(s => [s.id, s]));
+  return state.colOrder.map(id => map[id]).filter(Boolean);
+}
+
+function renderWhoami() {
+  const sel = $("whoami");
+  const current = loadWho();
+
+  const options = [];
+  LEADERS.forEach(n => options.push(n));
+  state.packs.forEach(p => {
+    if (!p.hidden && !options.includes(p.name)) options.push(p.name);
+  });
+
+  sel.innerHTML = `<option value="">— выбери себя —</option>` +
+    options.map(n => `<option value="${n}">${n}</option>`).join("");
+
+  if (current && options.includes(current)) sel.value = current;
+  else sel.value = "";
+}
+
+function applyMeFromSelection() {
+  const nick = $("whoami").value;
+  saveWho(nick);
+
+  if (!nick) {
+    state.me = null;
+  } else {
+    const packFromMap = NICK_TO_PACK[nick];
+    const packByName = state.packs.find(p => p.name === nick);
+    const packByMapped = packFromMap ? state.packs.find(p => p.name === packFromMap) : null;
+    const isL = isLeader(nick);
+    const isAdm = isL || !!(packByName && packByName.is_admin) ||
+      !!(packByMapped && packByMapped.is_admin);
+    state.me = {
+      nick,
+      packName: packFromMap || nick,
+      isAdmin: isAdm,
+      canEditComposition: isAdm,
+      canReset: isAdm,
+    };
   }
-  if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-  return audioCtx;
-}
-function beep(freq, dur, vol, type) {
-  if (!st.sound) return;
-  const ctx = getAudio();
-  if (!ctx) return;
-  const o = ctx.createOscillator();
-  const g = ctx.createGain();
-  o.type = type || "sine";
-  o.frequency.value = freq;
-  g.gain.value = vol == null ? 0.08 : vol;
-  o.connect(g);
-  g.connect(ctx.destination);
-  const t = ctx.currentTime;
-  g.gain.setValueAtTime(g.gain.value, t);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.start(t);
-  o.stop(t + dur);
-}
-function soundClick()   { beep(880, 0.05, 0.04, "square"); }
-function soundWarn()    { beep(1200, 0.12, 0.08, "sine"); }
-function soundDone() {
-  // два «дзынька»
-  beep(1600, 0.15, 0.09, "sine");
-  setTimeout(() => beep(1200, 0.2, 0.09, "sine"), 150);
+  renderAll();
 }
 
-/* ============ Undo ============ */
-const undoStack = [];
-const undoBar = $("undo-bar");
-const undoText = $("undo-text");
-const undoBtn = $("undo-btn");
-let undoHideTimer = null;
-
-function pushUndo(label, restore) {
-  undoStack.push({ label, restore });
-  if (undoStack.length > 20) undoStack.shift();
-  showUndoBar(label);
-}
-function showUndoBar(label) {
-  undoText.textContent = "↶ " + label;
-  undoBar.classList.add("show");
-  clearTimeout(undoHideTimer);
-  undoHideTimer = setTimeout(() => undoBar.classList.remove("show"), 4000);
-}
-function undo() {
-  const u = undoStack.pop();
-  if (!u) { toast("Нечего отменять"); return; }
-  u.restore();
-  save();
-  paint();
-  renderTimers();
-  undoBar.classList.remove("show");
-  toast("Отменено: " + u.label);
-}
-undoBtn.onclick = undo;
-
-/* ============ Рендер ============ */
 function renderHeader() {
-  $("head").innerHTML =
-    "<tr><th class='g'>Разрядки:</th>" +
-    SK.map((s, i) => {
-      const label = s[2] ? `≈${Math.round(s[2] / 60 * 10) / 10}м` : "";
-      const hk = st.hotkeys[i] ? `<span class="timer-hint">клавиша ${escapeHtml(st.hotkeys[i])}</span>` : "";
-      return `<th data-col="${i}" title="Двойной клик — сбросить столбец">
-        <div class="hi" style="--h:${s[2]}">${s[1]}</div>
-        ${escapeHtml(s[0])}
-        ${st.showTimers && label ? `<span class="timer-hint">${label}</span>` : hk}
-      </th>`;
-    }).join("") +
-    "</tr>";
+  const skills = sortedSkills();
+  $("head").innerHTML = `<tr>
+    <th class="g">Паки</th>
+    ${skills.map(s => `
+      <th data-col="${s.id}">
+        <div class="hi" title="${s.name}"><img src="icons/${s.file}" alt="${s.name}"></div>
+        <div style="font-size:10px">${s.name}</div>
+        <div class="move">
+          <button data-colmove="-1" data-colid="${s.id}" title="Левее">◀</button>
+          <button data-colmove="1" data-colid="${s.id}" title="Правее">▶</button>
+        </div>
+      </th>
+    `).join("")}
+  </tr>`;
+
+  $("head").querySelectorAll("[data-colmove]").forEach(btn => {
+    btn.onclick = () => moveColumn(+btn.dataset.colid, +btn.dataset.colmove);
+  });
 }
 
 function renderBody() {
-  $("body").innerHTML = PL.map((p, r) => {
-    const name = st.names[r] || p[0];
-    const c = `hsl(${p[2]} 70% 62%)`;
-    const note = st.notes[r] || "";
-    const hasNote = !!note;
-    return `<tr data-row="${r}">
-      <td class="n" style="--c:${c};--c-fallback:#0c1020">
+  const skills = sortedSkills();
+  const packs = state.packs.filter(p => !p.hidden).sort((a,b) => a.position - b.position);
+  const my = myPack();
+
+  $("body").innerHTML = packs.map((p, idx) => {
+    const isMine = my && my.id === p.id;
+    return `<tr data-pack="${p.id}" class="${isMine ? "me" : ""}" draggable="${canEditComposition()}">
+      <td class="n" style="--c:${packColor(p)}">
         <div class="w">
-          <span data-name="${r}" tabindex="0" role="button" title="Переименовать">${escapeHtml(name)}</span>
-          <button class="note-btn ${hasNote ? "has" : ""}" data-note-row="${r}" title="Заметка">📝</button>
-          <b data-count="${r}" title="Отмечено умений">0</b>
+          <span class="nm">${escapeHtml(p.name)}</span>
+          <span class="cnt" data-cnt="${p.id}">0/${SK.length}</span>
         </div>
-        ${hasNote ? `<div class="row-note" title="${escapeHtml(note)}">${escapeHtml(note)}</div>` : ""}
-      </td>` +
-      SK.map((s, i) =>
-        `<td><button class="cell" data-k="${r}:${i}" data-r="${r}" data-c="${i}"
-          aria-pressed="false"
-          aria-label="${escapeHtml(name)}: ${escapeHtml(s[0])}">
-          <div class="ic" style="--h:${s[2]}">${s[1]}</div>
-          <div class="timer-ring"></div>
-          <div class="timer-text" hidden></div>
-        </button></td>`
-      ).join("") +
-      "</tr>";
+        ${canEditComposition() ? `
+        <div style="display:flex;gap:4px;margin-top:4px">
+          <button class="btn sm sec" data-packmove="-1" data-packid="${p.id}" title="Выше">↑</button>
+          <button class="btn sm sec" data-packmove="1" data-packid="${p.id}" title="Ниже">↓</button>
+        </div>` : ""}
+      </td>
+      ${skills.map(s => {
+        const k = `${p.id}:${s.id}`;
+        const on = !!state.marks[k];
+        const canToggle = isMine && state.me && !state.loading;
+        return `<td>
+          <button class="cell" data-k="${k}" data-packid="${p.id}" data-skillid="${s.id}"
+            aria-pressed="${on}" ${canToggle ? "" : "disabled"}
+            title="${escapeHtml(p.name)} — ${s.name}">
+            <div class="ic"><img src="icons/${s.file}" alt="${s.name}"></div>
+            <span class="check">✓</span>
+          </button>
+        </td>`;
+      }).join("")}
+    </tr>`;
   }).join("");
-}
 
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, (m) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-  }[m]));
-}
+  $("body").querySelectorAll(".cell").forEach(btn => {
+    btn.onclick = () => toggleMark(btn.dataset.packid, +btn.dataset.skillid);
+  });
+  $("body").querySelectorAll("[data-packmove]").forEach(btn => {
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      movePack(+btn.dataset.packid, +btn.dataset.packmove);
+    };
+  });
 
-function paint() {
-  document.querySelectorAll(".cell").forEach((c) => {
-    c.setAttribute("aria-pressed", !!st.on[c.dataset.k]);
-  });
-  document.querySelectorAll("[data-name]").forEach((n) => {
-    const v = st.names[n.dataset.name];
-    n.textContent = v || PL[+n.dataset.name][0];
-  });
-  // Заметки на кнопках
-  document.querySelectorAll(".note-btn").forEach((b) => {
-    const r = b.dataset.noteRow;
-    const note = st.notes[r];
-    b.classList.toggle("has", !!note);
-    b.title = note ? "Заметка: " + note : "Добавить заметку";
-  });
-  $("leader").textContent = st.leader;
-  document.body.classList.remove("compact", "roomy");
-  if (st.density) document.body.classList.add(st.density);
-  $("density").value = st.density;
-  document.body.classList.toggle("hl", st.hl);
-  $("hl").checked = st.hl;
-  $("timers").checked = st.showTimers;
-  $("sound").checked = st.sound;
+  setupDragAndDrop();
   updateCounts();
-  applySearch();
+}
+
+function updateCellVisual(packId, skillId) {
+  const k = `${packId}:${skillId}`;
+  const btn = document.querySelector(`.cell[data-k="${k}"]`);
+  if (!btn) return;
+  btn.setAttribute("aria-pressed", !!state.marks[k]);
 }
 
 function updateCounts() {
-  let total = 0;
-  PL.forEach((_, r) => {
+  const packs = state.packs.filter(p => !p.hidden).sort((a,b)=>a.position-b.position);
+  let grand = 0;
+  packs.forEach(p => {
     let n = 0;
-    SK.forEach((_, i) => { if (st.on[r + ":" + i]) n++; });
-    total += n;
-    const el = document.querySelector(`[data-count="${r}"]`);
-    if (el) el.textContent = n;
+    SK.forEach(s => { if (state.marks[`${p.id}:${s.id}`]) n++; });
+    grand += n;
+    const el = document.querySelector(`[data-cnt="${p.id}"]`);
+    if (el) el.textContent = `${n}/${SK.length}`;
   });
-  const totalBadge = $("total-badge");
-  if (totalBadge) totalBadge.textContent = `${total} / ${PL.length * SK.length}`;
+  const tb = $("total-badge");
+  if (tb) tb.textContent = `${grand} / ${packs.length * SK.length}`;
 }
 
-/* ============ Таймеры ============ */
-let timerTick = null;
-const doneSound = new Set(); // ключи, по которым уже проиграли "дзынь"
-
-function setTimer(k, seconds) {
-  if (!seconds || seconds <= 0) return;
-  st.timers[k] = now() + seconds * 1000;
-  doneSound.delete(k);
-  markDirty();
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, m => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[m]));
 }
 
-function clearTimer(k) {
-  delete st.timers[k];
-  doneSound.delete(k);
-  markDirty();
-}
-
-function fmtTimer(ms) {
-  if (ms <= 0) return "0:00";
-  const total = Math.ceil(ms / 1000);
-  const m = Math.floor(total / 60);
-  const s = total % 60;
-  return m + ":" + String(s).padStart(2, "0");
-}
-
-function renderTimers() {
-  if (!st.showTimers) {
-    // скрыть все
-    document.querySelectorAll(".cell").forEach((c) => {
-      c.removeAttribute("data-timer");
-      const t = c.querySelector(".timer-text");
-      if (t) t.hidden = true;
-      const ring = c.querySelector(".timer-ring");
-      if (ring) ring.style.setProperty("--p", "0%");
-    });
-    return;
-  }
-  const t = now();
-  document.querySelectorAll(".cell").forEach((c) => {
-    const k = c.dataset.k;
-    const end = st.timers[k];
-    const tt = c.querySelector(".timer-text");
-    const ring = c.querySelector(".timer-ring");
-    if (!end || end <= t) {
-      c.removeAttribute("data-timer");
-      if (tt) tt.hidden = true;
-      if (ring) ring.style.setProperty("--p", "0%");
-      if (end && end <= t && !doneSound.has(k)) {
-        // только что истёк
-        doneSound.add(k);
-        c.setAttribute("data-timer", "done");
-        if (tt) { tt.hidden = false; tt.textContent = "0:00"; }
-        if (ring) ring.style.setProperty("--p", "100%");
-        soundDone();
-      }
-      return;
-    }
-    // активен
-    const totalMs = end - t;
-    const r = +c.dataset.r, ci = +c.dataset.c;
-    const skill = SK[ci];
-    const fullMs = skill[2] * 1000;
-    const pct = clamp((1 - totalMs / fullMs) * 100, 0, 100);
-    c.setAttribute("data-timer", "run");
-    if (tt) {
-      tt.hidden = false;
-      tt.textContent = fmtTimer(totalMs);
-    }
-    if (ring) ring.style.setProperty("--p", pct.toFixed(1) + "%");
-    // бип за 10 сек
-    if (totalMs <= 10000 && totalMs > 9000 && !doneSound.has(k + ":warn")) {
-      doneSound.add(k + ":warn");
-      soundWarn();
-    }
-  });
-}
-
-function startTimerLoop() {
-  if (timerTick) return;
-  timerTick = setInterval(() => {
-    if (!st.showTimers) { renderTimers(); return; }
-    renderTimers();
-  }, 250);
-}
-
-/* ============ Обработчики ============ */
-let selectedRow = null;
-
-$("body").addEventListener("click", (e) => {
-  const c = e.target.closest(".cell");
-  if (c) {
-    const k = c.dataset.k;
-    const next = !st.on[k];
-    st.on[k] = next;
-    c.setAttribute("aria-pressed", next);
-    // счётчик статистики: считаем только постановки
-    if (next) {
-      st.stats[k] = (st.stats[k] || 0) + 1;
-      const col = +c.dataset.c;
-      const skill = SK[col];
-      if (st.showTimers && skill[2]) setTimer(k, skill[2]);
-      soundClick();
-    } else {
-      clearTimer(k);
-    }
-    markDirty();
-    updateCounts();
-    return;
-  }
-  // заметка
-  const nb = e.target.closest(".note-btn");
-  if (nb) {
-    const r = +nb.dataset.noteRow;
-    openNoteModal(r);
-    return;
-  }
-  // выбор строки
-  const tr = e.target.closest("tr[data-row]");
-  if (tr && !e.target.closest("span[data-name]")) {
-    selectedRow = +tr.dataset.row;
-    document.querySelectorAll("tr.selected").forEach((x) => x.classList.remove("selected"));
-    tr.classList.add("selected");
-    return;
-  }
-});
-
-// Inline-редактирование ника
-$("body").addEventListener("click", (e) => {
-  const n = e.target.closest("[data-name]");
-  if (!n || n.isContentEditable) return;
-  startEditNick(n);
-});
-$("body").addEventListener("keydown", (e) => {
-  const n = e.target.closest && e.target.closest("[data-name]");
-  if (n && (e.key === "Enter" || e.key === " ")) {
-    e.preventDefault();
-    startEditNick(n);
-  }
-});
-
-function startEditNick(n) {
-  const r = +n.dataset.name;
-  const original = st.names[r] || PL[r][0];
-  n.textContent = original;
-  n.contentEditable = "true";
-  n.focus();
-  const range = document.createRange();
-  range.selectNodeContents(n);
-  const sel = window.getSelection();
-  sel.removeAllRanges();
-  sel.addRange(range);
-
-  const finish = (commit) => {
-    n.contentEditable = "false";
-    const v = commit ? n.textContent.trim().slice(0, 24) : "";
-    if (commit && v && v !== original) {
-      const prev = st.names[r];
-      st.names[r] = v;
-      n.textContent = v;
-      pushUndo(`переименование игрока ${r + 1}`, () => {
-        if (prev === undefined) delete st.names[r];
-        else st.names[r] = prev;
-      });
-      markDirty();
-    } else {
-      n.textContent = original;
-    }
-  };
-  const onBlur = () => { finish(true); n.removeEventListener("blur", onBlur); };
-  n.addEventListener("blur", onBlur, { once: true });
-  n.addEventListener("keydown", function onKey(ev) {
-    if (ev.key === "Enter") { ev.preventDefault(); n.blur(); }
-    if (ev.key === "Escape") { ev.preventDefault(); finish(false); n.blur(); }
-  }, { once: true });
-}
-
-// Переименование лидера
-$("leader").addEventListener("click", () => {
-  const el = $("leader");
-  if (el.isContentEditable) return;
-  const original = st.leader;
-  el.contentEditable = "true";
-  el.focus();
-  const range = document.createRange();
-  range.selectNodeContents(el);
-  const sel = window.getSelection();
-  sel.removeAllRanges();
-  sel.addRange(range);
-  const finish = (commit) => {
-    el.contentEditable = "false";
-    const v = commit ? el.textContent.trim().slice(0, 24) : "";
-    if (commit && v && v !== original) {
-      const prev = st.leader;
-      st.leader = v;
-      el.textContent = v;
-      pushUndo("переименование лидера", () => { st.leader = prev; });
-      markDirty();
-    } else {
-      el.textContent = original;
-    }
-  };
-  el.addEventListener("blur", () => finish(true), { once: true });
-  el.addEventListener("keydown", function onKey(ev) {
-    if (ev.key === "Enter") { ev.preventDefault(); el.blur(); }
-    if (ev.key === "Escape") { ev.preventDefault(); finish(false); el.blur(); }
-  }, { once: true });
-});
-
-// Сброс столбца
-$("head").addEventListener("dblclick", (e) => {
-  const th = e.target.closest("[data-col]");
-  if (!th) return;
-  const col = +th.dataset.col;
-  const backup = {};
-  let count = 0;
-  PL.forEach((_, r) => {
-    const k = r + ":" + col;
-    if (st.on[k]) { backup[k] = true; delete st.on[k]; }
-    if (st.timers[k]) delete st.timers[k];
-    count++;
-  });
-  const realCount = Object.keys(backup).length;
-  if (realCount === 0) { toast("Столбец уже пуст"); return; }
-  pushUndo(`сброс столбца «${SK[col][0]}» (${realCount})`, () => {
-    Object.assign(st.on, backup);
-  });
-  markDirty();
-  paint();
-  renderTimers();
-  toast(`Сброшено ${realCount} отметок в «${SK[col][0]}»`);
-});
-
-// Настройки
-$("density").onchange = (e) => { st.density = e.target.value; paint(); save(); };
-$("hl").onchange = (e) => { st.hl = e.target.checked; paint(); save(); };
-$("timers").onchange = (e) => {
-  st.showTimers = e.target.checked;
+function renderAll() {
+  renderWhoami();
   renderHeader();
-  renderTimers();
-  save();
-};
-$("sound").onchange = (e) => {
-  st.sound = e.target.checked;
-  if (st.sound) soundClick();
-  save();
-};
-
-// Поиск
-function applySearch() {
-  const q = ($("search").value || "").trim().toLowerCase();
-  document.querySelectorAll("tr[data-row]").forEach((tr) => {
-    const r = +tr.dataset.row;
-    const name = (st.names[r] || PL[r][0]).toLowerCase();
-    tr.classList.toggle("hidden", q && !name.includes(q));
-  });
-}
-$("search").addEventListener("input", applySearch);
-
-/* ============ Горячие клавиши ============ */
-function findSkillByKey(key) {
-  for (let i = 0; i < SK.length; i++) {
-    if (st.hotkeys[i] === key) return i;
-  }
-  return -1;
+  renderBody();
+  $("add-pack").style.display = canEditComposition() ? "" : "none";
+  $("clear-btn").style.display = canReset() ? "" : "none";
+  $("admin-btn").style.display = canEditComposition() ? "" : "none";
 }
 
-function handleHotkey(e) {
-  // не мешать полям ввода и модалкам
-  const tag = (e.target && e.target.tagName) || "";
-  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-  if (e.target && e.target.isContentEditable) return;
-  if (document.querySelector(".modal-back.show")) return;
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
+/* ============ ОТМЕТКИ ============ */
+async function toggleMark(packId, skillId) {
+  if (state.loading) return;
+  const my = myPack();
+  if (!my || my.id !== packId) { toast("Можно менять только свой пак", true); return; }
+  const k = `${packId}:${skillId}`;
+  const next = !state.marks[k];
 
-  if (e.key === "Tab" && selectedRow !== null) {
-    e.preventDefault();
-    const dir = e.shiftKey ? -1 : 1;
-    const visible = [...document.querySelectorAll("tr[data-row]:not(.hidden)")];
-    if (!visible.length) return;
-    const idx = visible.findIndex((tr) => +tr.dataset.row === selectedRow);
-    const next = visible[(idx + dir + visible.length) % visible.length];
-    selectedRow = +next.dataset.row;
-    document.querySelectorAll("tr.selected").forEach((x) => x.classList.remove("selected"));
-    next.classList.add("selected");
-    return;
-  }
-
-  if (e.key === "Escape") {
-    document.querySelectorAll("tr.selected").forEach((x) => x.classList.remove("selected"));
-    selectedRow = null;
-    return;
-  }
-
-  const idx = findSkillByKey(e.key);
-  if (idx < 0) return;
-  // если фокус на конкретной ячейке — используем её
-  const active = document.activeElement;
-  let r = selectedRow;
-  if (active && active.classList.contains("cell")) {
-    r = +active.dataset.r;
-  }
-  if (r === null || r === undefined) {
-    toast("Выберите строку (клик по нику/строке) или кликните по ячейке", true);
-    return;
-  }
-  // защита от невидимых
-  if (document.querySelector(`tr[data-row="${r}"]`).classList.contains("hidden")) return;
-
-  e.preventDefault();
-  const k = r + ":" + idx;
-  const cell = document.querySelector(`.cell[data-k="${k}"]`);
-  if (!cell) return;
-  const next = !st.on[k];
-  st.on[k] = next;
-  cell.setAttribute("aria-pressed", next);
-  if (next) {
-    st.stats[k] = (st.stats[k] || 0) + 1;
-    if (st.showTimers && SK[idx][2]) setTimer(k, SK[idx][2]);
-    soundClick();
-  } else {
-    clearTimer(k);
-  }
-  markDirty();
+  if (next) state.marks[k] = true; else delete state.marks[k];
+  updateCellVisual(packId, skillId);
   updateCounts();
-  renderTimers();
-}
 
-document.addEventListener("keydown", handleHotkey);
+  const { error } = await sb.from("marks").upsert({
+    player_id: packId, skill_id: skillId, has_skill: next,
+  }, { onConflict: "player_id,skill_id" });
 
-// Ctrl+Z — отдельно
-document.addEventListener("keydown", (e) => {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !e.shiftKey) {
-    const tag = (e.target && e.target.tagName) || "";
-    if (tag === "INPUT" || tag === "TEXTAREA" || (e.target && e.target.isContentEditable)) return;
-    if (document.querySelector(".modal-back.show")) return;
-    e.preventDefault();
-    undo();
+  if (error) {
+    if (next) delete state.marks[k]; else state.marks[k] = true;
+    updateCellVisual(packId, skillId);
+    updateCounts();
+    toast("Не удалось сохранить: " + error.message, true);
   }
-});
-
-// Стрелки по ячейкам
-document.addEventListener("keydown", (e) => {
-  if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) return;
-  const active = document.activeElement;
-  if (!active || !active.classList.contains("cell")) return;
-  e.preventDefault();
-  const r = +active.dataset.r;
-  const c = +active.dataset.c;
-  let nr = r, nc = c;
-  if (e.key === "ArrowUp") nr = clamp(r - 1, 0, PL.length - 1);
-  if (e.key === "ArrowDown") nr = clamp(r + 1, 0, PL.length - 1);
-  if (e.key === "ArrowLeft") nc = clamp(c - 1, 0, SK.length - 1);
-  if (e.key === "ArrowRight") nc = clamp(c + 1, 0, SK.length - 1);
-  const next = document.querySelector(`.cell[data-k="${nr}:${nc}"]`);
-  if (next) next.focus();
-});
-
-/* ============ Модалка: заметка ============ */
-let noteRow = null;
-function openNoteModal(r) {
-  noteRow = r;
-  const name = st.names[r] || PL[r][0];
-  $("note-title").textContent = "Заметка: " + name;
-  $("note-input").value = st.notes[r] || "";
-  $("note-modal").classList.add("show");
-  setTimeout(() => $("note-input").focus(), 30);
-}
-function closeNoteModal() {
-  $("note-modal").classList.remove("show");
-  noteRow = null;
-}
-$("note-cancel").onclick = closeNoteModal;
-$("note-clear").onclick = () => {
-  if (noteRow === null) return;
-  delete st.notes[noteRow];
-  markDirty();
-  closeNoteModal();
-  renderBody();
-  paint();
-};
-$("note-save").onclick = () => {
-  if (noteRow === null) return;
-  const v = $("note-input").value.trim().slice(0, 120);
-  const prev = st.notes[noteRow];
-  const rowToSave = noteRow;
-  if (v) st.notes[rowToSave] = v; else delete st.notes[rowToSave];
-  pushUndo("заметка игрока", () => {
-    if (prev === undefined) delete st.notes[rowToSave];
-    else st.notes[rowToSave] = prev;
-  });
-  markDirty();
-  closeNoteModal();
-  renderBody();
-  paint();
-};
-$("note-input").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") { e.preventDefault(); $("note-save").click(); }
-  if (e.key === "Escape") { e.preventDefault(); closeNoteModal(); }
-});
-$("note-modal").addEventListener("click", (e) => {
-  if (e.target === $("note-modal")) closeNoteModal();
-});
-
-/* ============ Модалка: горячие клавиши ============ */
-let recordingIdx = null;
-let recordingHandler = null;
-
-function renderHkGrid() {
-  const grid = $("hk-grid");
-  grid.innerHTML = "";
-  SK.forEach((s, i) => {
-    const row = document.createElement("div");
-    row.className = "hk-grid";
-    row.innerHTML = `
-      <span class="hk-name">${escapeHtml(s[0])}</span>
-      <span class="hk-key" data-hk-key="${i}">${escapeHtml(st.hotkeys[i] || "—")}</span>
-      <button class="btn sec sm" data-hk-rec="${i}" type="button">Записать</button>
-    `;
-    grid.append(row);
-  });
-  grid.querySelectorAll("[data-hk-rec]").forEach((btn) => {
-    btn.onclick = () => startRecording(+btn.dataset.hkRec);
-  });
 }
 
-function startRecording(i) {
-  if (recordingHandler) document.removeEventListener("keydown", recordingHandler, true);
-  recordingIdx = i;
-  // пометить
-  document.querySelectorAll(".hk-key").forEach((k) => k.classList.remove("recording"));
-  const el = document.querySelector(`[data-hk-key="${i}"]`);
-  if (el) el.classList.add("recording");
-  const btn = document.querySelector(`[data-hk-rec="${i}"]`);
-  if (btn) btn.textContent = "Жми клавишу...";
-
-  recordingHandler = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    const key = e.key;
-    // запрещаем некоторые
-    if (key === "Escape") { stopRecording(); return; }
-    if (["Shift", "Control", "Alt", "Meta"].includes(key)) return;
-    const prev = st.hotkeys[i];
-    // если эта клавиша уже назначена другому — поменяем
-    for (let j = 0; j < SK.length; j++) {
-      if (j !== i && st.hotkeys[j] === key) st.hotkeys[j] = prev || String(j + 1);
-    }
-    st.hotkeys[i] = key;
-    markDirty();
-    stopRecording();
-    renderHkGrid();
-    renderHeader();
-    toast(`«${SK[i][0]}» → ${key}`);
-  };
-  document.addEventListener("keydown", recordingHandler, true);
-}
-
-function stopRecording() {
-  if (recordingHandler) {
-    document.removeEventListener("keydown", recordingHandler, true);
-    recordingHandler = null;
-  }
-  recordingIdx = null;
-  renderHkGrid();
-}
-
-$("hk-btn").onclick = () => {
-  renderHkGrid();
-  $("hk-modal").classList.add("show");
-};
-$("hk-close").onclick = () => {
-  if (recordingHandler) stopRecording();
-  $("hk-modal").classList.remove("show");
-};
-$("hk-reset").onclick = () => {
-  st.hotkeys = { ...DEFAULT_HOTKEYS };
-  markDirty();
-  renderHkGrid();
+/* ============ ПЕРЕСТАНОВКА СТОЛБЦОВ ============ */
+function moveColumn(skillId, dir) {
+  const i = state.colOrder.indexOf(skillId);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= state.colOrder.length) return;
+  [state.colOrder[i], state.colOrder[j]] = [state.colOrder[j], state.colOrder[i]];
+  saveOrder();
   renderHeader();
-  toast("Клавиши сброшены по умолчанию");
-};
-$("hk-modal").addEventListener("click", (e) => {
-  if (e.target === $("hk-modal")) $("hk-close").click();
-});
+  renderBody();
+}
 
-/* ============ Модалка: статистика ============ */
-function renderStats() {
-  const body = $("stats-body");
-  const rows = [];
-  PL.forEach((p, r) => {
-    const name = st.names[r] || p[0];
-    SK.forEach((s, i) => {
-      const c = st.stats[r + ":" + i] || 0;
-      if (c > 0) rows.push({ name, skill: s[0], count: c });
-    });
+$("reset-order").onclick = () => {
+  state.colOrder = SK.map(s => s.id);
+  saveOrder();
+  renderHeader();
+  renderBody();
+  toast("Порядок столбцов сброшен");
+};
+
+/* ============ ПЕРЕСТАНОВКА ПАКОВ ============ */
+async function movePack(packId, dir) {
+  if (!canEditComposition()) return;
+  const visible = state.packs.filter(p => !p.hidden).sort((a,b)=>a.position-b.position);
+  const i = visible.findIndex(p => p.id === packId);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= visible.length) return;
+  [visible[i], visible[j]] = [visible[j], visible[i]];
+  const updates = visible.map((p, idx) => ({ id: p.id, position: idx }));
+  state.packs.forEach(p => {
+    const u = updates.find(x => x.id === p.id);
+    if (u) p.position = u.position;
   });
-  if (!rows.length) {
-    body.innerHTML = `<p style="color:var(--mute);font-size:12px">Пока нет нажатий за сессию.</p>`;
+  renderBody();
+  for (const u of updates) {
+    await sb.from("players").update({ position: u.position }).eq("id", u.id);
+  }
+}
+
+/* ============ DRAG-AND-DROP ============ */
+let dragPackId = null;
+function setupDragAndDrop() {
+  if (!canEditComposition()) return;
+  const rows = document.querySelectorAll("#body tr[data-pack]");
+  rows.forEach(tr => {
+    tr.ondragstart = (e) => {
+      dragPackId = tr.dataset.pack;
+      e.dataTransfer.effectAllowed = "move";
+    };
+    tr.ondragover = (e) => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "move";
+    };
+    tr.ondrop = async (e) => {
+      e.preventDefault();
+      const targetId = tr.dataset.pack;
+      if (!dragPackId || dragPackId === targetId) return;
+      await reorderAfterDrop(dragPackId, targetId);
+      dragPackId = null;
+    };
+    tr.ondragend = () => { dragPackId = null; };
+  });
+}
+
+async function reorderAfterDrop(fromId, toId) {
+  const visible = state.packs.filter(p => !p.hidden).sort((a,b)=>a.position-b.position);
+  const fromIdx = visible.findIndex(p => p.id === fromId);
+  const toIdx = visible.findIndex(p => p.id === toId);
+  if (fromIdx < 0 || toIdx < 0 || fromIdx === toIdx) return;
+  const [moved] = visible.splice(fromIdx, 1);
+  visible.splice(toIdx, 0, moved);
+  const updates = visible.map((p, idx) => ({ id: p.id, position: idx }));
+  state.packs.forEach(p => {
+    const u = updates.find(x => x.id === p.id);
+    if (u) p.position = u.position;
+  });
+  renderBody();
+  for (const u of updates) {
+    await sb.from("players").update({ position: u.position }).eq("id", u.id);
+  }
+  toast("Порядок обновлён");
+}
+
+/* ============ АДМИНКА ============ */
+function openAdmin() {
+  if (!canEditComposition()) { toast("Нет прав", true); return; }
+  renderAdminLists();
+  $("admin-modal").classList.add("show");
+}
+
+function renderAdminLists() {
+  const visible = state.packs.filter(p => !p.hidden).sort((a,b)=>a.position-b.position);
+  const hidden = state.packs.filter(p => p.hidden).sort((a,b)=>a.name.localeCompare(b.name));
+
+  $("admin-list").innerHTML = visible.map(p => `
+    <div class="item">
+      <span class="grow">${escapeHtml(p.name)}</span>
+      ${p.is_admin ? `<span class="tag">админ</span>` : ""}
+      ${isLeader(p.name) ? `<span class="tag">лидер</span>` : ""}
+      <button class="btn sm ${p.is_admin ? "danger" : ""}" data-toggle-admin="${p.id}">
+        ${p.is_admin ? "Снять админа" : "Сделать админом"}
+      </button>
+      <button class="btn sm sec" data-hide-pack="${p.id}">Скрыть</button>
+      <button class="btn sm danger" data-del-pack="${p.id}">Удалить</button>
+    </div>
+  `).join("") || `<div style="color:var(--mute);font-size:12px">Нет паков</div>`;
+
+  $("hidden-list").innerHTML = hidden.map(p => `
+    <div class="item hidden-row">
+      <span class="grow">${escapeHtml(p.name)}</span>
+      <button class="btn sm" data-restore-pack="${p.id}">Вернуть</button>
+      <button class="btn sm danger" data-del-pack="${p.id}">Удалить</button>
+    </div>
+  `).join("") || `<div style="color:var(--mute);font-size:12px">Нет скрытых</div>`;
+
+  // handlers
+  $("admin-list").querySelectorAll("[data-toggle-admin]").forEach(btn => {
+    btn.onclick = async () => {
+      const id = btn.dataset.toggleAdmin;
+      const p = state.packs.find(x => x.id === id);
+      if (!p) return;
+      if (isLeader(p.name)) { toast("Лидер — права всегда", true); return; }
+      const next = !p.is_admin;
+      const { error } = await sb.from("players").update({ is_admin: next }).eq("id", id);
+      if (error) { toast("Ошибка: " + error.message, true); return; }
+      p.is_admin = next;
+      renderAdminLists();
+      renderAll();
+      toast(next ? `${p.name} — админ` : `${p.name} — не админ`);
+    };
+  });
+  $("admin-list").querySelectorAll("[data-hide-pack]").forEach(btn => {
+    btn.onclick = async () => {
+      const id = btn.dataset.hidePack;
+      const p = state.packs.find(x => x.id === id);
+      if (!p) return;
+      if (!confirm(`Скрыть пак «${p.name}»? Данные сохранятся, можно вернуть.`)) return;
+      const { error } = await sb.from("players").update({ hidden: true }).eq("id", id);
+      if (error) { toast("Ошибка: " + error.message, true); return; }
+      p.hidden = true;
+      renderAdminLists();
+      renderAll();
+      toast(`Пак «${p.name}» скрыт`);
+    };
+  });
+  $("admin-list").querySelectorAll("[data-del-pack]").forEach(btn => {
+    btn.onclick = () => deletePack(btn.dataset.delPack);
+  });
+  $("hidden-list").querySelectorAll("[data-del-pack]").forEach(btn => {
+    btn.onclick = () => deletePack(btn.dataset.delPack);
+  });
+  $("hidden-list").querySelectorAll("[data-restore-pack]").forEach(btn => {
+    btn.onclick = async () => {
+      const id = btn.dataset.restorePack;
+      const p = state.packs.find(x => x.id === id);
+      if (!p) return;
+      const { error } = await sb.from("players").update({ hidden: false }).eq("id", id);
+      if (error) { toast("Ошибка: " + error.message, true); return; }
+      p.hidden = false;
+      renderAdminLists();
+      renderAll();
+      toast(`Пак «${p.name}» возвращён`);
+    };
+  });
+}
+
+async function deletePack(id) {
+  const p = state.packs.find(x => x.id === id);
+  if (!p) return;
+  if (isLeader(p.name) || LEADERS.includes(p.name)) {
+    toast("Лидера удалить нельзя", true);
     return;
   }
-  rows.sort((a, b) => b.count - a.count);
-  body.innerHTML = `<table class="stats-table">
-    <thead><tr><th>Игрок</th><th>Умение</th><th style="text-align:right">Нажатий</th></tr></thead>
-    <tbody>${rows.map((x) => `
-      <tr><td>${escapeHtml(x.name)}</td><td>${escapeHtml(x.skill)}</td><td class="num">${x.count}</td></tr>
-    `).join("")}</tbody>
-  </table>`;
+  if (!confirm(`Удалить пак «${p.name}» ПОЛНОСТЬЮ? Все отметки и данные будут потеряны.`)) return;
+  const { error: mErr } = await sb.from("marks").delete().eq("player_id", id);
+  if (mErr) { toast("Ошибка удаления отметок: " + mErr.message, true); return; }
+  const { error } = await sb.from("players").delete().eq("id", id);
+  if (error) { toast("Ошибка удаления: " + error.message, true); return; }
+  state.packs = state.packs.filter(x => x.id !== id);
+  // очистить отметки локально
+  Object.keys(state.marks).forEach(k => { if (k.startsWith(id + ":")) delete state.marks[k]; });
+  renderAdminLists();
+  renderAll();
+  toast(`Пак «${p.name}» удалён`);
 }
-$("stats-btn").onclick = () => {
-  renderStats();
-  $("stats-modal").classList.add("show");
-};
-$("stats-close").onclick = () => $("stats-modal").classList.remove("show");
-$("stats-modal").addEventListener("click", (e) => {
-  if (e.target === $("stats-modal")) $("stats-close").click();
+
+$("admin-btn").onclick = openAdmin;
+$("admin-close").onclick = () => $("admin-modal").classList.remove("show");
+$("admin-modal").addEventListener("click", (e) => {
+  if (e.target === $("admin-modal")) $("admin-modal").classList.remove("show");
 });
-$("stats-clear").onclick = () => {
-  if (!confirm("Сбросить статистику сессии?")) return;
-  st.stats = {};
-  markDirty();
-  renderStats();
-  toast("Статистика сброшена");
-};
-$("stats-csv").onclick = () => {
-  const lines = ["Игрок,Умение,Нажатий"];
-  PL.forEach((p, r) => {
-    const name = st.names[r] || p[0];
-    SK.forEach((s, i) => {
-      const c = st.stats[r + ":" + i] || 0;
-      if (c > 0) lines.push(`"${name}","${s[0]}",${c}`);
-    });
+
+/* ============ ДОБАВИТЬ ПАК ============ */
+async function addPack(name) {
+  if (!canEditComposition()) { toast("Нет прав", true); return; }
+  const nm = (name || "").trim().slice(0, 24);
+  if (!nm) { toast("Введи название", true); return; }
+  if (state.packs.some(p => p.name.toLowerCase() === nm.toLowerCase())) {
+    toast("Такой пак уже есть", true);
+    return;
+  }
+  const maxPos = state.packs.reduce((m, p) => Math.max(m, p.position || 0), -1);
+  const { data, error } = await sb.from("players").insert({
+    name: nm, position: maxPos + 1, hidden: false, is_admin: false, is_leader: false,
+  }).select().single();
+  if (error) { toast("Ошибка: " + error.message, true); return; }
+  state.packs.push({
+    id: data.id, name: data.name, position: data.position,
+    hidden: false, is_admin: false, is_leader: false,
+    color: (100 + state.packs.length * 37) % 360,
   });
-  const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "chargy-stats-" + new Date().toISOString().slice(0, 10) + ".csv";
-  a.click();
-  URL.revokeObjectURL(a.href);
-  toast("CSV сохранён");
+  renderAdminLists();
+  renderAll();
+  toast(`Пак «${nm}» добавлен`);
+}
+
+$("add-pack").onclick = () => {
+  if (!canEditComposition()) { toast("Нет прав", true); return; }
+  const nm = prompt("Название нового пака:");
+  if (nm) addPack(nm);
+};
+$("add-pack-ok").onclick = () => {
+  const nm = $("new-pack-name").value;
+  if (nm) { addPack(nm); $("new-pack-name").value = ""; }
+};
+$("new-pack-name").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { e.preventDefault(); $("add-pack-ok").click(); }
+});
+
+/* ============ ОБНУЛИТЬ ОТМЕТКИ ============ */
+$("clear-btn").onclick = async () => {
+  if (!canReset()) { toast("Нет прав", true); return; }
+  if (!confirm("Обнулить ВСЕ отметки у ВСЕХ паков? Отменить потом нельзя.")) return;
+  const { error } = await sb.from("marks").delete().neq("player_id", "00000000-0000-0000-0000-000000000000");
+  if (error) { toast("Ошибка: " + error.message, true); return; }
+  state.marks = {};
+  renderAll();
+  toast("Все отметки обнулены");
 };
 
-/* ============ Экспорт / импорт / сброс ============ */
-$("exp").onclick = () => {
+/* ============ ЭКСПОРТ / ИМПОРТ ============ */
+$("exp-btn").onclick = () => {
+  if (!canEditComposition() && !canReset()) {
+    // экспорт доступен всем — просто данные
+  }
+  const visible = state.packs.filter(p => !p.hidden).sort((a,b)=>a.position-b.position);
   const data = {
-    ...st,
-    version: SCHEMA_VERSION,
+    version: 5,
     exportedAt: new Date().toISOString(),
-    meta: {
-      skills: SK.map((s) => s[0]),
-      players: PL.map((p) => p[0]),
-    },
+    packs: visible.map(p => ({ name: p.name, position: p.position, is_admin: p.is_admin })),
+    marks: Object.fromEntries(
+      Object.entries(state.marks)
+        .filter(([k, v]) => v)
+        .map(([k]) => {
+          const [pid, sid] = k.split(":");
+          const p = state.packs.find(x => x.id === pid);
+          return p ? [`${p.name}:${sid}`, true] : null;
+        })
+        .filter(Boolean)
+    ),
   };
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "chargy-" + new Date().toISOString().slice(0, 10) + ".json";
-  a.click();
-  URL.revokeObjectURL(a.href);
-  toast("Экспорт сохранён");
+  $("json-title").textContent = "Экспорт (скопируй и сохрани)";
+  $("json-text").value = JSON.stringify(data, null, 2);
+  $("json-text").readOnly = true;
+  $("json-apply").style.display = "none";
+  $("json-modal").classList.add("show");
 };
 
-$("imp").onclick = () => $("file").click();
+$("imp-btn").onclick = () => {
+  $("json-title").textContent = "Импорт (вставь JSON и нажми «Применить»)";
+  $("json-text").value = "";
+  $("json-text").readOnly = false;
+  $("json-apply").style.display = "";
+  $("json-modal").classList.add("show");
+};
 
-$("file").onchange = (e) => {
-  const f = e.target.files[0];
-  if (!f) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const d = JSON.parse(reader.result);
-      const next = migrate(d);
-      const changed = countChanges(st.on, next.on);
-      const ok = confirm(
-        `Импорт изменит ${changed} отметок.\n` +
-        `Лидер: ${next.leader}\n\nПрименить?`
-      );
-      if (!ok) return;
-      const backup = JSON.parse(JSON.stringify(st));
-      st = next;
-      pushUndo("импорт файла", () => { st = backup; });
-      save();
-      renderHeader();
-      renderBody();
-      paint();
-      renderTimers();
-      toast("Импорт применён");
-    } catch (err) {
-      console.error(err);
-      toast("Ошибка: неверный файл", true);
+$("json-close").onclick = () => $("json-modal").classList.remove("show");
+$("json-modal").addEventListener("click", (e) => {
+  if (e.target === $("json-modal")) $("json-modal").classList.remove("show");
+});
+
+$("json-apply").onclick = async () => {
+  if (!canEditComposition()) { toast("Нет прав на импорт", true); return; }
+  try {
+    const data = JSON.parse($("json-text").value);
+    if (!data || !Array.isArray(data.packs)) throw new Error("Неверный формат");
+
+    if (!confirm("Импорт перезапишет состав и отметки. Продолжить?")) return;
+
+    // Удалить всё
+    await sb.from("marks").delete().neq("player_id", "00000000-0000-0000-0000-000000000000");
+    await sb.from("players").delete().neq("id", "00000000-0000-0000-0000-000000000000");
+
+    // Вставить паки
+    const rows = data.packs.map((p, i) => ({
+      name: p.name, position: i, hidden: false,
+      is_admin: !!p.is_admin, is_leader: false,
+    }));
+    const { data: inserted, error: insErr } = await sb.from("players").insert(rows).select();
+    if (insErr) throw insErr;
+
+    // Вставить отметки
+    const nameToId = Object.fromEntries(inserted.map(p => [p.name, p.id]));
+    const markRows = [];
+    for (const [key, val] of Object.entries(data.marks || {})) {
+      if (!val) continue;
+      const [pname, sid] = key.split(":");
+      const pid = nameToId[pname];
+      if (pid && sid) markRows.push({ player_id: pid, skill_id: +sid, has_skill: true });
     }
-  };
-  reader.readAsText(f);
-  e.target.value = "";
-};
-
-function countChanges(a, b) {
-  let n = 0;
-  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
-  for (const k of keys) if (!!a[k] !== !!b[k]) n++;
-  return n;
-}
-
-$("quick-rst").onclick = () => {
-  const backup = JSON.parse(JSON.stringify({ on: st.on, timers: st.timers }));
-  const count = Object.keys(st.on).filter((k) => st.on[k]).length;
-  if (count === 0) { toast("Отметок нет"); return; }
-  st.on = {};
-  st.timers = {};
-  pushUndo(`сброс ${count} отметок`, () => { st.on = backup.on; st.timers = backup.timers; });
-  save();
-  paint();
-  renderTimers();
-  toast(`Сброшено ${count} отметок (ники сохранены)`);
-};
-
-$("rst").onclick = () => {
-  if (!confirm("Сбросить все отметки, ники, заметки, таймеры, статистику и лидера?")) return;
-  const backup = JSON.parse(JSON.stringify(st));
-  st = migrate({});
-  pushUndo("полный сброс", () => { st = backup; });
-  save();
-  renderHeader();
-  renderBody();
-  paint();
-  renderTimers();
-  toast("Сброшено");
-};
-
-/* ============ Picture-in-Picture ============ */
-let pipWindow = null;
-let pipRestored = false;
-
-$("over").onclick = async () => {
-  const b = $("over");
-  if (pipWindow && !pipWindow.closed) { pipWindow.close(); return; }
-  if ("documentPictureInPicture" in window) {
-    try {
-      const w = await documentPictureInPicture.requestWindow({ width: 760, height: 420 });
-      pipWindow = w;
-      pipRestored = false;
-      [...document.styleSheets].forEach((s) => {
-        try {
-          const t = w.document.createElement("style");
-          t.textContent = [...s.cssRules].map((r) => r.cssText).join("");
-          w.document.head.appendChild(t);
-        } catch (e) {}
-      });
-      w.document.body.className = document.body.className + " overlay";
-      const panel = $("panel");
-      const holder = w.document.createElement("div");
-      holder.id = "pip-holder";
-      w.document.body.append(holder);
-      holder.append(panel);
-      b.textContent = "Вернуть";
-      const restore = () => {
-        if (pipRestored) return;
-        pipRestored = true;
-        pipWindow = null;
-        const main = document.querySelector("main");
-        if (main) main.after(panel);
-        else document.body.insertBefore(panel, $("hint") || null);
-        if (holder.parentNode) holder.remove();
-        b.textContent = "Поверх игры";
-      };
-      w.addEventListener("pagehide", restore);
-      return;
-    } catch (e) {
-      toast("PiP недоступен: " + e.message, true);
+    if (markRows.length) {
+      const { error: mErr } = await sb.from("marks").upsert(markRows, { onConflict: "player_id,skill_id" });
+      if (mErr) throw mErr;
     }
+
+    $("json-modal").classList.remove("show");
+    await loadAll();
+    toast("Импорт применён");
+  } catch (e) {
+    console.error(e);
+    toast("Ошибка импорта: " + (e.message || e), true);
   }
-  document.body.classList.toggle("overlay");
-  const isOverlay = document.body.classList.contains("overlay");
-  b.textContent = isOverlay ? "Обычный режим" : "Поверх игры";
-  toast(isOverlay
-    ? "Компактный режим (для оверлея используйте PowerToys Always On Top)"
-    : "Обычный режим");
 };
 
-/* ============ Инициализация ============ */
-function init() {
-  renderHeader();
-  renderBody();
-  paint();
-  renderTimers();
-  startTimerLoop();
-  if (!storageAvailable) {
-    saveBadge.textContent = "⚠ localStorage недоступен";
-    saveBadge.classList.add("warn");
-  }
-  window.addEventListener("beforeunload", () => {
-    clearTimeout(saveTimer);
-    save();
+/* ============ WHOAMI ============ */
+$("whoami").onchange = applyMeFromSelection;
+
+/* ============ СТАРТ ============ */
+function boot() {
+  loadOrder();
+  renderAll();
+  loadAll().then(() => {
+    // после загрузки — применить сохранённого «я»
+    const saved = loadWho();
+    if (saved) {
+      $("whoami").value = saved;
+      applyMeFromSelection();
+    }
+    subscribeRealtime();
   });
 }
 
-init();
+boot();
 </script>
 </body>
 </html>
