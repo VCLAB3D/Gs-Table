@@ -197,77 +197,96 @@ textarea{
   width:100%;height:260px;resize:vertical;
 }
 
-/* ============ PiP (Поверх игры) ============ */
+/* ============ PiP (ПОВЕРХ ИГРЫ) — узкая полоска ============ */
 body.pip{
   background:#0a0d1a;
   min-height:auto;
   padding:0;
+  margin:0;
+  overflow:hidden;
 }
 body.pip header,
 body.pip .hint,
 body.pip .badge,
 body.pip #toast{display:none!important}
+
 body.pip .panel{
-  margin:0;padding:4px;border-radius:0;overflow:hidden;
+  margin:0;
+  padding:4px 4px 2px;
+  border-radius:0;
   background:#0a0d1a;
+  overflow:hidden;
 }
 body.pip table{
-  min-width:0;width:100%;table-layout:auto;
+  min-width:0;
+  width:100%;
+  border-spacing:0;
+  margin:0;
 }
-body.pip th.g{display:none}
-body.pip th{
-  min-width:0;padding:0 1px 2px;font-size:0;overflow:hidden;
-}
-body.pip th .hi{
-  width:30px;height:30px;margin:0 auto;
-}
-body.pip th .hi img{width:100%;height:100%}
-body.pip th .move,
-body.pip th .timer-hint,
-body.pip th > div:not(.hi):not(.move){display:none!important}
+body.pip th{display:none}
 body.pip td{
-  height:44px;
-  padding:0;
+  height:36px;
+  padding:0 1px;
+  vertical-align:middle;
 }
 body.pip td.n{
   position:static;
-  padding:0 6px;
-  min-width:0;
+  padding:0 6px 0 4px;
   width:1%;
   white-space:nowrap;
-  border-left-width:2px;
+  border-left:2px solid var(--c, #555);
   background:transparent;
+  text-align:left;
 }
-body.pip td.n .w{gap:4px}
-body.pip td.n .nm{font-size:12px}
-body.pip td.n .cnt{font-size:10px;min-width:0}
+body.pip td.n .w{
+  gap:0;
+  justify-content:flex-start;
+}
+body.pip td.n .nm{
+  font-size:11px;
+  line-height:1;
+  color:var(--c, #ddd);
+}
+body.pip td.n .cnt{display:none}
 body.pip td.n .nm::after{content:""!important}
 body.pip td.n > div:not(.w){display:none}
-body.pip .cell{
-  width:32px;height:32px;
+
+body.pip .cell,
+body.pip .cell .ic{
+  width:28px;
+  height:28px;
 }
 body.pip .cell .ic{
-  width:32px;height:32px;
+  border-radius:6px;
 }
 body.pip .cell .check{
-  width:12px;height:12px;line-height:12px;font-size:9px;
-  top:-3px;right:-3px;
+  width:11px;height:11px;
+  line-height:11px;
+  font-size:8px;
+  top:-2px;
+  right:-2px;
+  box-shadow:0 0 4px var(--ok);
 }
+body.pip .cell[aria-pressed="true"] .ic{
+  box-shadow:0 0 0 1px hsl(140 80% 65%), 0 0 6px hsl(140 90% 55% / .8);
+}
+
 body.pip tr:not(.me){display:none}
 
 /* Фолбэк, если PiP недоступен */
 body.pip-fallback header,
 body.pip-fallback .hint{display:none}
-body.pip-fallback .panel{margin:8px;padding:8px}
+body.pip-fallback .panel{margin:6px;padding:6px}
 body.pip-fallback th.g{display:none}
 body.pip-fallback tr:not(.me){display:none}
-body.pip-fallback th{min-width:0;font-size:0}
+body.pip-fallback th{min-width:0;font-size:0;padding:0}
 body.pip-fallback th .move,
 body.pip-fallback th .timer-hint{display:none}
-body.pip-fallback th .hi{width:34px;height:34px}
-body.pip-fallback .cell,
-body.pip-fallback .cell .ic{width:34px;height:34px}
+body.pip-fallback th .hi{width:32px;height:32px}
 body.pip-fallback td.n{position:static;width:1%;white-space:nowrap}
+body.pip-fallback td.n .cnt{display:none}
+body.pip-fallback .cell,
+body.pip-fallback .cell .ic{width:30px;height:30px}
 
 @media(max-width:700px){
   header{padding:10px 12px;gap:6px}
@@ -310,7 +329,7 @@ body.pip-fallback td.n{position:static;width:1%;white-space:nowrap}
   Клик по иконке — отметить «есть / нет» (только в своей строке). Серое — нет умения, цветное + ✓ — есть.<br>
   ◀ ▶ под иконками — переставить столбцы <b>лично у себя</b>. Стрелки ↑ ↓ рядом с паком — переставить строки (если есть права).<br>
   При первом входе выбери себя в списке «Я» — это запомнится в этом браузере.<br>
-  <b>📌 Поверх игры</b> — откроет маленькое окно только с твоим паком (11 иконок в ряд). Закрой окно — вернёшься сюда.
+  <b>📌 Поверх игры</b> — откроет узкую полоску только с твоим паком. Закрой окно — вернёшься сюда.
 </p>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -516,6 +535,7 @@ function subscribeRealtime() {
       else state.marks[k] = true;
       updateCellVisual(m.player_id, m.skill_id);
       updateCounts();
+      if (pipWin && pipWin._syncVisual) pipWin._syncVisual();
     })
     .on("postgres_changes", { event: "*", schema: "public", table: "players" }, async () => {
       await loadAll();
@@ -687,6 +707,7 @@ async function toggleMark(packId, skillId) {
   if (next) state.marks[k] = true; else delete state.marks[k];
   updateCellVisual(packId, skillId);
   updateCounts();
+  if (pipWin && pipWin._syncVisual) pipWin._syncVisual();
 
   const { error } = await sb.from("marks").upsert({
     player_id: packId, skill_id: skillId, has_skill: next,
@@ -696,6 +717,7 @@ async function toggleMark(packId, skillId) {
     if (next) delete state.marks[k]; else state.marks[k] = true;
     updateCellVisual(packId, skillId);
     updateCounts();
+    if (pipWin && pipWin._syncVisual) pipWin._syncVisual();
     toast("Не удалось сохранить: " + error.message, true);
   }
 }
@@ -709,6 +731,7 @@ function moveColumn(skillId, dir) {
   saveOrder();
   renderHeader();
   renderBody();
+  if (pipWin && pipWin._syncVisual) pipWin._syncVisual();
 }
 
 $("reset-order").onclick = () => {
@@ -934,6 +957,7 @@ $("clear-btn").onclick = async () => {
   if (error) { toast("Ошибка: " + error.message, true); return; }
   state.marks = {};
   renderAll();
+  if (pipWin && pipWin._syncVisual) pipWin._syncVisual();
   toast("Все отметки обнулены");
 };
 
@@ -1017,18 +1041,16 @@ $("json-apply").onclick = async () => {
 /* ============ WHOAMI ============ */
 $("whoami").onchange = applyMeFromSelection;
 
-/* ============ PiP (ПОВЕРХ ИГРЫ) ============ */
+/* ============ PiP (ПОВЕРХ ИГРЫ) — узкая полоска ============ */
 let pipWin = null;
 let pipReturned = false;
 
 $("pip-btn").onclick = async () => {
-  // Если PiP уже открыт — закрываем
   if (pipWin && !pipWin.closed) {
     pipWin.close();
     return;
   }
 
-  // Нужно выбрать себя
   const my = myPack();
   if (!my) {
     toast("Сначала выбери себя в списке «Я»", true);
@@ -1038,44 +1060,37 @@ $("pip-btn").onclick = async () => {
   if ("documentPictureInPicture" in window) {
     try {
       const w = await documentPictureInPicture.requestWindow({
-        width: 620,
-        height: 110,
+        width: 460,
+        height: 60,
       });
       pipWin = w;
       pipReturned = false;
 
-      // Копируем стили
       [...document.styleSheets].forEach((s) => {
         try {
           const t = w.document.createElement("style");
           t.textContent = [...s.cssRules].map((r) => r.cssText).join("");
           w.document.head.appendChild(t);
-        } catch (e) { /* cross-origin */ }
+        } catch (e) {}
       });
 
       w.document.title = "Chargy — " + my.name;
       w.document.body.className = "pip";
 
-      // Создаём клон панели с только моей строкой
       const panel = $("panel");
       const clone = panel.cloneNode(true);
 
-      // Оставим только мою строку
       clone.querySelectorAll("#body tr").forEach((tr) => {
         if (tr.dataset.pack !== my.id) tr.remove();
       });
-
-      // В PiP-клоне убираем кнопки перестановки столбцов
       clone.querySelectorAll(".move").forEach((el) => el.remove());
 
       w.document.body.append(clone);
 
-      // Перепривязываем обработчики на клоне (клики по ячейкам)
       clone.querySelectorAll(".cell").forEach((btn) => {
         btn.onclick = () => toggleMark(btn.dataset.packid, +btn.dataset.skillid);
       });
 
-      // Синхронизация visual при изменениях
       w._syncVisual = () => {
         clone.querySelectorAll(".cell").forEach((btn) => {
           btn.setAttribute("aria-pressed", !!state.marks[btn.dataset.k]);
@@ -1099,20 +1114,12 @@ $("pip-btn").onclick = async () => {
     }
   }
 
-  // Фолбэк — компактный CSS-режим
   document.body.classList.toggle("pip-fallback");
   const on = document.body.classList.contains("pip-fallback");
   $("pip-btn").textContent = on ? "Обычный вид" : "📌 Поверх игры";
   toast(on
     ? "Компактный режим. Закрепи окно через PowerToys: Win+Ctrl+T"
     : "Обычный вид");
-};
-
-// При изменении отметок обновлять и PiP-клон, если открыт
-const _origToggleMark = toggleMark;
-toggleMark = async function(packId, skillId) {
-  await _origToggleMark(packId, skillId);
-  if (pipWin && pipWin._syncVisual) pipWin._syncVisual();
 };
 
 /* ============ СТАРТ ============ */
