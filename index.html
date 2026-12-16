@@ -11,6 +11,16 @@
   --bg:#050714;--panel:#0f1424;--line:#1c2338;--text:#dfe4f5;--mute:#7d86a6;
   --accent:#7c2fd6;--row:48px;--ic:38px;--packcol:200px;
   --ok:#4ade80;--warn:#f4c542;--err:#f87171;
+  --input-bg:#111830;--input-border:#2a3350;
+  --row-hover:#141a2e;
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f5f7fb;--panel:#ffffff;--line:#d8deee;--text:#1a1f33;--mute:#5c6785;
+  --accent:#7c2fd6;--row:48px;--ic:38px;--packcol:200px;
+  --ok:#16a34a;--warn:#b45309;--err:#dc2626;
+  --input-bg:#ffffff;--input-border:#c7d0e6;
+  --row-hover:#eef1f9;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -26,21 +36,23 @@ header{
   padding:14px 20px;border-bottom:1px solid var(--line);
 }
 .title{font-size:16px;font-weight:700;color:#b46bff;margin-right:6px;white-space:nowrap}
+:root[data-theme="light"] .title{color:#6d28d9}
 .who{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:12px}
 select,input[type="text"],input[type="password"],input[type="number"]{
-  background:#111830;color:var(--text);border:1px solid #2a3350;
+  background:var(--input-bg);color:var(--text);border:1px solid var(--input-border);
   border-radius:6px;padding:7px 10px;font:inherit;
 }
 select{min-width:150px}
 input[type="text"],input[type="password"]{min-width:120px}
 input[type="number"]{min-width:70px}
 .badge{
-  font-size:11px;color:var(--mute);background:#161c30;
+  font-size:11px;color:var(--mute);background:var(--input-bg);
   border:1px solid var(--line);border-radius:4px;padding:4px 8px;white-space:nowrap;
 }
 .badge.ok{color:var(--ok);border-color:#2a4a3a}
 .badge.warn{color:var(--warn);border-color:#4a3a1a}
 .badge.err{color:#fca5a5;border-color:#6b2a2a}
+:root[data-theme="light"] .badge.err{color:#dc2626;border-color:#fca5a5}
 .btn{
   background:var(--accent);color:#fff;border:0;border-radius:6px;
   padding:8px 12px;font:inherit;font-weight:600;cursor:pointer;
@@ -49,6 +61,8 @@ input[type="number"]{min-width:70px}
 .btn:hover{background:#8f3ff0}
 .btn.sec{background:#2a3350}
 .btn.sec:hover{background:#3a4468}
+:root[data-theme="light"] .btn.sec{background:#e2e8f5;color:#1a1f33}
+:root[data-theme="light"] .btn.sec:hover{background:#d0d8ec}
 .btn.danger{background:#7a2a2a}
 .btn.danger:hover{background:#9a3a3a}
 .btn.sm{padding:4px 8px;font-size:11px;min-height:26px}
@@ -69,7 +83,7 @@ th.g{text-align:left;padding-left:10px;width:var(--packcol);font-weight:400}
 th .hi{margin:0 auto 4px}
 th .move{display:flex;justify-content:center;gap:4px;margin-top:4px}
 th .move button{
-  background:#161c30;border:1px solid var(--line);color:var(--mute);
+  background:var(--input-bg);border:1px solid var(--line);color:var(--mute);
   border-radius:4px;font-size:10px;line-height:1;padding:3px 6px;cursor:pointer;
 }
 th .move button:hover{color:var(--text);border-color:#3a4468}
@@ -80,13 +94,14 @@ th .move button:hover{color:var(--text);border-color:#3a4468}
   background:#0a0d1a;border:1px solid #2a3350;
   transition:filter .15s, box-shadow .15s, opacity .15s;
 }
+:root[data-theme="light"] .hi,:root[data-theme="light"] .ic{background:#eef1f9;border-color:#c7d0e6}
 .hi img,.ic img{width:100%;height:100%;object-fit:cover;display:block;border-radius:6px}
 
 td{padding:0;text-align:center;height:var(--row)}
 td.n{
   text-align:left;padding:0 8px;font-weight:600;
   border-left:3px solid var(--c, #555);
-  background:color-mix(in srgb, var(--c, #555) 10%, #0c1020);
+  background:color-mix(in srgb, var(--c, #555) 10%, var(--panel));
   position:sticky;left:0;z-index:2;
   width:var(--packcol);max-width:var(--packcol);
 }
@@ -111,7 +126,7 @@ tr.selected-row td.n{box-shadow:inset 0 0 0 2px var(--warn)}
 .cell[aria-pressed="true"] .ic{
   filter:grayscale(1) brightness(.35);
   opacity:.5;
-  border-color:#2a3350;
+  border-color:var(--input-border);
   box-shadow:none;
 }
 .cell[aria-pressed="true"]:hover .ic{filter:grayscale(.6) brightness(.55);opacity:.7}
@@ -126,6 +141,19 @@ tr.selected-row td.n{box-shadow:inset 0 0 0 2px var(--warn)}
 }
 .cell[aria-pressed="true"] .check{opacity:0;transform:scale(.5)}
 
+.cell .timer{
+  position:absolute;left:0;right:0;bottom:0;
+  font-size:9px;font-weight:700;line-height:1;
+  text-align:center;padding:1px 0;
+  color:#fff;background:rgba(0,0,0,.55);
+  border-radius:0 0 7px 7px;
+  font-variant-numeric:tabular-nums;
+  pointer-events:none;
+  letter-spacing:.2px;
+}
+:root[data-theme="light"] .cell .timer{background:rgba(0,0,0,.6)}
+.cell .timer.warn{background:rgba(180,83,9,.85)}
+
 .hint{margin:0 20px 20px;color:var(--mute);font-size:11px;line-height:1.5}
 
 .toast{
@@ -135,6 +163,7 @@ tr.selected-row td.n{box-shadow:inset 0 0 0 2px var(--warn)}
   opacity:0;pointer-events:none;transition:opacity .2s;
   z-index:999;max-width:90vw;text-align:center;
 }
+:root[data-theme="light"] .toast{background:#1a1f33;color:#fff;border-color:#2a3350}
 .toast.show{opacity:1}
 .toast.err{background:#3a1a1a;border-color:#6b2a2a;color:#fca5a5}
 .toast.warn{background:#3a2e14;border-color:#6b5a2a;color:#f4c542}
@@ -156,7 +185,7 @@ tr.selected-row td.n{box-shadow:inset 0 0 0 2px var(--warn)}
 .modal .list{display:flex;flex-direction:column;gap:6px}
 .modal .item{
   display:flex;align-items:center;gap:8px;padding:8px 10px;
-  background:#111830;border:1px solid var(--line);border-radius:8px;
+  background:var(--input-bg);border:1px solid var(--line);border-radius:8px;
 }
 .modal .item .grow{flex:1;font-weight:600}
 .modal .item .tag{
@@ -165,7 +194,7 @@ tr.selected-row td.n{box-shadow:inset 0 0 0 2px var(--warn)}
 }
 .modal .item.hidden-row{opacity:.55}
 textarea{
-  background:#0b0f1c;color:var(--text);border:1px solid var(--line);
+  background:var(--input-bg);color:var(--text);border:1px solid var(--line);
   border-radius:8px;padding:10px;font-family:monospace;font-size:12px;
   width:100%;height:260px;resize:vertical;
 }
@@ -196,6 +225,7 @@ body.pip td.n .nm::after{content:""!important}
 body.pip td.n > div:not(.w){display:none}
 body.pip .cell,body.pip .cell .ic{width:28px;height:28px}
 body.pip .cell .check{width:8px;height:8px;line-height:8px;font-size:6px;top:-2px;right:-2px}
+body.pip .cell .timer{font-size:7px;padding:0}
 body.pip tr:not(.me){display:none}
 body.pip .pip-clear{
   background:#7a2a2a;color:#fff;border:0;border-radius:5px;
@@ -224,6 +254,7 @@ body.pip-all td.n .nm::after{content:""!important}
 body.pip-all td.n > div:not(.w){display:none}
 body.pip-all .cell,body.pip-all .cell .ic{width:28px;height:28px}
 body.pip-all .cell .check{width:8px;height:8px;line-height:8px;font-size:6px;top:-2px;right:-2px}
+body.pip-all .cell .timer{font-size:7px;padding:0}
 body.pip-all tr.me td.n{box-shadow:none}
 body.pip-all .pip-clear{
   background:#7a2a2a;color:#fff;border:0;border-radius:5px;
@@ -235,7 +266,6 @@ body.pip-all .pip-clear{
 body.pip-all .pip-clear:hover{background:#9a3a3a}
 body.pip-all .pip-clear.confirm{background:#c88a00;width:auto;padding:0 8px;font-size:11px;font-weight:700}
 
-/* плашка "Ещё раз" в PiP */
 .pip-armed-banner{
   position:fixed;left:50%;top:6px;transform:translateX(-50%);
   background:#c88a00;color:#000;font-weight:700;font-size:11px;
@@ -251,7 +281,7 @@ body.pip-all .pip-clear.confirm{background:#c88a00;width:auto;padding:0 8px;font
 .hk-table th{color:var(--mute);font-size:11px;font-weight:600}
 .hk-table td.hk-key{
   font-family:monospace;font-size:12px;color:var(--text);
-  background:#111830;border-radius:4px;padding:2px 8px;
+  background:var(--input-bg);border-radius:4px;padding:2px 8px;
   white-space:nowrap;
 }
 .hk-table td.hk-key.recording{
@@ -260,6 +290,33 @@ body.pip-all .pip-clear.confirm{background:#c88a00;width:auto;padding:0 8px;font
 }
 @keyframes pulse{50%{opacity:.6}}
 .hk-table td.hk-actions{display:flex;gap:4px}
+
+/* ============ История ============ */
+.hist-row{display:flex;gap:8px;align-items:center;font-size:12px;padding:4px 0;border-bottom:1px solid var(--line)}
+.hist-row .when{color:var(--mute);font-size:10px;min-width:52px;font-variant-numeric:tabular-nums}
+.hist-row .who{font-weight:600;min-width:60px}
+.hist-row .what{flex:1;color:var(--text)}
+.hist-row .what.give{color:var(--warn)}
+.hist-row .what.return{color:var(--ok)}
+
+/* ============ Онлайн ============ */
+.online-row{display:flex;gap:8px;align-items:center;font-size:12px;padding:4px 0}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mute);display:inline-block}
+.dot.on{background:var(--ok);box-shadow:0 0 4px var(--ok)}
+
+/* ============ Фильтр умений ============ */
+.skill-filter{display:flex;flex-wrap:wrap;gap:8px}
+.skill-filter label{
+  display:flex;align-items:center;gap:6px;padding:6px 10px;
+  background:var(--input-bg);border:1px solid var(--line);border-radius:8px;
+  cursor:pointer;font-size:12px;
+}
+.skill-filter input{accent-color:var(--accent)}
+
+/* ============ Звук ============ */
+.sound-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12px}
+.sound-row input[type="range"]{flex:1;accent-color:var(--accent)}
+.sound-row input[type="file"]{font-size:11px;color:var(--mute)}
 
 @media(max-width:700px){
   header{padding:10px 12px;gap:6px}
@@ -281,14 +338,19 @@ body.pip-all .pip-clear.confirm{background:#c88a00;width:auto;padding:0 8px;font
   </div>
   <span class="badge" id="lock-badge">🔒 не подтверждён</span>
   <span class="badge" id="conn-badge">⏳ соединение…</span>
+  <span class="badge" id="online-badge" title="Онлайн сейчас">🟢 0</span>
   <span class="badge" id="total-badge">0 / 0</span>
   <button class="btn" id="pip-btn" type="button" title="Только мой пак поверх игры">📌 Поверх игры</button>
   <button class="btn" id="pip-all-btn" type="button" title="Все паки поверх игры">📌 Все паки</button>
+  <button class="btn sec" id="sound-btn" type="button" title="Звук и уведомления">🔊 Звук</button>
+  <button class="btn sec" id="theme-btn" type="button" title="Тёмная / светлая тема">🌙 Тема</button>
+  <button class="btn sec" id="filter-btn" type="button" title="Какие умения показывать">👁 Умения</button>
   <button class="btn sec" id="add-pack" type="button">➕ Пак</button>
   <button class="btn sec" id="admin-btn" type="button">🛡 Админка</button>
   <button class="btn sec" id="hk-btn" type="button">⌨ Клавиши</button>
-  <button class="btn sec" id="reset-order" type="button">↺ Порядок столбцов</button>
-  <button class="btn sec" id="clear-btn" type="button">🧹 Обнулить отметки</button>
+  <button class="btn sec" id="reset-order" type="button">↺ Порядок</button>
+  <button class="btn sec" id="clear-timers" type="button" title="Сбросить только таймеры">⏱ Таймеры</button>
+  <button class="btn sec" id="clear-btn" type="button">🧹 Обнулить</button>
   <button class="btn sec" id="exp-btn" type="button">⤓ Экспорт</button>
   <button class="btn sec" id="imp-btn" type="button">⤒ Импорт</button>
   <div class="width-wrap" title="Ширина колонки «Паки»">
@@ -314,9 +376,9 @@ body.pip-all .pip-clear.confirm{background:#c88a00;width:auto;padding:0 8px;font
 
 <p class="hint" id="hint-text">
   Выбери себя в списке «Я» и подтверди PIN. Без PIN можно смотреть, но нельзя менять.<br>
-  <b>По умолчанию все умения есть</b> (цветные). Клик по иконке — «отдал» (серая). Повторный — вернул (цветная).<br>
-  Порядок паков — перетаскиванием строки (лидер/админ).<br>
+  <b>По умолчанию все умения есть</b> (цветные). Клик по иконке — «отдал» + таймер. Повторный — вернул.<br>
   <b>📌 Поверх игры</b> — только твой пак. <b>📌 Все паки</b> — вся таблица поверх игры.<br>
+  <b>🔊 Звук</b> — свой звук, громкость, уведомления. <b>🌙 Тема</b> — тёмная/светлая. <b>👁 Умения</b> — фильтр столбцов.<br>
   <b>⌨ Клавиши</b> — назначить горячие клавиши и кнопки мыши (после PIN).
 </p>
 
@@ -344,6 +406,7 @@ body.pip-all .pip-clear.confirm{background:#c88a00;width:auto;padding:0 8px;font
       <input type="text" id="new-pack-name" placeholder="Название нового пака" maxlength="24">
       <button class="btn sm" id="add-pack-ok" type="button">Добавить</button>
     </div>
+
     <div style="color:var(--mute);font-size:11px;margin:12px 0 6px">Сброс таблицы — подтверждение</div>
     <div class="row">
       <label style="min-width:110px;color:var(--mute);font-size:12px">Режим:</label>
@@ -358,10 +421,27 @@ body.pip-all .pip-clear.confirm{background:#c88a00;width:auto;padding:0 8px;font
       <input type="number" id="reset-interval" min="1" max="60" step="1">
       <button class="btn sm sec" id="reset-cfg-apply" type="button">Применить</button>
     </div>
+
+    <div style="color:var(--mute);font-size:11px;margin:12px 0 6px">Длительности таймеров (сек)</div>
+    <div class="list" id="durations-list"></div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn sm" id="durations-save" type="button">Сохранить длительности</button>
+    </div>
+
     <div style="color:var(--mute);font-size:11px;margin:12px 0 6px">Все паки</div>
     <div class="list" id="admin-list"></div>
     <div style="color:var(--mute);font-size:11px;margin:14px 0 6px">Скрытые паки</div>
     <div class="list" id="hidden-list"></div>
+
+    <div style="color:var(--mute);font-size:11px;margin:14px 0 6px">Онлайн (последние 2 мин)</div>
+    <div id="online-list" class="list"></div>
+
+    <div style="color:var(--mute);font-size:11px;margin:14px 0 6px">История за час (последние 50)</div>
+    <div class="row">
+      <input type="text" id="hist-filter" placeholder="Фильтр по нику" style="flex:1">
+    </div>
+    <div id="history-list" style="max-height:240px;overflow-y:auto"></div>
+
     <div class="actions">
       <button class="btn sec sm" id="admin-close" type="button">Закрыть</button>
     </div>
@@ -373,8 +453,8 @@ body.pip-all .pip-clear.confirm{background:#c88a00;width:auto;padding:0 8px;font
   <div class="modal" role="dialog" aria-modal="true">
     <h3>⌨ Горячие клавиши</h3>
     <p style="color:var(--mute);font-size:12px;margin:0 0 10px">
-      Нажми «Изменить» и затем нужную клавишу или кнопку мыши (ЛКМ / СКМ / Mouse 4 / Mouse 5).<br>
-      ПКМ не назначается. Запрещено: Esc, F5, F11, F12, Ctrl+W/T/N.
+      Нажми «Изменить» и затем нужную клавишу или кнопку мыши (СКМ / Mouse 4 / Mouse 5).<br>
+      ПКМ и ЛКМ не назначаются. Запрещено: Esc, F5, F11, F12, Ctrl+W/T/N.
     </p>
     <table class="hk-table">
       <thead>
@@ -407,6 +487,54 @@ body.pip-all .pip-clear.confirm{background:#c88a00;width:auto;padding:0 8px;font
   </div>
 </div>
 
+<!-- Звук -->
+<div class="modal-back" id="sound-modal">
+  <div class="modal" style="max-width:480px" role="dialog" aria-modal="true">
+    <h3>🔊 Звук и уведомления</h3>
+    <div class="sound-row">
+      <label style="min-width:120px">Звук вкл</label>
+      <input type="checkbox" id="sound-enabled">
+    </div>
+    <div class="sound-row">
+      <label style="min-width:120px">Уведомления</label>
+      <input type="checkbox" id="notify-enabled">
+    </div>
+    <div class="sound-row">
+      <label style="min-width:120px">Громкость</label>
+      <input type="range" id="sound-volume" min="0" max="100" step="1">
+      <span id="sound-volume-val" style="min-width:36px;text-align:right">50%</span>
+    </div>
+    <div class="sound-row" style="flex-direction:column;align-items:stretch;gap:6px">
+      <label>Свой звук (mp3/ogg/wav, до ~2 МБ)</label>
+      <input type="file" id="sound-file" accept="audio/*">
+      <div style="display:flex;gap:6px">
+        <button class="btn sm sec" id="sound-test" type="button">▶ Проверить</button>
+        <button class="btn sm danger" id="sound-clear" type="button">✕ Убрать свой</button>
+      </div>
+      <div id="sound-file-info" style="color:var(--mute);font-size:11px"></div>
+    </div>
+    <div class="actions">
+      <button class="btn sm" id="sound-close" type="button">Готово</button>
+    </div>
+  </div>
+</div>
+
+<!-- Фильтр умений -->
+<div class="modal-back" id="filter-modal">
+  <div class="modal" style="max-width:480px" role="dialog" aria-modal="true">
+    <h3>👁 Видимые умения</h3>
+    <p style="color:var(--mute);font-size:12px;margin:0 0 10px">
+      Выбери, какие столбцы показывать. Если по скрытому умению идёт таймер — столбец появится временно.
+    </p>
+    <div class="skill-filter" id="skill-filter"></div>
+    <div class="actions">
+      <button class="btn sec sm" id="filter-all" type="button">Все</button>
+      <button class="btn sec sm" id="filter-none" type="button">Ничего</button>
+      <button class="btn sm" id="filter-close" type="button">Готово</button>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 "use strict";
@@ -419,12 +547,12 @@ const LEADERS = ["AMG-POWER", "Чемодан"];
 const NICK_TO_PACK = { "AMG-POWER": "AMG", "Чемодан": "TH" };
 
 const SK = [
-  { id: 1, name: "Саблим",     file: "sablim.png",     sec: 14 },
-  { id: 2, name: "Мас клинс",  file: "masscleanse.png", sec: 42 },
-  { id: 4, name: "Нойз",       file: "noise.png",      sec: 215 },
-  { id: 5, name: "Фое",        file: "foe.png",        sec: 330 },
-  { id: 6, name: "Бабл",       file: "bubble.png",     sec: 150 },
-  { id: 7, name: "Купола",     file: "tankdome.png",   sec: 255 },
+  { id: 1, name: "Саблим",     file: "sablim.png",     sec: 1500 },
+  { id: 2, name: "Мас клинс",  file: "masscleanse.png", sec: 1200 },
+  { id: 4, name: "Нойз",       file: "noise.png",      sec: 900 },
+  { id: 5, name: "Фое",        file: "foe.png",        sec: 1800 },
+  { id: 6, name: "Бабл",       file: "bubble.png",     sec: 900 },
+  { id: 7, name: "Купола",     file: "tankdome.png",   sec: 1800 },
 ];
 
 const DEFAULT_PACKS = [
@@ -437,45 +565,33 @@ const DEFAULT_PACKS = [
   { name: "ARS", color: 215 },
 ];
 
-const LS_WHO = "chargy:v5:who";
-const LS_ORDER = "chargy:v5:colorder";
-const LS_VERIFIED = "chargy:v5:verified";
-const LS_ATTEMPTS = "chargy:v5:attempts";
-const LS_PACKW = "chargy:v5:packwidth";
-const LS_RESET_VIEW = "chargy:v5:resetview";
-const LS_HOTKEYS = "chargy:v5:hotkeys";
-const LS_HOTKEYS_GLOBAL = "chargy:v5:hotkeys:global";
+const LS = {
+  who: "chargy:v6:who",
+  order: "chargy:v6:colorder",
+  verified: "chargy:v6:verified",
+  attempts: "chargy:v6:attempts",
+  packw: "chargy:v6:packwidth",
+  resetView: "chargy:v6:resetview",
+  hotkeys: "chargy:v6:hotkeys",
+  hotkeysGlobal: "chargy:v6:hotkeys:global",
+  theme: "chargy:v6:theme",
+  soundEnabled: "chargy:v6:sound:enabled",
+  notifyEnabled: "chargy:v6:notify:enabled",
+  volume: "chargy:v6:sound:volume",
+  soundData: "chargy:v6:sound:data",
+  visibleSkills: "chargy:v6:visibleSkills",
+  historyLocal: "chargy:v6:history",
+};
 
-const FORBIDDEN_KEYS = new Set([
-  "Escape", "F5", "F11", "F12",
-  "w", "W", "t", "T", "n", "N",
-]);
+const FORBIDDEN_KEYS = new Set(["Escape", "F5", "F11", "F12"]);
 const MOUSE_BUTTONS = { 0: "ЛКМ", 1: "СКМ", 3: "Mouse 4", 4: "Mouse 5" };
 const FORBIDDEN_MOUSE = new Set([2]);
-
-const ACTIONS = [
-  { id: "skill1", label: "Отдать/вернуть №1 — " + SK[0].name, group: "player" },
-  { id: "skill2", label: "Отдать/вернуть №2 — " + SK[1].name, group: "player" },
-  { id: "skill3", label: "Отдать/вернуть №3 — " + SK[2].name, group: "player" },
-  { id: "skill4", label: "Отдать/вернуть №4 — " + SK[3].name, group: "player" },
-  { id: "skill5", label: "Отдать/вернуть №5 — " + SK[4].name, group: "player" },
-  { id: "skill6", label: "Отдать/вернуть №6 — " + SK[5].name, group: "player" },
-  { id: "pip-mine", label: "Открыть PiP «Мой пак»", group: "player" },
-  { id: "pip-all", label: "Открыть PiP «Все паки»", group: "player" },
-  { id: "next-pack", label: "Следующий пак", group: "player" },
-  { id: "prev-pack", label: "Предыдущий пак", group: "player" },
-  { id: "toggle-reset-view", label: "Переключить вид сброса", group: "admin" },
-  { id: "reset", label: "Обнулить (по виду сброса)", group: "admin" },
-  { id: "admin", label: "Админка", group: "admin" },
-  { id: "add-pack", label: "Добавить пак", group: "admin" },
-  { id: "reset-order", label: "Сбросить порядок столбцов", group: "admin" },
-];
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const state = {
   packs: [],
-  marks: {},
+  marks: {},           // "pid:sid" -> { gave: bool, until: number|null }
   me: null,
   verified: false,
   colOrder: SK.map(s => s.id),
@@ -485,11 +601,29 @@ const state = {
   selectedPackId: null,
   resetConfirm: "dblclick",
   resetInterval: 5,
+  durations: {},       // sid -> sec
+  theme: "dark",
+  soundEnabled: true,
+  notifyEnabled: true,
+  volume: 50,
+  soundData: null,     // base64 dataURL или null
+  visibleSkills: null, // Set<sid> или null (все)
+  history: [],         // локальный кэш
+  online: {},          // nick -> { at }
+  presenceChannel: null,
+  myPresenceKey: null,
 };
 
 /* ============ УТИЛИТЫ ============ */
 const $ = (id) => document.getElementById(id);
 const packColor = (p) => `hsl(${p.color || 215} 65% 62%)`;
+const now = () => Date.now();
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, m => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[m]));
+}
 
 function toast(msg, isErr, isWarn) {
   const t = $("toast");
@@ -513,118 +647,138 @@ function setLockBadge() {
   else { b.textContent = "🔒 только просмотр"; b.className = "badge warn"; }
 }
 
-function saveWho(nick) { try { localStorage.setItem(LS_WHO, nick || ""); } catch(e) {} }
-function loadWho() { try { return localStorage.getItem(LS_WHO) || ""; } catch(e) { return ""; } }
-function saveOrder() { try { localStorage.setItem(LS_ORDER, JSON.stringify(state.colOrder)); } catch(e) {} }
-function loadOrder() {
+function lsGet(k, def) { try { const v = localStorage.getItem(k); return v === null ? def : v; } catch(e) { return def; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch(e) {} }
+function lsDel(k) { try { localStorage.removeItem(k); } catch(e) {} }
+
+/* ============ ЗВУК ============ */
+let audioCtx = null;
+let customAudio = null;
+
+function ensureAudio() {
+  if (audioCtx) return audioCtx;
+  try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+  return audioCtx;
+}
+function playTone(freq, dur, type) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  if (ctx.state === "suspended") ctx.resume().catch(()=>{});
+  const o = ctx.createOscillator();
+  const g = ctx.createGain();
+  o.type = type || "sine";
+  o.frequency.value = freq;
+  const vol = Math.max(0, Math.min(1, state.volume / 100)) * 0.25;
+  g.gain.setValueAtTime(vol, ctx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+  o.connect(g); g.connect(ctx.destination);
+  o.start(); o.stop(ctx.currentTime + dur);
+}
+function playSound(kind) {
+  if (!state.soundEnabled) return;
+  if (state.soundData) {
+    try {
+      if (!customAudio) { customAudio = new Audio(state.soundData); }
+      customAudio.volume = Math.max(0, Math.min(1, state.volume / 100));
+      customAudio.currentTime = 0;
+      customAudio.play().catch(()=>{});
+      return;
+    } catch(e) {}
+  }
+  if (kind === "click")  playTone(660, 0.07, "square");
+  if (kind === "return") playTone(440, 0.10, "sine");
+  if (kind === "timer")  { playTone(880, 0.12, "triangle"); setTimeout(()=>playTone(1100,0.15,"triangle"), 120); }
+  if (kind === "reset")  { playTone(300, 0.20, "sawtooth"); }
+}
+function loadSoundSettings() {
+  state.soundEnabled = lsGet(LS.soundEnabled, "1") !== "0";
+  state.notifyEnabled = lsGet(LS.notifyEnabled, "1") !== "0";
+  state.volume = Math.max(0, Math.min(100, parseInt(lsGet(LS.volume, "50"), 10) || 50));
+  state.soundData = lsGet(LS.soundData, null);
+}
+
+/* ============ ТЕМА ============ */
+function applyTheme(t) {
+  state.theme = t;
+  document.documentElement.setAttribute("data-theme", t);
+  const btn = $("theme-btn");
+  if (btn) btn.textContent = t === "dark" ? "🌙 Тема" : "☀️ Тема";
+}
+function loadTheme() {
+  const t = lsGet(LS.theme, "dark");
+  applyTheme(t === "light" ? "light" : "dark");
+}
+
+/* ============ ВИДИМЫЕ УМЕНИЯ ============ */
+function loadVisibleSkills() {
+  const raw = lsGet(LS.visibleSkills, null);
+  if (!raw) { state.visibleSkills = null; return; }
   try {
-    const raw = localStorage.getItem(LS_ORDER);
-    if (!raw) return;
     const arr = JSON.parse(raw);
-    if (!Array.isArray(arr)) return;
-    const ids = new Set(SK.map(s => s.id));
-    const clean = arr.filter(id => ids.has(id));
-    const missing = SK.map(s => s.id).filter(id => !clean.includes(id));
-    const full = [...clean, ...missing];
-    if (full.length === SK.length) state.colOrder = full;
-    else state.colOrder = SK.map(s => s.id);
-  } catch(e) {}
+    if (Array.isArray(arr)) state.visibleSkills = new Set(arr.map(Number));
+  } catch(e) { state.visibleSkills = null; }
 }
-function loadPackWidth() {
-  try {
-    const v = localStorage.getItem(LS_PACKW);
-    if (v) return Math.max(140, Math.min(380, parseInt(v, 10) || 200));
-  } catch(e) {}
-  return 200;
+function saveVisibleSkills() {
+  if (state.visibleSkills === null) lsDel(LS.visibleSkills);
+  else lsSet(LS.visibleSkills, JSON.stringify([...state.visibleSkills]));
 }
-function savePackWidth(v) { try { localStorage.setItem(LS_PACKW, String(v)); } catch(e) {} }
+function isSkillVisible(sid) {
+  if (state.visibleSkills === null) return true;
+  return state.visibleSkills.has(sid);
+}
+function skillHasActiveTimer(sid) {
+  for (const k of Object.keys(state.marks)) {
+    const [pid, s] = k.split(":");
+    if (+s === sid && state.marks[k].until && state.marks[k].until > now()) return true;
+  }
+  return false;
+}
+function visibleSkillsList() {
+  return sortedSkills().filter(s => isSkillVisible(s.id) || skillHasActiveTimer(s.id));
+}
 
-function loadResetView() {
-  try {
-    const v = localStorage.getItem(LS_RESET_VIEW);
-    if (v === "gray" || v === "color") return v;
-  } catch(e) {}
-  return "color";
-}
-function saveResetView(v) { try { localStorage.setItem(LS_RESET_VIEW, v); } catch(e) {} }
-
-function isLeader(nick) { return LEADERS.includes(nick); }
-
-function loadHotkeys() {
-  try {
-    const raw = localStorage.getItem(LS_HOTKEYS);
-    if (raw) {
-      const o = JSON.parse(raw);
-      if (o && typeof o === "object") return o;
-    }
-  } catch(e) {}
-  return {};
-}
-function saveHotkeys(h) { try { localStorage.setItem(LS_HOTKEYS, JSON.stringify(h)); } catch(e) {} }
-function saveGlobalHotkeys(h) { try { localStorage.setItem(LS_HOTKEYS_GLOBAL, JSON.stringify(h)); } catch(e) {} }
-
-/* ============ ПРАВА ============ */
-function isAllPower() { return !!(state.me && state.verified && state.me.isAdmin); }
-function canEditPack(packId) {
-  if (!state.me || !state.verified) return false;
-  if (isAllPower()) return true;
-  const my = myPack();
-  return !!(my && my.id === packId);
-}
-function canEditComposition() { return isAllPower(); }
-function canReset() { return isAllPower(); }
-
-function myPackName() {
-  if (!state.me) return null;
-  if (NICK_TO_PACK[state.me.nick]) return NICK_TO_PACK[state.me.nick];
-  return state.me.packName || state.me.nick;
-}
-function myPack() {
-  const nm = myPackName();
-  if (!nm) return null;
-  return state.packs.find(p => p.name === nm && !p.hidden) || null;
-}
-function findPackForNick(nick) {
-  if (!nick) return null;
-  if (NICK_TO_PACK[nick]) return state.packs.find(p => p.name === NICK_TO_PACK[nick]);
-  return state.packs.find(p => p.name === nick);
+/* ============ ДЛИТЕЛЬНОСТИ ============ */
+function durationFor(sid) {
+  const d = state.durations && state.durations[String(sid)];
+  if (typeof d === "number" && d > 0) return d;
+  const sk = SK.find(s => s.id === sid);
+  return sk ? sk.sec : 900;
 }
 
 /* ============ PIN ============ */
 function isVerifiedForNick(nick) {
   try {
-    const raw = localStorage.getItem(LS_VERIFIED);
+    const raw = lsGet(LS.verified, null);
     if (!raw) return false;
     const obj = JSON.parse(raw);
-    return obj.nick === nick && obj.exp > Date.now();
+    return obj.nick === nick && obj.exp > now();
   } catch(e) { return false; }
 }
 function setVerifiedForNick(nick, days) {
   try {
-    const exp = Date.now() + (days || 7) * 24 * 3600 * 1000;
-    localStorage.setItem(LS_VERIFIED, JSON.stringify({ nick, exp }));
+    const exp = now() + (days || 7) * 24 * 3600 * 1000;
+    lsSet(LS.verified, JSON.stringify({ nick, exp }));
   } catch(e) {}
 }
-function clearVerified() { try { localStorage.removeItem(LS_VERIFIED); } catch(e) {} }
+function clearVerified() { lsDel(LS.verified); }
 
 function getAttempts() {
   try {
-    const raw = localStorage.getItem(LS_ATTEMPTS);
+    const raw = lsGet(LS.attempts, null);
     if (!raw) return { count: 0, resetAt: 0 };
     const o = JSON.parse(raw);
     if (!o || typeof o !== "object") return { count: 0, resetAt: 0 };
-    if (Date.now() >= (o.resetAt || 0)) return { count: 0, resetAt: 0 };
+    if (now() >= (o.resetAt || 0)) return { count: 0, resetAt: 0 };
     return o;
   } catch(e) { return { count: 0, resetAt: 0 }; }
 }
 function bumpAttempts() {
   const a = getAttempts();
-  const resetAt = Date.now() + 60 * 1000;
-  const next = { count: a.count + 1, resetAt };
-  try { localStorage.setItem(LS_ATTEMPTS, JSON.stringify(next)); } catch(e) {}
+  const next = { count: a.count + 1, resetAt: now() + 60 * 1000 };
+  lsSet(LS.attempts, JSON.stringify(next));
   return next;
 }
-function resetAttempts() { try { localStorage.removeItem(LS_ATTEMPTS); } catch(e) {} }
+function resetAttempts() { lsDel(LS.attempts); }
 
 let pinModalResolve = null;
 function askPin(opts) {
@@ -652,56 +806,84 @@ $("pin-modal").addEventListener("click", (e) => {
   if (e.target === $("pin-modal")) closePinModal(false);
 });
 
-/* ============ НАСТРОЙКИ СБРОСА (Supabase) ============ */
-async function loadSettings() {
-  try {
-    const { data, error } = await sb.from("settings").select("*").eq("id", 1).single();
-    if (error && error.code !== "PGRST116") {
-      console.warn("settings:", error.message);
-      return;
+/* ============ ПОДТВЕРЖДЕНИЕ (модалка) ============ */
+let confirmResolve = null;
+function confirmModal(text) {
+  return new Promise((resolve) => {
+    confirmResolve = resolve;
+    let back = $("confirm-modal");
+    if (!back) {
+      back = document.createElement("div");
+      back.className = "modal-back";
+      back.id = "confirm-modal";
+      back.innerHTML = `<div class="modal" style="max-width:420px" role="dialog" aria-modal="true">
+        <h3>Подтверждение</h3>
+        <p id="confirm-text" style="color:var(--mute);font-size:13px;margin:0 0 10px;white-space:pre-wrap"></p>
+        <div class="actions">
+          <button class="btn sec sm" id="confirm-no" type="button">Отмена</button>
+          <button class="btn sm" id="confirm-yes" type="button">Да</button>
+        </div>
+      </div>`;
+      document.body.append(back);
+      $("confirm-no").onclick = () => finishConfirm(false);
+      $("confirm-yes").onclick = () => finishConfirm(true);
+      back.addEventListener("click", (e) => { if (e.target === back) finishConfirm(false); });
     }
-    if (data) {
-      state.resetConfirm = data.reset_confirm || "dblclick";
-      state.resetInterval = data.reset_interval || 5;
-      syncResetSettingsUI();
-    }
-  } catch (e) {
-    console.warn("loadSettings:", e);
-  }
+    $("confirm-text").textContent = text;
+    back.classList.add("show");
+  });
+}
+function finishConfirm(ok) {
+  const b = $("confirm-modal");
+  if (b) b.classList.remove("show");
+  if (confirmResolve) { const r = confirmResolve; confirmResolve = null; r(ok); }
 }
 
-function syncResetSettingsUI() {
-  const rc = $("reset-confirm");
-  const ri = $("reset-interval");
-  if (rc) rc.value = state.resetConfirm;
-  if (ri) ri.value = state.resetInterval;
+/* ============ ПРАВА ============ */
+function isAllPower() { return !!(state.me && state.verified && state.me.isAdmin); }
+function canEditPack(packId) {
+  if (!state.me || !state.verified) return false;
+  if (isAllPower()) return true;
+  const my = myPack();
+  return !!(my && my.id === packId);
 }
+function canEditComposition() { return isAllPower(); }
+function canReset() { return isAllPower(); }
 
-async function saveSettings() {
-  if (!isAllPower()) { toast("Только лидер/админ может менять настройки", true); return; }
-  const rc = $("reset-confirm").value;
-  const ri = Math.max(1, Math.min(60, parseInt($("reset-interval").value, 10) || 5));
-  const { error } = await sb.from("settings").update({
-    reset_confirm: rc, reset_interval: ri, updated_at: new Date().toISOString(),
-  }).eq("id", 1);
-  if (error) { toast("Ошибка: " + error.message, true); return; }
-  state.resetConfirm = rc;
-  state.resetInterval = ri;
-  toast("Настройки сброса сохранены");
+function myPackName() {
+  if (!state.me) return null;
+  if (NICK_TO_PACK[state.me.nick]) return NICK_TO_PACK[state.me.nick];
+  return state.me.packName || state.me.nick;
 }
-
-$("reset-cfg-apply").onclick = saveSettings;
+function myPack() {
+  const nm = myPackName();
+  if (!nm) return null;
+  return state.packs.find(p => p.name === nm) || null;
+}
+function findPackForNick(nick) {
+  if (!nick) return null;
+  if (NICK_TO_PACK[nick]) return state.packs.find(p => p.name === NICK_TO_PACK[nick]);
+  return state.packs.find(p => p.name === nick);
+}
+function isLeaderNick(nick) {
+  if (LEADERS.includes(nick)) return true;
+  const p = findPackForNick(nick);
+  return !!(p && p.is_leader);
+}
 
 /* ============ ЗАГРУЗКА ============ */
 async function loadAll() {
   setConn("⏳ загрузка…", "");
   try {
-    const { data: packs, error } = await sb.from("players").select("*").order("position");
+    const { data: packs, error } = await sb.from("players")
+      .select("id,name,position,hidden,is_admin,is_leader")
+      .order("position");
     if (error) throw error;
 
     if (!packs || packs.length === 0) {
       const rows = DEFAULT_PACKS.map((p, i) => ({
-        name: p.name, position: i, hidden: false, is_admin: false, is_leader: false,
+        name: p.name, position: i, hidden: false, is_admin: false,
+        is_leader: LEADERS.includes(p.name),
       }));
       const { error: insErr } = await sb.from("players").insert(rows);
       if (insErr) throw insErr;
@@ -715,21 +897,28 @@ async function loadAll() {
       hidden: !!p.hidden,
       is_admin: !!p.is_admin,
       is_leader: !!p.is_leader,
-      pin: p.pin || "",
       color: DEFAULT_PACKS.find(d => d.name === p.name)?.color || (100 + i * 37) % 360,
     }));
 
-    const { data: marks, error: mErr } = await sb.from("marks").select("*");
+    const { data: marks, error: mErr } = await sb.from("marks").select("player_id,skill_id,has_skill,until");
     if (mErr) throw mErr;
 
     state.marks = {};
     for (const m of marks || []) {
-      if (m.has_skill === false) state.marks[`${m.player_id}:${m.skill_id}`] = true;
+      const k = `${m.player_id}:${m.skill_id}`;
+      const gave = m.has_skill === false;
+      const until = m.until ? new Date(m.until).getTime() : null;
+      if (gave || until) state.marks[k] = { gave, until };
     }
 
+    const { data: hist } = await sb.from("history")
+      .select("id,player_id,skill_id,nick,action,created_at")
+      .order("created_at", { ascending: false }).limit(50);
+    state.history = hist || [];
+
+    await loadSettings();
     state.loading = false;
     setConn("● онлайн", "ok");
-    await loadSettings();
     renderAll();
   } catch (e) {
     console.error(e);
@@ -740,37 +929,222 @@ async function loadAll() {
   }
 }
 
+async function loadSettings() {
+  try {
+    const { data, error } = await sb.from("settings").select("*").eq("id", 1).single();
+    if (error && error.code !== "PGRST116") return;
+    if (data) {
+      state.resetConfirm = data.reset_confirm || "dblclick";
+      state.resetInterval = data.reset_interval || 5;
+      if (data.skill_durations && typeof data.skill_durations === "object") {
+        state.durations = data.skill_durations;
+      }
+      syncResetSettingsUI();
+      renderDurationsList();
+    }
+  } catch (e) { console.warn("loadSettings:", e); }
+}
+function syncResetSettingsUI() {
+  const rc = $("reset-confirm"); const ri = $("reset-interval");
+  if (rc) rc.value = state.resetConfirm;
+  if (ri) ri.value = state.resetInterval;
+}
+async function saveSettings() {
+  if (!isAllPower()) { toast("Только лидер/админ может менять настройки", true); return; }
+  const rc = $("reset-confirm").value;
+  const ri = Math.max(1, Math.min(60, parseInt($("reset-interval").value, 10) || 5));
+  const { error } = await sb.from("settings").update({
+    reset_confirm: rc, reset_interval: ri, updated_at: new Date().toISOString(),
+  }).eq("id", 1);
+  if (error) { toast("Ошибка: " + error.message, true); return; }
+  state.resetConfirm = rc; state.resetInterval = ri;
+  toast("Настройки сброса сохранены");
+}
+$("reset-cfg-apply").onclick = saveSettings;
+
+/* ============ ДЛИТЕЛЬНОСТИ UI ============ */
+function renderDurationsList() {
+  const el = $("durations-list");
+  if (!el) return;
+  el.innerHTML = SK.map(s => `
+    <div class="item">
+      <span class="grow">${escapeHtml(s.name)}</span>
+      <input type="number" min="1" max="3600" step="1" data-dur="${s.id}"
+        value="${durationFor(s.id)}" style="width:90px">
+      <span style="color:var(--mute);font-size:11px">сек</span>
+    </div>
+  `).join("");
+}
+$("durations-save").onclick = async () => {
+  if (!isAllPower()) { toast("Только лидер/админ", true); return; }
+  const obj = {};
+  document.querySelectorAll("[data-dur]").forEach(inp => {
+    const v = Math.max(1, Math.min(3600, parseInt(inp.value, 10) || 900));
+    obj[inp.dataset.dur] = v;
+  });
+  const { error } = await sb.from("settings").update({
+    skill_durations: obj, updated_at: new Date().toISOString(),
+  }).eq("id", 1);
+  if (error) { toast("Ошибка: " + error.message, true); return; }
+  state.durations = obj;
+  renderAll();
+  toast("Длительности сохранены");
+};
+
 /* ============ РЕАЛТАЙМ ============ */
 function subscribeRealtime() {
-  sb.channel("chargy-v5")
+  sb.channel("chargy-v6")
     .on("postgres_changes", { event: "*", schema: "public", table: "marks" }, (payload) => {
       const m = payload.new || payload.old;
       if (!m) return;
       const k = `${m.player_id}:${m.skill_id}`;
-      if (payload.eventType === "DELETE" || m.has_skill === true) delete state.marks[k];
-      else state.marks[k] = true;
+      if (payload.eventType === "DELETE") {
+        delete state.marks[k];
+      } else {
+        const gave = m.has_skill === false;
+        const until = m.until ? new Date(m.until).getTime() : null;
+        if (gave || until) state.marks[k] = { gave, until };
+        else delete state.marks[k];
+      }
       updateCellVisual(m.player_id, m.skill_id);
       updateCounts();
-      if (pipWin && pipWin._syncVisual) pipWin._syncVisual();
-      if (pipAllWin && pipAllWin._syncVisual) pipAllWin._syncVisual();
+      syncPips();
     })
-    .on("postgres_changes", { event: "*", schema: "public", table: "players" }, async () => {
-      await loadAll();
+    .on("postgres_changes", { event: "*", schema: "public", table: "players" }, (payload) => {
+      const p = payload.new;
+      if (!p) return;
+      const idx = state.packs.findIndex(x => x.id === p.id);
+      if (payload.eventType === "DELETE") {
+        if (idx >= 0) state.packs.splice(idx, 1);
+      } else if (idx >= 0) {
+        state.packs[idx] = { ...state.packs[idx], ...p, hidden: !!p.hidden, is_admin: !!p.is_admin, is_leader: !!p.is_leader };
+      } else {
+        state.packs.push({
+          id: p.id, name: p.name, position: p.position ?? 0,
+          hidden: !!p.hidden, is_admin: !!p.is_admin, is_leader: !!p.is_leader,
+          color: DEFAULT_PACKS.find(d => d.name === p.name)?.color || 215,
+        });
+      }
+      renderAll();
     })
     .on("postgres_changes", { event: "*", schema: "public", table: "settings" }, (payload) => {
       const s = payload.new;
-      if (s) {
-        state.resetConfirm = s.reset_confirm || "dblclick";
-        state.resetInterval = s.reset_interval || 5;
-        syncResetSettingsUI();
+      if (!s) return;
+      state.resetConfirm = s.reset_confirm || "dblclick";
+      state.resetInterval = s.reset_interval || 5;
+      if (s.skill_durations && typeof s.skill_durations === "object") {
+        state.durations = s.skill_durations;
       }
+      syncResetSettingsUI();
+      renderDurationsList();
+      renderAll();
+    })
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "history" }, (payload) => {
+      const h = payload.new;
+      if (!h) return;
+      state.history.unshift(h);
+      if (state.history.length > 50) state.history.length = 50;
+      renderHistory();
     })
     .subscribe((status) => {
       if (status === "SUBSCRIBED") setConn("● онлайн", "ok");
-      else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT")
-        setConn("⚠ переподключение…", "warn");
+      else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") setConn("⚠ переподключение…", "warn");
     });
 }
+
+/* ============ PRESENCE ============ */
+function subscribePresence() {
+  if (!state.me) return;
+  const key = state.me.nick;
+  state.myPresenceKey = key;
+  const ch = sb.channel("chargy-online", {
+    config: { presence: { key } },
+  });
+  state.presenceChannel = ch;
+  ch.on("presence", { event: "sync" }, () => {
+    const st = ch.presenceState();
+    state.online = {};
+    for (const [k, arr] of Object.entries(st)) {
+      if (arr && arr.length) {
+        state.online[k] = { at: Math.max(...arr.map(x => x.at || now())) };
+      }
+    }
+    // чистим старше 2 мин
+    const cut = now() - 2 * 60 * 1000;
+    for (const k of Object.keys(state.online)) {
+      if (state.online[k].at < cut) delete state.online[k];
+    }
+    renderOnlineBadge();
+    renderOnlineList();
+  });
+  ch.subscribe(async (status) => {
+    if (status === "SUBSCRIBED") {
+      await ch.track({ at: now() });
+    }
+  });
+  // heartbeat
+  setInterval(async () => {
+    if (ch && state.me) {
+      try { await ch.track({ at: now() }); } catch(e) {}
+    }
+  }, 30000);
+}
+function renderOnlineBadge() {
+  const b = $("online-badge");
+  if (!b) return;
+  const n = Object.keys(state.online).length;
+  b.textContent = "🟢 " + n;
+  b.title = Object.keys(state.online).join(", ") || "никого";
+}
+function renderOnlineList() {
+  const el = $("online-list");
+  if (!el) return;
+  const items = Object.entries(state.online).sort((a,b) => b[1].at - a[1].at);
+  el.innerHTML = items.map(([nick, o]) => {
+    const ago = Math.round((now() - o.at) / 1000);
+    return `<div class="online-row"><span class="dot on"></span>
+      <span class="grow">${escapeHtml(nick)}</span>
+      <span style="color:var(--mute);font-size:11px">${ago}с назад</span></div>`;
+  }).join("") || `<div style="color:var(--mute);font-size:12px">Никого</div>`;
+}
+
+/* ============ ИСТОРИЯ ============ */
+async function logHistory(action, skillId, packName) {
+  if (!state.me) return;
+  try {
+    const pack = packName ? state.packs.find(p => p.name === packName) : null;
+    const row = {
+      player_id: pack ? pack.id : null,
+      skill_id: skillId || null,
+      nick: state.me.nick,
+      action,
+    };
+    await sb.from("history").insert(row);
+  } catch(e) {}
+}
+function renderHistory() {
+  const el = $("history-list");
+  if (!el) return;
+  const q = ($("hist-filter")?.value || "").trim().toLowerCase();
+  const items = state.history.filter(h => !q || (h.nick || "").toLowerCase().includes(q));
+  const actionLabel = (a) => ({
+    give: "отдал", return: "вернул", reset: "сброс", timer_start: "таймер", timer_end: "готово"
+  }[a] || a);
+  el.innerHTML = items.map(h => {
+    const d = new Date(h.created_at);
+    const when = d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+    const sk = SK.find(s => s.id === h.skill_id);
+    const pack = state.packs.find(p => p.id === h.player_id);
+    const what = `${pack ? pack.name : "?"} ${sk ? sk.name : ""}`;
+    const cls = h.action === "give" ? "give" : h.action === "return" ? "return" : "";
+    return `<div class="hist-row">
+      <span class="when">${when}</span>
+      <span class="who">${escapeHtml(h.nick || "?")}</span>
+      <span class="what ${cls}">${escapeHtml(actionLabel(h.action))} · ${escapeHtml(what)}</span>
+    </div>`;
+  }).join("") || `<div style="color:var(--mute);font-size:12px">Пусто</div>`;
+}
+$("hist-filter").addEventListener("input", renderHistory);
 
 /* ============ РЕНДЕР ============ */
 function sortedSkills() {
@@ -780,42 +1154,36 @@ function sortedSkills() {
 
 function renderWhoami() {
   const sel = $("whoami");
-  const current = loadWho();
+  const current = lsGet(LS.who, "");
   const options = [];
   LEADERS.forEach(n => options.push(n));
   state.packs.forEach(p => {
     if (!p.hidden && !options.includes(p.name)) options.push(p.name);
   });
   sel.innerHTML = `<option value="">— выбери себя —</option>` +
-    options.map(n => `<option value="${n}">${n}</option>`).join("");
-  if (current && options.includes(current)) sel.value = current;
-  else sel.value = "";
+    options.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+  sel.value = options.includes(current) ? current : "";
 }
 
 function applyMeFromSelection() {
   const nick = $("whoami").value;
-  saveWho(nick);
+  lsSet(LS.who, nick);
   if (!nick) {
-    state.me = null;
-    state.verified = false;
-    clearVerified();
+    state.me = null; state.verified = false; clearVerified();
   } else {
     const packFromMap = NICK_TO_PACK[nick];
     const packByName = state.packs.find(p => p.name === nick);
     const packByMapped = packFromMap ? state.packs.find(p => p.name === packFromMap) : null;
-    const isL = isLeader(nick);
-    const isAdm = isL || !!(packByName && packByName.is_admin) ||
-      !!(packByMapped && packByMapped.is_admin);
-    state.me = {
-      nick,
-      packName: packFromMap || nick,
-      isAdmin: isAdm,
-    };
+    const isL = isLeaderNick(nick);
+    const isAdm = isL || !!(packByName && packByName.is_admin) || !!(packByMapped && packByMapped.is_admin);
+    state.me = { nick, packName: packFromMap || nick, isAdmin: isAdm };
     state.verified = isVerifiedForNick(nick);
     state.hotkeys = loadHotkeys();
+    state.selectedPackId = null;
   }
   renderAll();
   if (nick && !state.verified) verifyPinForCurrentNick();
+  if (nick && state.verified) subscribePresence();
 }
 
 async function verifyPinForCurrentNick() {
@@ -825,68 +1193,63 @@ async function verifyPinForCurrentNick() {
   const nick = state.me.nick;
 
   const a = getAttempts();
-  if (a.count >= 5 && Date.now() < a.resetAt) {
-    const sec = Math.ceil((a.resetAt - Date.now()) / 1000);
+  if (a.count >= 5 && now() < a.resetAt) {
+    const sec = Math.ceil((a.resetAt - now()) / 1000);
     toast(`Слишком много попыток. Подожди ${sec} сек.`, true);
     return;
   }
 
-  const hasPin = !!pack.pin;
+  // Проверяем, установлен ли PIN: пробуем verify_pin с пустым — если false, возможно не установлен.
+  // Но RPC вернёт false и при неверном. Поэтому определяем по наличию: делаем set_pin при первом входе.
+  // Упрощение: спрашиваем PIN; если RPC verify false — пробуем set_pin; если set_pin true — значит установили.
   const r = await askPin({
-    title: hasPin ? "Введите PIN" : "Придумай PIN",
-    desc: hasPin
-      ? `Пак «${pack.name}» защищён. Введи PIN (4–6 цифр).`
-      : `У пака «${pack.name}» ещё нет PIN. Придумай PIN (4–6 цифр) — он сохранится.`,
+    title: "Введите PIN",
+    desc: `Пак «${pack.name}». Если PIN ещё не установлен — введи новый (4–6 цифр), он сохранится.`,
   });
   if (!r.ok) return;
 
   const value = (r.value || "").trim();
   if (!/^\d{4,6}$/.test(value)) {
     $("pin-err").textContent = "PIN должен быть 4–6 цифр";
-    if (hasPin) {
-      const n = bumpAttempts();
-      if (n.count >= 5) { toast("Слишком много попыток. Подожди минуту.", true); return; }
-    }
+    const n = bumpAttempts();
+    if (n.count >= 5) { toast("Слишком много попыток. Подожди минуту.", true); return; }
     return verifyPinForCurrentNick();
   }
 
-  if (!hasPin) {
-    const { error } = await sb.from("players").update({ pin: value }).eq("id", pack.id);
-    if (error) { toast("Не удалось сохранить PIN: " + error.message, true); return; }
-    pack.pin = value;
-    resetAttempts();
-    setVerifiedForNick(nick);
-    state.verified = true;
-    renderAll();
+  const { data: ok, error } = await sb.rpc("verify_pin", { p_nick: nick, p_pin: value });
+  if (error) { toast("Ошибка проверки PIN: " + error.message, true); return; }
+
+  if (ok === true) {
+    resetAttempts(); setVerifiedForNick(nick); state.verified = true;
+    renderAll(); subscribePresence();
+    toast("PIN подтверждён");
+    return;
+  }
+
+  // Не подошёл — пробуем установить (если ещё не установлен)
+  const { data: setOk, error: setErr } = await sb.rpc("set_pin", { p_nick: nick, p_pin: value });
+  if (setErr) { toast("Ошибка: " + setErr.message, true); return; }
+  if (setOk === true) {
+    resetAttempts(); setVerifiedForNick(nick); state.verified = true;
+    renderAll(); subscribePresence();
     toast("PIN установлен");
     return;
   }
 
-  if (value === pack.pin) {
-    resetAttempts();
-    setVerifiedForNick(nick);
-    state.verified = true;
-    renderAll();
-    toast("PIN подтверждён");
-  } else {
-    const n = bumpAttempts();
-    if (n.count >= 5) {
-      toast("Неверный PIN. Блокировка на 1 минуту.", true);
-    } else {
-      toast(`Неверный PIN. Осталось попыток: ${5 - n.count}`, true);
-      return verifyPinForCurrentNick();
-    }
-  }
+  // PIN уже был, но неверный
+  const n = bumpAttempts();
+  if (n.count >= 5) toast("Неверный PIN. Блокировка на 1 минуту.", true);
+  else { toast(`Неверный PIN. Осталось попыток: ${5 - n.count}`, true); return verifyPinForCurrentNick(); }
 }
 
 function renderHeader() {
-  const skills = sortedSkills();
+  const skills = visibleSkillsList();
   $("head").innerHTML = `<tr>
     <th class="g">Паки</th>
     ${skills.map(s => `
       <th data-col="${s.id}">
-        <div class="hi" title="${s.name}"><img src="icons/${s.file}" alt="${s.name}"></div>
-        <div style="font-size:10px">${s.name}</div>
+        <div class="hi" title="${escapeHtml(s.name)}"><img src="icons/${s.file}" alt="${escapeHtml(s.name)}"></div>
+        <div style="font-size:10px">${escapeHtml(s.name)}</div>
         <div class="move">
           <button data-colmove="-1" data-colid="${s.id}" title="Левее">◀</button>
           <button data-colmove="1" data-colid="${s.id}" title="Правее">▶</button>
@@ -894,14 +1257,13 @@ function renderHeader() {
       </th>
     `).join("")}
   </tr>`;
-
   $("head").querySelectorAll("[data-colmove]").forEach(btn => {
     btn.onclick = () => moveColumn(+btn.dataset.colid, +btn.dataset.colmove);
   });
 }
 
 function renderBody() {
-  const skills = sortedSkills();
+  const skills = visibleSkillsList();
   const packs = state.packs.filter(p => !p.hidden).sort((a,b) => a.position - b.position);
   const my = myPack();
 
@@ -918,14 +1280,17 @@ function renderBody() {
       </td>
       ${skills.map(s => {
         const k = `${p.id}:${s.id}`;
-        const gave = !!state.marks[k];
+        const m = state.marks[k];
+        const gave = !!(m && m.gave);
+        const until = m && m.until;
         const canToggle = canAny && !state.loading;
         return `<td>
           <button class="cell" data-k="${k}" data-packid="${p.id}" data-skillid="${s.id}"
             aria-pressed="${gave}" ${canToggle ? "" : "disabled"}
-            title="${escapeHtml(p.name)} — ${s.name}">
-            <div class="ic"><img src="icons/${s.file}" alt="${s.name}"></div>
+            title="${escapeHtml(p.name)} — ${escapeHtml(s.name)}">
+            <div class="ic"><img src="icons/${s.file}" alt="${escapeHtml(s.name)}"></div>
             <span class="check">✓</span>
+            ${until ? `<span class="timer" data-timer="${k}"></span>` : ""}
           </button>
         </td>`;
       }).join("")}
@@ -944,16 +1309,29 @@ function renderBody() {
       tr.classList.add("selected-row");
     };
   });
-
   setupDragAndDrop();
   updateCounts();
+  renderTimers();
 }
 
 function updateCellVisual(packId, skillId) {
   const k = `${packId}:${skillId}`;
   const btn = document.querySelector(`.cell[data-k="${k}"]`);
   if (!btn) return;
-  btn.setAttribute("aria-pressed", !!state.marks[k]);
+  const m = state.marks[k];
+  const gave = !!(m && m.gave);
+  btn.setAttribute("aria-pressed", gave);
+  const oldT = btn.querySelector(".timer");
+  const until = m && m.until;
+  if (until) {
+    if (!oldT) {
+      const t = document.createElement("span");
+      t.className = "timer"; t.dataset.timer = k;
+      btn.append(t);
+    }
+  } else if (oldT) {
+    oldT.remove();
+  }
 }
 
 function updateCounts() {
@@ -961,7 +1339,10 @@ function updateCounts() {
   let grand = 0;
   packs.forEach(p => {
     let have = 0;
-    SK.forEach(s => { if (!state.marks[`${p.id}:${s.id}`]) have++; });
+    SK.forEach(s => {
+      const m = state.marks[`${p.id}:${s.id}`];
+      if (!m || !m.gave) have++;
+    });
     grand += have;
     const el = document.querySelector(`[data-cnt="${p.id}"]`);
     if (el) el.textContent = `${have}/${SK.length}`;
@@ -970,38 +1351,55 @@ function updateCounts() {
   if (tb) tb.textContent = `${grand} / ${packs.length * SK.length}`;
 }
 
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, m => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  }[m]));
+/* ============ ТАЙМЕРЫ ============ */
+let timerInterval = null;
+function startTimerLoop() {
+  if (timerInterval) return;
+  timerInterval = setInterval(renderTimers, 1000);
 }
-
-function renderAll() {
-  renderWhoami();
-  renderHeader();
-  renderBody();
-  setLockBadge();
-  $("add-pack").style.display = canEditComposition() ? "" : "none";
-  $("clear-btn").style.display = canReset() ? "" : "none";
-  $("admin-btn").style.display = canEditComposition() ? "" : "none";
-  $("hk-btn").style.display = state.verified ? "" : "none";
-  const rw = $("reset-view-wrap");
-  if (rw) rw.style.display = canReset() ? "" : "none";
-  const hint = $("hint-text");
-  if (!state.me) {
-    hint.innerHTML = `<b style="color:var(--warn)">Выбери себя в списке «Я» — после этого сможешь отмечать свой пак (нужен PIN).</b><br>` +
-      `<b>По умолчанию все умения есть</b> (цветные). Клик — «отдал» (серая).`;
-  } else if (!state.verified) {
-    hint.innerHTML = `<b style="color:var(--warn)">🔒 PIN не подтверждён — режим просмотра.</b><br>` +
-      `Выбери себя ещё раз или обнови страницу, чтобы ввести PIN.`;
-  } else {
-    hint.innerHTML =
-      `<b>По умолчанию все умения есть</b> (цветные). Клик по иконке — «отдал» (серая), повторный — вернул.<br>` +
-      (isAllPower()
-        ? `У тебя <b>полные права</b> — можешь менять любой пак, состав, порядок и обнулять.`
-        : `Ты — <b>${escapeHtml(state.me.nick)}</b> (пак <b>${escapeHtml(myPackName() || "—")}</b>). Можешь менять только свой пак.`) +
-      `<br>Порядок паков — перетаскиванием. <b>⌨ Клавиши</b> — назначить горячие клавиши и кнопки мыши.`;
+function fmtMMSS(ms) {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+}
+function renderTimers() {
+  const t = now();
+  document.querySelectorAll("[data-timer]").forEach(el => {
+    const k = el.dataset.timer;
+    const m = state.marks[k];
+    if (!m || !m.until) { el.remove(); return; }
+    const left = m.until - t;
+    if (left <= 0) {
+      // таймер истёк — возвращаем «есть»
+      el.remove();
+      handleTimerExpired(k);
+      return;
+    }
+    el.textContent = fmtMMSS(left);
+    el.classList.toggle("warn", left < 60 * 1000);
+  });
+}
+function handleTimerExpired(k) {
+  const [pid, sid] = k.split(":");
+  const m = state.marks[k];
+  if (!m || !m.until) return;
+  delete state.marks[k];
+  updateCellVisual(pid, +sid);
+  updateCounts();
+  syncPips();
+  // звук + уведомление
+  playSound("timer");
+  const pack = state.packs.find(p => p.id === pid);
+  const sk = SK.find(s => s.id === +sid);
+  if (state.notifyEnabled && pack && sk) {
+    toast(`${pack.name}: ${sk.name} готов`, false, true);
   }
+  // в БД
+  sb.from("marks").upsert({
+    player_id: pid, skill_id: +sid, has_skill: true, until: null,
+  }, { onConflict: "player_id,skill_id" }).then(()=>{});
+  logHistory("timer_end", +sid, pack ? pack.name : null);
 }
 
 /* ============ ОТМЕТКИ ============ */
@@ -1010,28 +1408,43 @@ async function toggleMark(packId, skillId) {
   if (!state.me) { toast("Сначала выбери себя в списке «Я»", true); return; }
   if (!state.verified) { toast("PIN не подтверждён — только просмотр", true); return; }
   if (!canEditPack(packId)) { toast("Можно менять только свой пак", true); return; }
-  const k = `${packId}:${skillId}`;
-  const wasGave = !!state.marks[k];
-  const nextGave = !wasGave;
 
-  if (nextGave) state.marks[k] = true; else delete state.marks[k];
+  const k = `${packId}:${skillId}`;
+  const m = state.marks[k];
+  const wasGave = !!(m && m.gave);
+  const nextGave = !wasGave;
+  const pack = state.packs.find(p => p.id === packId);
+  const sk = SK.find(s => s.id === skillId);
+
+  let until = null;
+  if (nextGave) {
+    const sec = durationFor(skillId);
+    until = now() + sec * 1000;
+    state.marks[k] = { gave: true, until };
+  } else {
+    delete state.marks[k];
+  }
+  playSound(nextGave ? "click" : "return");
   updateCellVisual(packId, skillId);
   updateCounts();
-  if (pipWin && pipWin._syncVisual) pipWin._syncVisual();
-  if (pipAllWin && pipAllWin._syncVisual) pipAllWin._syncVisual();
+  renderTimers();
+  syncPips();
 
   const { error } = await sb.from("marks").upsert({
     player_id: packId, skill_id: skillId, has_skill: !nextGave,
+    until: until ? new Date(until).toISOString() : null,
   }, { onConflict: "player_id,skill_id" });
 
   if (error) {
-    if (nextGave) delete state.marks[k]; else state.marks[k] = true;
+    // откат
+    if (wasGave) state.marks[k] = m; else delete state.marks[k];
     updateCellVisual(packId, skillId);
     updateCounts();
-    if (pipWin && pipWin._syncVisual) pipWin._syncVisual();
-    if (pipAllWin && pipAllWin._syncVisual) pipAllWin._syncVisual();
+    syncPips();
     toast("Не удалось сохранить: " + error.message, true);
+    return;
   }
+  logHistory(nextGave ? "give" : "return", skillId, pack ? pack.name : null);
 }
 
 /* ============ ПЕРЕСТАНОВКА СТОЛБЦОВ ============ */
@@ -1040,17 +1453,14 @@ function moveColumn(skillId, dir) {
   const j = i + dir;
   if (i < 0 || j < 0 || j >= state.colOrder.length) return;
   [state.colOrder[i], state.colOrder[j]] = [state.colOrder[j], state.colOrder[i]];
-  saveOrder();
-  renderHeader();
-  renderBody();
-  if (pipWin && pipWin._syncVisual) pipWin._syncVisual();
-  if (pipAllWin && pipAllWin._syncVisual) pipAllWin._syncVisual();
+  lsSet(LS.order, JSON.stringify(state.colOrder));
+  renderHeader(); renderBody();
+  syncPips();
 }
 $("reset-order").onclick = () => {
   state.colOrder = SK.map(s => s.id);
-  saveOrder();
-  renderHeader();
-  renderBody();
+  lsSet(LS.order, JSON.stringify(state.colOrder));
+  renderHeader(); renderBody();
   toast("Порядок столбцов сброшен");
 };
 
@@ -1096,6 +1506,9 @@ function openAdmin() {
   if (!canEditComposition()) { toast("Нет прав", true); return; }
   renderAdminLists();
   syncResetSettingsUI();
+  renderDurationsList();
+  renderOnlineList();
+  renderHistory();
   $("admin-modal").classList.add("show");
 }
 function renderAdminLists() {
@@ -1106,8 +1519,7 @@ function renderAdminLists() {
     <div class="item">
       <span class="grow">${escapeHtml(p.name)}</span>
       ${p.is_admin ? `<span class="tag">админ</span>` : ""}
-      ${isLeader(p.name) ? `<span class="tag">лидер</span>` : ""}
-      ${p.pin ? `<span class="tag">PIN</span>` : `<span class="tag" style="color:var(--mute)">нет PIN</span>`}
+      ${isLeaderNick(p.name) ? `<span class="tag">лидер</span>` : ""}
       <button class="btn sm ${p.is_admin ? "danger" : ""}" data-toggle-admin="${p.id}">
         ${p.is_admin ? "Снять админа" : "Сделать админом"}
       </button>
@@ -1130,13 +1542,12 @@ function renderAdminLists() {
       const id = btn.dataset.toggleAdmin;
       const p = state.packs.find(x => x.id === id);
       if (!p) return;
-      if (LEADERS.includes(p.name)) { toast("Лидер — права всегда", true); return; }
+      if (isLeaderNick(p.name)) { toast("Лидер — права всегда", true); return; }
       const next = !p.is_admin;
       const { error } = await sb.from("players").update({ is_admin: next }).eq("id", id);
       if (error) { toast("Ошибка: " + error.message, true); return; }
       p.is_admin = next;
       renderAdminLists();
-      await loadAll();
       toast(next ? `${p.name} — админ` : `${p.name} — не админ`);
     };
   });
@@ -1145,11 +1556,9 @@ function renderAdminLists() {
       const id = btn.dataset.resetPin;
       const p = state.packs.find(x => x.id === id);
       if (!p) return;
-      if (!confirm(`Сбросить PIN у пака «${p.name}»? При следующем входе он придумает новый.`)) return;
-      const { error } = await sb.from("players").update({ pin: null }).eq("id", id);
+      if (!await confirmModal(`Сбросить PIN у пака «${p.name}»? При следующем входе он придумает новый.`)) return;
+      const { error } = await sb.from("players").update({ pin_hash: null }).eq("id", id);
       if (error) { toast("Ошибка: " + error.message, true); return; }
-      p.pin = "";
-      renderAdminLists();
       toast(`PIN «${p.name}» сброшен`);
     };
   });
@@ -1158,12 +1567,11 @@ function renderAdminLists() {
       const id = btn.dataset.hidePack;
       const p = state.packs.find(x => x.id === id);
       if (!p) return;
-      if (!confirm(`Скрыть пак «${p.name}»? Данные сохранятся, можно вернуть.`)) return;
+      if (!await confirmModal(`Скрыть пак «${p.name}»? Данные сохранятся, можно вернуть.`)) return;
       const { error } = await sb.from("players").update({ hidden: true }).eq("id", id);
       if (error) { toast("Ошибка: " + error.message, true); return; }
       p.hidden = true;
-      renderAdminLists();
-      renderAll();
+      renderAdminLists(); renderAll();
       toast(`Пак «${p.name}» скрыт`);
     };
   });
@@ -1181,8 +1589,7 @@ function renderAdminLists() {
       const { error } = await sb.from("players").update({ hidden: false }).eq("id", id);
       if (error) { toast("Ошибка: " + error.message, true); return; }
       p.hidden = false;
-      renderAdminLists();
-      renderAll();
+      renderAdminLists(); renderAll();
       toast(`Пак «${p.name}» возвращён`);
     };
   });
@@ -1190,16 +1597,15 @@ function renderAdminLists() {
 async function deletePack(id) {
   const p = state.packs.find(x => x.id === id);
   if (!p) return;
-  if (LEADERS.includes(p.name)) { toast("Лидера удалить нельзя", true); return; }
-  if (!confirm(`Удалить пак «${p.name}» ПОЛНОСТЬЮ? Все отметки и данные будут потеряны.`)) return;
+  if (isLeaderNick(p.name)) { toast("Лидера удалить нельзя", true); return; }
+  if (!await confirmModal(`Удалить пак «${p.name}» ПОЛНОСТЬЮ? Все отметки и данные будут потеряны.`)) return;
   const { error: mErr } = await sb.from("marks").delete().eq("player_id", id);
   if (mErr) { toast("Ошибка удаления отметок: " + mErr.message, true); return; }
   const { error } = await sb.from("players").delete().eq("id", id);
   if (error) { toast("Ошибка удаления: " + error.message, true); return; }
   state.packs = state.packs.filter(x => x.id !== id);
   Object.keys(state.marks).forEach(k => { if (k.startsWith(id + ":")) delete state.marks[k]; });
-  renderAdminLists();
-  renderAll();
+  renderAdminLists(); renderAll();
   toast(`Пак «${p.name}» удалён`);
 }
 $("admin-btn").onclick = openAdmin;
@@ -1223,17 +1629,17 @@ async function addPack(name) {
   if (error) { toast("Ошибка: " + error.message, true); return; }
   state.packs.push({
     id: data.id, name: data.name, position: data.position,
-    hidden: false, is_admin: false, is_leader: false, pin: "",
+    hidden: false, is_admin: false, is_leader: false,
     color: (100 + state.packs.length * 37) % 360,
   });
-  renderAdminLists();
-  renderAll();
+  renderAdminLists(); renderAll();
   toast(`Пак «${nm}» добавлен`);
 }
 $("add-pack").onclick = () => {
   if (!canEditComposition()) { toast("Нет прав", true); return; }
-  const nm = prompt("Название нового пака:");
-  if (nm) addPack(nm);
+  $("admin-modal").classList.add("show");
+  renderAdminLists(); syncResetSettingsUI(); renderDurationsList(); renderOnlineList(); renderHistory();
+  setTimeout(() => $("new-pack-name").focus(), 100);
 };
 $("add-pack-ok").onclick = () => {
   const nm = $("new-pack-name").value;
@@ -1248,114 +1654,110 @@ async function doResetMarks() {
   const view = state.resetView;
   const { error } = await sb.from("marks").delete().gte("skill_id", 0);
   if (error) { toast("Ошибка: " + error.message, true); return false; }
-
   state.marks = {};
   const packs = state.packs.filter(p => !p.hidden);
-
   if (view === "gray") {
     const rows = [];
     packs.forEach(p => {
       SK.forEach(s => {
-        rows.push({ player_id: p.id, skill_id: s.id, has_skill: false });
-        state.marks[`${p.id}:${s.id}`] = true;
+        rows.push({ player_id: p.id, skill_id: s.id, has_skill: false, until: null });
+        state.marks[`${p.id}:${s.id}`] = { gave: true, until: null };
       });
     });
-    if (rows.length) {
-      for (let i = 0; i < rows.length; i += 100) {
-        const chunk = rows.slice(i, i + 100);
-        const { error: insErr } = await sb.from("marks").upsert(chunk, { onConflict: "player_id,skill_id" });
-        if (insErr) { toast("Ошибка записи: " + insErr.message, true); return false; }
-      }
+    for (let i = 0; i < rows.length; i += 100) {
+      const chunk = rows.slice(i, i + 100);
+      const { error: insErr } = await sb.from("marks").upsert(chunk, { onConflict: "player_id,skill_id" });
+      if (insErr) { toast("Ошибка записи: " + insErr.message, true); return false; }
     }
   }
-
-  const { data: marks, error: mErr } = await sb.from("marks").select("*");
-  if (mErr) { toast("Ошибка перечитывания: " + mErr.message, true); return false; }
-  state.marks = {};
-  for (const m of marks || []) {
-    if (m.has_skill === false) state.marks[`${m.player_id}:${m.skill_id}`] = true;
-  }
-
-  renderAll();
-  if (pipWin && pipWin._syncVisual) pipWin._syncVisual();
-  if (pipAllWin && pipAllWin._syncVisual) pipAllWin._syncVisual();
+  playSound("reset");
+  logHistory("reset", null, null);
+  renderAll(); syncPips();
   return true;
 }
 
 let armedReset = false;
 let armedResetTimer = null;
-
 function clearArmedReset() {
   armedReset = false;
   clearTimeout(armedResetTimer);
-  if (pipWin && pipWin._clearArmedBanner) pipWin._clearArmedBanner();
-  if (pipAllWin && pipAllWin._clearArmedBanner) pipAllWin._clearArmedBanner();
+  if (pipWin && !pipWin.closed && pipWin._clearArmedBanner) pipWin._clearArmedBanner();
+  if (pipAllWin && !pipAllWin.closed && pipAllWin._clearArmedBanner) pipAllWin._clearArmedBanner();
 }
-
 function showArmedBanner(text) {
   toast(text, false, true);
-  if (pipWin && pipWin._showArmedBanner) pipWin._showArmedBanner(text);
-  if (pipAllWin && pipAllWin._showArmedBanner) pipAllWin._showArmedBanner(text);
+  if (pipWin && !pipWin.closed && pipWin._showArmedBanner) pipWin._showArmedBanner(text);
+  if (pipAllWin && !pipAllWin.closed && pipAllWin._showArmedBanner) pipAllWin._showArmedBanner(text);
 }
-
 function requestReset() {
   if (!canReset()) { toast("Нет прав на сброс таблицы", true); return; }
   const mode = state.resetConfirm;
   const interval = Math.max(1, state.resetInterval || 5);
-
-  if (mode === "instant") {
-    performReset();
-    return;
-  }
-  if (mode === "confirm") {
-    if (!confirm("Обнулить ВСЕ отметки у ВСЕХ паков?")) return;
-    performReset();
-    return;
-  }
-  if (armedReset) {
-    clearArmedReset();
-    performReset();
-    return;
-  }
+  if (mode === "instant") { performReset(); return; }
+  if (mode === "confirm") { confirmModal("Обнулить ВСЕ отметки у ВСЕХ паков?").then(ok => { if (ok) performReset(); }); return; }
+  if (armedReset) { clearArmedReset(); performReset(); return; }
   armedReset = true;
   showArmedBanner(`Ещё раз — сброс (${interval} сек)`);
   clearTimeout(armedResetTimer);
-  armedResetTimer = setTimeout(() => {
-    clearArmedReset();
-    toast("Сброс отменён (не нажал повторно)");
-  }, interval * 1000);
+  armedResetTimer = setTimeout(() => { clearArmedReset(); toast("Сброс отменён (не нажал повторно)"); }, interval * 1000);
 }
-
 async function performReset() {
   const ok = await doResetMarks();
   if (!ok) return;
-  if (state.resetView === "gray") toast("Все иконки серые");
-  else toast("Все иконки цветные");
+  toast(state.resetView === "gray" ? "Все иконки серые" : "Все иконки цветные");
 }
-
 $("clear-btn").onclick = () => requestReset();
 
+/* ============ СБРОС ТАЙМЕРОВ ============ */
+async function doResetTimers() {
+  const { error } = await sb.from("marks").update({ until: null }).not("until", "is", null);
+  if (error) { toast("Ошибка: " + error.message, true); return false; }
+  for (const k of Object.keys(state.marks)) {
+    const m = state.marks[k];
+    if (m && m.until) { m.until = null; if (!m.gave) delete state.marks[k]; }
+  }
+  renderAll(); syncPips();
+  return true;
+}
+function requestResetTimers() {
+  if (!canReset()) { toast("Нет прав на сброс таймеров", true); return; }
+  confirmModal("Сбросить ВСЕ таймеры? Отметки «есть/нет» не изменятся.").then(async ok => {
+    if (!ok) return;
+    if (await doResetTimers()) toast("Таймеры сброшены");
+  });
+}
+$("clear-timers").onclick = () => requestResetTimers();
+
+/* ============ ВИД СБРОСА ============ */
 const resetViewSelect = $("reset-view");
-resetViewSelect.value = loadResetView();
+resetViewSelect.value = lsGet(LS.resetView, "color");
 state.resetView = resetViewSelect.value;
 resetViewSelect.onchange = () => {
   state.resetView = resetViewSelect.value;
-  saveResetView(state.resetView);
-  toast(state.resetView === "gray"
-    ? "Вид сброса: серые (нет умений)"
-    : "Вид сброса: цветные (все умения есть)");
+  lsSet(LS.resetView, state.resetView);
+  toast(state.resetView === "gray" ? "Вид сброса: серые" : "Вид сброса: цветные");
 };
 
 /* ============ ЭКСПОРТ / ИМПОРТ ============ */
 $("exp-btn").onclick = () => {
   const visible = state.packs.filter(p => !p.hidden).sort((a,b)=>a.position-b.position);
+  const timers = {};
+  for (const [k, m] of Object.entries(state.marks)) {
+    if (m && m.until) {
+      const [pid, sid] = k.split(":");
+      const p = state.packs.find(x => x.id === pid);
+      if (p) timers[`${p.name}:${sid}`] = new Date(m.until).toISOString();
+    }
+  }
   const data = {
-    version: 9,
+    version: 10,
     exportedAt: new Date().toISOString(),
     packs: visible.map(p => ({ name: p.name, position: p.position, is_admin: p.is_admin })),
     resetView: state.resetView,
+    durations: state.durations,
+    timers,
     gave: Object.fromEntries(
-      Object.entries(state.marks).filter(([k, v]) => v)
+      Object.entries(state.marks).filter(([k, m]) => m && m.gave)
         .map(([k]) => {
           const [pid, sid] = k.split(":");
           const p = state.packs.find(x => x.id === pid);
@@ -1378,21 +1780,25 @@ $("imp-btn").onclick = () => {
   $("json-modal").classList.add("show");
 };
 $("json-close").onclick = () => $("json-modal").classList.remove("show");
-$("json-modal").addEventListener("click", (e) => {
-  if (e.target === $("json-modal")) $("json-modal").classList.remove("show");
-});
+$("json-modal").addEventListener("click", (e) => { if (e.target === $("json-modal")) $("json-modal").classList.remove("show"); });
 $("json-apply").onclick = async () => {
   if (!canEditComposition()) { toast("Нет прав на импорт", true); return; }
   try {
     const data = JSON.parse($("json-text").value);
     if (!data || !Array.isArray(data.packs)) throw new Error("Неверный формат");
-    if (!confirm("Импорт перезапишет состав и отметки. Продолжить?")) return;
+    if (!await confirmModal("Импорт перезапишет состав и отметки. Продолжить?")) return;
     await sb.from("marks").delete().gte("skill_id", 0);
+    const keepLeaders = state.packs.filter(p => isLeaderNick(p.name));
     await sb.from("players").delete().neq("id", "00000000-0000-0000-0000-000000000000");
     const rows = data.packs.map((p, i) => ({
       name: p.name, position: i, hidden: false,
-      is_admin: !!p.is_admin, is_leader: false,
+      is_admin: !!p.is_admin, is_leader: LEADERS.includes(p.name),
     }));
+    for (const l of keepLeaders) {
+      if (!rows.some(r => r.name === l.name)) {
+        rows.push({ name: l.name, position: rows.length, hidden: false, is_admin: l.is_admin, is_leader: true });
+      }
+    }
     const { data: inserted, error: insErr } = await sb.from("players").insert(rows).select();
     if (insErr) throw insErr;
     const nameToId = Object.fromEntries(inserted.map(p => [p.name, p.id]));
@@ -1402,15 +1808,26 @@ $("json-apply").onclick = async () => {
       if (!val) continue;
       const [pname, sid] = key.split(":");
       const pid = nameToId[pname];
-      if (pid && sid) markRows.push({ player_id: pid, skill_id: +sid, has_skill: false });
+      if (pid && sid) markRows.push({ player_id: pid, skill_id: +sid, has_skill: false, until: null });
+    }
+    const timersMap = data.timers || {};
+    for (const [key, iso] of Object.entries(timersMap)) {
+      const [pname, sid] = key.split(":");
+      const pid = nameToId[pname];
+      if (pid && sid) markRows.push({ player_id: pid, skill_id: +sid, has_skill: false, until: iso });
     }
     if (markRows.length) {
-      const { error: mErr } = await sb.from("marks").upsert(markRows, { onConflict: "player_id,skill_id" });
-      if (mErr) throw mErr;
+      for (let i = 0; i < markRows.length; i += 100) {
+        const chunk = markRows.slice(i, i + 100);
+        const { error: mErr } = await sb.from("marks").upsert(chunk, { onConflict: "player_id,skill_id" });
+        if (mErr) throw mErr;
+      }
+    }
+    if (data.durations && typeof data.durations === "object") {
+      await sb.from("settings").update({ skill_durations: data.durations }).eq("id", 1);
     }
     if (data.resetView === "gray" || data.resetView === "color") {
-      state.resetView = data.resetView;
-      saveResetView(data.resetView);
+      state.resetView = data.resetView; lsSet(LS.resetView, data.resetView);
       resetViewSelect.value = data.resetView;
     }
     $("json-modal").classList.remove("show");
@@ -1425,21 +1842,112 @@ $("json-apply").onclick = async () => {
 /* ============ WHOAMI ============ */
 $("whoami").onchange = applyMeFromSelection;
 
-/* ============ СЛАЙДЕР ШИРИНЫ КОЛОНКИ ============ */
+/* ============ ШИРИНА КОЛОНКИ ============ */
 const packWidthInput = $("packwidth");
-packWidthInput.value = loadPackWidth();
+packWidthInput.value = lsGet(LS.packw, "200");
 function applyPackWidth(v) {
   document.documentElement.style.setProperty("--packcol", v + "px");
   packWidthInput.value = v;
 }
-applyPackWidth(loadPackWidth());
+applyPackWidth(parseInt(lsGet(LS.packw, "200"), 10) || 200);
 packWidthInput.oninput = () => {
   const v = parseInt(packWidthInput.value, 10) || 200;
-  applyPackWidth(v);
-  savePackWidth(v);
+  applyPackWidth(v); lsSet(LS.packw, String(v));
 };
 
-/* ============ ВСПОМОГАТЕЛЬНОЕ: кнопка 🧹 ============ */
+/* ============ ТЕМА ============ */
+$("theme-btn").onclick = () => {
+  const next = state.theme === "dark" ? "light" : "dark";
+  applyTheme(next); lsSet(LS.theme, next);
+  toast(next === "dark" ? "Тёмная тема" : "Светлая тема");
+};
+
+/* ============ ЗВУК UI ============ */
+function syncSoundUI() {
+  const en = $("sound-enabled"); if (en) en.checked = state.soundEnabled;
+  const nt = $("notify-enabled"); if (nt) nt.checked = state.notifyEnabled;
+  const vol = $("sound-volume"); if (vol) vol.value = state.volume;
+  const vv = $("sound-volume-val"); if (vv) vv.textContent = state.volume + "%";
+  const info = $("sound-file-info");
+  if (info) info.textContent = state.soundData ? "Свой звук загружен" : "По умолчанию (синтез)";
+}
+$("sound-btn").onclick = () => { syncSoundUI(); $("sound-modal").classList.add("show"); };
+$("sound-close").onclick = () => $("sound-modal").classList.remove("show");
+$("sound-modal").addEventListener("click", (e) => { if (e.target === $("sound-modal")) $("sound-modal").classList.remove("show"); });
+$("sound-enabled").onchange = (e) => {
+  state.soundEnabled = e.target.checked; lsSet(LS.soundEnabled, state.soundEnabled ? "1" : "0");
+};
+$("notify-enabled").onchange = (e) => {
+  state.notifyEnabled = e.target.checked; lsSet(LS.notifyEnabled, state.notifyEnabled ? "1" : "0");
+};
+$("sound-volume").oninput = (e) => {
+  state.volume = parseInt(e.target.value, 10) || 0;
+  lsSet(LS.volume, String(state.volume));
+  $("sound-volume-val").textContent = state.volume + "%";
+};
+$("sound-test").onclick = () => playSound("timer");
+$("sound-clear").onclick = () => {
+  state.soundData = null; customAudio = null;
+  lsDel(LS.soundData);
+  syncSoundUI();
+  toast("Свой звук убран");
+};
+$("sound-file").onchange = (e) => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  if (f.size > 2.5 * 1024 * 1024) {
+    toast("Файл больше 2.5 МБ — может не поместиться в localStorage", true);
+  }
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      state.soundData = r.result;
+      customAudio = null;
+      lsSet(LS.soundData, state.soundData);
+      syncSoundUI();
+      toast("Звук загружен");
+    } catch(err) {
+      toast("Не удалось сохранить звук: " + err.message, true);
+    }
+  };
+  r.readAsDataURL(f);
+};
+
+/* ============ ФИЛЬТР УМЕНИЙ ============ */
+function renderFilterModal() {
+  const el = $("skill-filter");
+  el.innerHTML = SK.map(s => {
+    const on = isSkillVisible(s.id);
+    return `<label><input type="checkbox" data-fskill="${s.id}" ${on ? "checked" : ""}>
+      <span>${escapeHtml(s.name)}</span></label>`;
+  }).join("");
+  el.querySelectorAll("[data-fskill]").forEach(cb => {
+    cb.onchange = () => {
+      const sid = +cb.dataset.fskill;
+      if (state.visibleSkills === null) state.visibleSkills = new Set(SK.map(s => s.id));
+      if (cb.checked) state.visibleSkills.add(sid); else state.visibleSkills.delete(sid);
+      saveVisibleSkills();
+      renderHeader(); renderBody(); syncPips();
+    };
+  });
+}
+$("filter-btn").onclick = () => { renderFilterModal(); $("filter-modal").classList.add("show"); };
+$("filter-close").onclick = () => $("filter-modal").classList.remove("show");
+$("filter-modal").addEventListener("click", (e) => { if (e.target === $("filter-modal")) $("filter-modal").classList.remove("show"); });
+$("filter-all").onclick = () => { state.visibleSkills = null; saveVisibleSkills(); renderFilterModal(); renderHeader(); renderBody(); syncPips(); };
+$("filter-none").onclick = () => { state.visibleSkills = new Set(); saveVisibleSkills(); renderFilterModal(); renderHeader(); renderBody(); syncPips(); };
+
+/* ============ PiP ============ */
+let pipWin = null;
+let pipReturned = false;
+let pipAllWin = null;
+let pipAllReturned = false;
+
+function syncPips() {
+  if (pipWin && !pipWin.closed && pipWin._syncVisual) pipWin._syncVisual();
+  if (pipAllWin && !pipAllWin.closed && pipAllWin._syncVisual) pipAllWin._syncVisual();
+}
+
 function makePipClearButton(doc) {
   const clearBtn = doc.createElement("button");
   clearBtn.className = "pip-clear";
@@ -1448,52 +1956,32 @@ function makePipClearButton(doc) {
   clearBtn.onclick = () => requestReset();
   return clearBtn;
 }
-
-/* ============ PiP — только мой пак ============ */
-let pipWin = null;
-let pipReturned = false;
+function copyStylesTo(w) {
+  [...document.styleSheets].forEach((s) => {
+    try {
+      const t = w.document.createElement("style");
+      t.textContent = [...s.cssRules].map((r) => r.cssText).join("");
+      w.document.head.appendChild(t);
+    } catch(e) {}
+  });
+}
 
 $("pip-btn").onclick = async () => {
   if (pipWin && !pipWin.closed) { pipWin.close(); return; }
   const my = myPack();
   if (!my) { toast("Сначала выбери себя в списке «Я»", true); return; }
-
   if ("documentPictureInPicture" in window) {
     try {
       const w = await documentPictureInPicture.requestWindow({ width: 460, height: 60 });
-      pipWin = w;
-      pipReturned = false;
-
-      [...document.styleSheets].forEach((s) => {
-        try {
-          const t = w.document.createElement("style");
-          t.textContent = [...s.cssRules].map((r) => r.cssText).join("");
-          w.document.head.appendChild(t);
-        } catch (e) {}
-      });
-
+      pipWin = w; pipReturned = false;
+      copyStylesTo(w);
       w.document.title = "Chargy — " + my.name;
       w.document.body.className = "pip";
-
-      w._showArmedBanner = (text) => {
-        if (w._armedBanner) w._armedBanner.remove();
-        const b = w.document.createElement("div");
-        b.className = "pip-armed-banner";
-        b.textContent = text;
-        w.document.body.append(b);
-        w._armedBanner = b;
-      };
-      w._clearArmedBanner = () => {
-        if (w._armedBanner) { w._armedBanner.remove(); w._armedBanner = null; }
-      };
-
-      const panel = $("panel");
-      const clone = panel.cloneNode(true);
-      clone.querySelectorAll("#body tr").forEach((tr) => {
-        if (tr.dataset.pack !== my.id) tr.remove();
-      });
+      w._showArmedBanner = (text) => { if (w._armedBanner) w._armedBanner.remove(); const b = w.document.createElement("div"); b.className = "pip-armed-banner"; b.textContent = text; w.document.body.append(b); w._armedBanner = b; };
+      w._clearArmedBanner = () => { if (w._armedBanner) { w._armedBanner.remove(); w._armedBanner = null; } };
+      const clone = $("panel").cloneNode(true);
+      clone.querySelectorAll("#body tr").forEach((tr) => { if (tr.dataset.pack !== my.id) tr.remove(); });
       clone.querySelectorAll(".move").forEach((el) => el.remove());
-
       if (canReset()) {
         const clearBtn = makePipClearButton(w.document);
         const firstRow = clone.querySelector("#body tr");
@@ -1503,9 +1991,7 @@ $("pip-btn").onclick = async () => {
           else if (firstRow.firstElementChild) firstRow.firstElementChild.prepend(clearBtn);
         }
       }
-
       w.document.body.append(clone);
-
       const syncDisabled = () => {
         clone.querySelectorAll(".cell").forEach((btn) => {
           const can = canEditPack(btn.dataset.packid) && state.verified;
@@ -1516,74 +2002,43 @@ $("pip-btn").onclick = async () => {
         btn.onclick = () => toggleMark(btn.dataset.packid, +btn.dataset.skillid);
       });
       syncDisabled();
-
       w._syncVisual = () => {
         clone.querySelectorAll(".cell").forEach((btn) => {
-          btn.setAttribute("aria-pressed", !!state.marks[btn.dataset.k]);
+          const m = state.marks[btn.dataset.k];
+          btn.setAttribute("aria-pressed", !!(m && m.gave));
+          const oldT = btn.querySelector(".timer");
+          const until = m && m.until;
+          if (until) {
+            if (!oldT) { const t = w.document.createElement("span"); t.className = "timer"; t.dataset.timer = btn.dataset.k; btn.append(t); }
+          } else if (oldT) oldT.remove();
         });
         syncDisabled();
       };
-
+      w._syncVisual();
       attachHotkeysToPip(w);
-
-      const restore = () => {
-        if (pipReturned) return;
-        pipReturned = true;
-        pipWin = null;
-        $("pip-btn").textContent = "📌 Поверх игры";
-      };
+      const restore = () => { if (pipReturned) return; pipReturned = true; pipWin = null; $("pip-btn").textContent = "📌 Поверх игры"; };
       w.addEventListener("pagehide", restore);
       $("pip-btn").textContent = "Вернуть";
       toast("Окно (мой пак) поверх игры открыто");
       return;
-    } catch (e) {
-      console.error(e);
-      toast("PiP недоступен: " + (e.message || e), true);
-    }
+    } catch (e) { console.error(e); toast("PiP недоступен: " + (e.message || e), true); }
   }
   toast("PiP недоступен. Используй Chrome/Edge 116+", true);
 };
 
-/* ============ PiP — все паки ============ */
-let pipAllWin = null;
-let pipAllReturned = false;
-
 $("pip-all-btn").onclick = async () => {
   if (pipAllWin && !pipAllWin.closed) { pipAllWin.close(); return; }
-
   if ("documentPictureInPicture" in window) {
     try {
       const w = await documentPictureInPicture.requestWindow({ width: 540, height: 280 });
-      pipAllWin = w;
-      pipAllReturned = false;
-
-      [...document.styleSheets].forEach((s) => {
-        try {
-          const t = w.document.createElement("style");
-          t.textContent = [...s.cssRules].map((r) => r.cssText).join("");
-          w.document.head.appendChild(t);
-        } catch (e) {}
-      });
-
+      pipAllWin = w; pipAllReturned = false;
+      copyStylesTo(w);
       w.document.title = "Chargy — все паки";
       w.document.body.className = "pip-all";
-
-      w._showArmedBanner = (text) => {
-        if (w._armedBanner) w._armedBanner.remove();
-        const b = w.document.createElement("div");
-        b.className = "pip-armed-banner";
-        b.textContent = text;
-        w.document.body.append(b);
-        w._armedBanner = b;
-      };
-      w._clearArmedBanner = () => {
-        if (w._armedBanner) { w._armedBanner.remove(); w._armedBanner = null; }
-      };
-
-      const panel = $("panel");
-      const clone = panel.cloneNode(true);
+      w._showArmedBanner = (text) => { if (w._armedBanner) w._armedBanner.remove(); const b = w.document.createElement("div"); b.className = "pip-armed-banner"; b.textContent = text; w.document.body.append(b); w._armedBanner = b; };
+      w._clearArmedBanner = () => { if (w._armedBanner) { w._armedBanner.remove(); w._armedBanner = null; } };
+      const clone = $("panel").cloneNode(true);
       clone.querySelectorAll(".move").forEach((el) => el.remove());
-
       if (canReset()) {
         const clearBtn = makePipClearButton(w.document);
         const firstRow = clone.querySelector("#body tr");
@@ -1593,9 +2048,7 @@ $("pip-all-btn").onclick = async () => {
           else if (firstRow.firstElementChild) firstRow.firstElementChild.prepend(clearBtn);
         }
       }
-
       w.document.body.append(clone);
-
       const syncDisabled = () => {
         clone.querySelectorAll(".cell").forEach((btn) => {
           const can = canEditPack(btn.dataset.packid) && state.verified;
@@ -1606,30 +2059,26 @@ $("pip-all-btn").onclick = async () => {
         btn.onclick = () => toggleMark(btn.dataset.packid, +btn.dataset.skillid);
       });
       syncDisabled();
-
       w._syncVisual = () => {
         clone.querySelectorAll(".cell").forEach((btn) => {
-          btn.setAttribute("aria-pressed", !!state.marks[btn.dataset.k]);
+          const m = state.marks[btn.dataset.k];
+          btn.setAttribute("aria-pressed", !!(m && m.gave));
+          const oldT = btn.querySelector(".timer");
+          const until = m && m.until;
+          if (until) {
+            if (!oldT) { const t = w.document.createElement("span"); t.className = "timer"; t.dataset.timer = btn.dataset.k; btn.append(t); }
+          } else if (oldT) oldT.remove();
         });
         syncDisabled();
       };
-
+      w._syncVisual();
       attachHotkeysToPip(w);
-
-      const restore = () => {
-        if (pipAllReturned) return;
-        pipAllReturned = true;
-        pipAllWin = null;
-        $("pip-all-btn").textContent = "📌 Все паки";
-      };
+      const restore = () => { if (pipAllReturned) return; pipAllReturned = true; pipAllWin = null; $("pip-all-btn").textContent = "📌 Все паки"; };
       w.addEventListener("pagehide", restore);
       $("pip-all-btn").textContent = "Вернуть";
       toast("Окно (все паки) поверх игры открыто");
       return;
-    } catch (e) {
-      console.error(e);
-      toast("PiP недоступен: " + (e.message || e), true);
-    }
+    } catch (e) { console.error(e); toast("PiP недоступен: " + (e.message || e), true); }
   }
   toast("PiP недоступен. Используй Chrome/Edge 116+", true);
 };
@@ -1641,12 +2090,30 @@ let recordingDraft = {};
 
 function hkLabel(h) {
   if (!h) return "—";
-  if (h.startsWith("mouse:")) {
-    const btn = +h.split(":")[1];
-    return MOUSE_BUTTONS[btn] || "Mouse " + btn;
-  }
+  if (h.startsWith("mouse:")) { const btn = +h.split(":")[1]; return MOUSE_BUTTONS[btn] || "Mouse " + btn; }
   return h;
 }
+
+function buildActions() {
+  const arr = [];
+  SK.forEach((s, i) => {
+    arr.push({ id: "skill" + (i + 1), label: `Отдать/вернуть №${i + 1} — ${s.name}`, group: "player" });
+  });
+  arr.push(
+    { id: "pip-mine", label: "Открыть PiP «Мой пак»", group: "player" },
+    { id: "pip-all", label: "Открыть PiP «Все паки»", group: "player" },
+    { id: "next-pack", label: "Следующий пак", group: "player" },
+    { id: "prev-pack", label: "Предыдущий пак", group: "player" },
+    { id: "toggle-reset-view", label: "Переключить вид сброса", group: "admin" },
+    { id: "reset", label: "Обнулить (по виду сброса)", group: "admin" },
+    { id: "reset-timers", label: "Сбросить таймеры", group: "admin" },
+    { id: "admin", label: "Админка", group: "admin" },
+    { id: "add-pack", label: "Добавить пак", group: "admin" },
+    { id: "reset-order", label: "Сбросить порядок столбцов", group: "admin" },
+  );
+  return arr;
+}
+const ACTIONS = buildActions();
 
 function openHotkeys() {
   if (!state.verified) { toast("Сначала подтверди PIN", true); return; }
@@ -1655,7 +2122,6 @@ function openHotkeys() {
   updateHkGlobalVisibility();
   $("hk-modal").classList.add("show");
 }
-
 function renderHkTable() {
   const tbody = $("hk-tbody");
   const items = ACTIONS.filter(a => a.group === "player" || isAllPower());
@@ -1670,73 +2136,42 @@ function renderHkTable() {
       </td>
     </tr>`;
   }).join("");
-
-  tbody.querySelectorAll("[data-hk-edit]").forEach(btn => {
-    btn.onclick = () => startHkRecording(btn.dataset.hkEdit);
-  });
-  tbody.querySelectorAll("[data-hk-clear]").forEach(btn => {
-    btn.onclick = () => {
-      delete recordingDraft[btn.dataset.hkClear];
-      renderHkTable();
-    };
-  });
+  tbody.querySelectorAll("[data-hk-edit]").forEach(btn => { btn.onclick = () => startHkRecording(btn.dataset.hkEdit); });
+  tbody.querySelectorAll("[data-hk-clear]").forEach(btn => { btn.onclick = () => { delete recordingDraft[btn.dataset.hkClear]; renderHkTable(); }; });
 }
-
 function startHkRecording(actionId) {
   stopHkRecording();
   recordingActionId = actionId;
   renderHkTable();
   recordingHandler = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
+    e.preventDefault(); e.stopPropagation();
     if (e.type === "keydown") {
       const k = e.key;
       if (e.ctrlKey || e.metaKey) {
-        if (["w","W","t","T","n","N"].includes(k)) {
-          toast("Эта комбинация запрещена (браузер)", true);
-          return;
-        }
-        const combo = "Ctrl+" + k;
+        if (["w","W","t","T","n","N"].includes(k)) { toast("Эта комбинация запрещена (браузер)", true); return; }
         if (/^[a-zA-Z]$/.test(k)) { toast("Ctrl+буква запрещена", true); return; }
-        saveBinding(actionId, combo);
-        return;
+        saveBinding(actionId, "Ctrl+" + k); return;
       }
-      if (FORBIDDEN_KEYS.has(k)) {
-        toast(`Клавиша «${k}» запрещена`, true);
-        return;
-      }
+      if (FORBIDDEN_KEYS.has(k)) { toast(`Клавиша «${k}» запрещена`, true); return; }
       saveBinding(actionId, k);
     } else if (e.type === "mousedown") {
       const b = e.button;
-      if (FORBIDDEN_MOUSE.has(b)) {
-        toast("ПКМ не назначается (оставлена для меню)", true);
-        return;
-      }
-      if (b === 0) {
-        toast("ЛКМ используется для кликов — нельзя", true);
-        return;
-      }
-      if (!(b in MOUSE_BUTTONS)) {
-        toast("Эта кнопка мыши не поддерживается", true);
-        return;
-      }
+      if (FORBIDDEN_MOUSE.has(b)) { toast("ПКМ не назначается (оставлена для меню)", true); return; }
+      if (b === 0) { toast("ЛКМ используется для кликов — нельзя", true); return; }
+      if (!(b in MOUSE_BUTTONS)) { toast("Эта кнопка мыши не поддерживается", true); return; }
       saveBinding(actionId, "mouse:" + b);
     }
   };
   document.addEventListener("keydown", recordingHandler, true);
   document.addEventListener("mousedown", recordingHandler, true);
 }
-
 function saveBinding(actionId, binding) {
   for (const [id, h] of Object.entries(recordingDraft)) {
-    if (id !== actionId && h === binding) {
-      recordingDraft[id] = recordingDraft[actionId] || "";
-    }
+    if (id !== actionId && h === binding) recordingDraft[id] = recordingDraft[actionId] || "";
   }
   recordingDraft[actionId] = binding;
   stopHkRecording();
 }
-
 function stopHkRecording() {
   if (recordingHandler) {
     document.removeEventListener("keydown", recordingHandler, true);
@@ -1746,43 +2181,41 @@ function stopHkRecording() {
   recordingActionId = null;
   renderHkTable();
 }
-
 $("hk-btn").onclick = openHotkeys;
 $("hk-save").onclick = () => {
   state.hotkeys = JSON.parse(JSON.stringify(recordingDraft));
-  saveHotkeys(state.hotkeys);
+  lsSet(LS.hotkeys, JSON.stringify(state.hotkeys));
   $("hk-modal").classList.remove("show");
   toast("Горячие клавиши сохранены");
 };
-$("hk-cancel").onclick = () => {
-  stopHkRecording();
-  $("hk-modal").classList.remove("show");
-};
-$("hk-reset-mine").onclick = () => {
-  recordingDraft = {};
-  renderHkTable();
-  toast("Твои клавиши сброшены (нажми Сохранить)");
-};
+$("hk-cancel").onclick = () => { stopHkRecording(); $("hk-modal").classList.remove("show"); };
+$("hk-reset-mine").onclick = () => { recordingDraft = {}; renderHkTable(); toast("Твои клавиши сброшены (нажми Сохранить)"); };
 $("hk-reset-all").onclick = () => {
   if (!isAllPower()) { toast("Только лидер/админ", true); return; }
-  if (!confirm("Сбросить клавиши у ВСЕХ (глобально)?")) return;
-  saveGlobalHotkeys({});
-  try { localStorage.removeItem(LS_HOTKEYS); } catch(e) {}
-  recordingDraft = {};
-  state.hotkeys = {};
-  renderHkTable();
-  toast("Клавиши сброшены у всех (глобально)");
+  confirmModal("Сбросить клавиши у ВСЕХ (глобально)?").then(ok => {
+    if (!ok) return;
+    lsSet(LS.hotkeysGlobal, "{}");
+    lsDel(LS.hotkeys);
+    recordingDraft = {}; state.hotkeys = {};
+    renderHkTable();
+    toast("Клавиши сброшены у всех (глобально)");
+  });
 };
-$("hk-modal").addEventListener("click", (e) => {
-  if (e.target === $("hk-modal")) { stopHkRecording(); $("hk-modal").classList.remove("show"); }
-});
-
+$("hk-modal").addEventListener("click", (e) => { if (e.target === $("hk-modal")) { stopHkRecording(); $("hk-modal").classList.remove("show"); } });
 function updateHkGlobalVisibility() {
   const el = $("hk-reset-all");
   if (el) el.style.display = isAllPower() ? "" : "none";
 }
 
-/* Выполнение действия по горячей клавише */
+function loadHotkeys() {
+  try {
+    const raw = lsGet(LS.hotkeys, null);
+    if (raw) { const o = JSON.parse(raw); if (o && typeof o === "object") return o; }
+  } catch(e) {}
+  return {};
+}
+
+/* Выполнение действия */
 function executeAction(actionId) {
   if (!state.me || !state.verified) return;
   if (actionId.startsWith("skill")) {
@@ -1794,8 +2227,7 @@ function executeAction(actionId) {
       if (p) pack = p;
     }
     if (!pack) { toast("Нет выбранного пака", true); return; }
-    const skill = SK[idx];
-    toggleMark(pack.id, skill.id);
+    toggleMark(pack.id, SK[idx].id);
     return;
   }
   if (actionId === "pip-mine") { $("pip-btn").click(); return; }
@@ -1805,29 +2237,17 @@ function executeAction(actionId) {
   if (actionId === "toggle-reset-view") {
     if (!isAllPower()) { toast("Только лидер/админ", true); return; }
     state.resetView = state.resetView === "gray" ? "color" : "gray";
-    saveResetView(state.resetView);
+    lsSet(LS.resetView, state.resetView);
     resetViewSelect.value = state.resetView;
     toast(state.resetView === "gray" ? "Вид сброса: серые" : "Вид сброса: цветные");
     return;
   }
-  if (actionId === "reset") {
-    if (!canReset()) { toast("Нет прав на сброс таблицы", true); return; }
-    requestReset();
-    return;
-  }
-  if (actionId === "admin") {
-    if (!canEditComposition()) { toast("Только лидер/админ", true); return; }
-    openAdmin();
-    return;
-  }
-  if (actionId === "add-pack") {
-    if (!canEditComposition()) { toast("Только лидер/админ", true); return; }
-    $("add-pack").click();
-    return;
-  }
+  if (actionId === "reset") { if (!canReset()) { toast("Нет прав на сброс таблицы", true); return; } requestReset(); return; }
+  if (actionId === "reset-timers") { requestResetTimers(); return; }
+  if (actionId === "admin") { if (!canEditComposition()) { toast("Только лидер/админ", true); return; } openAdmin(); return; }
+  if (actionId === "add-pack") { if (!canEditComposition()) { toast("Только лидер/админ", true); return; } $("add-pack").click(); return; }
   if (actionId === "reset-order") { $("reset-order").click(); return; }
 }
-
 function cyclePack(dir) {
   const visible = state.packs.filter(p => !p.hidden).sort((a,b)=>a.position-b.position);
   if (!visible.length) return;
@@ -1840,11 +2260,16 @@ function cyclePack(dir) {
   if (tr) tr.classList.add("selected-row");
 }
 
-/* Поиск действия по событию */
+/* Поиск действия по событию — с нормализацией Shift */
 function findActionByEvent(e) {
   if (!state.me || !state.verified) return null;
   if (e.type === "keydown") {
     let key = e.key;
+    // нормализуем цифры/буквы при Shift (Shift+1 → "1", а не "!")
+    if (e.shiftKey && e.code) {
+      if (/^Digit[0-9]$/.test(e.code)) key = e.code.slice(5);
+      else if (/^Key[A-Z]$/.test(e.code)) key = e.code.slice(3).toLowerCase();
+    }
     if (e.ctrlKey || e.metaKey) {
       if (/^[0-9]$/.test(key)) key = "Ctrl+" + key;
       else if (key.length === 1) key = "Ctrl+" + key;
@@ -1865,8 +2290,6 @@ function findActionByEvent(e) {
   }
   return null;
 }
-
-/* Обработчик горячих клавиш */
 function globalHotkeyHandler(e) {
   if (recordingActionId) return;
   const doc = (e.target && e.target.ownerDocument) || (e.view && e.view.document) || document;
@@ -1874,68 +2297,83 @@ function globalHotkeyHandler(e) {
   if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.isContentEditable)) return;
   const actionId = findActionByEvent(e);
   if (!actionId) return;
-  e.preventDefault();
-  e.stopPropagation();
+  e.preventDefault(); e.stopPropagation();
   executeAction(actionId);
 }
-
 document.addEventListener("keydown", globalHotkeyHandler, true);
 document.addEventListener("mousedown", globalHotkeyHandler, true);
 
-/* Привязка горячих клавиш к PiP-окну */
 function attachHotkeysToPip(w) {
   try {
     w.addEventListener("keydown", globalHotkeyHandler, true);
     w.addEventListener("mousedown", globalHotkeyHandler, true);
     w.document.addEventListener("keydown", globalHotkeyHandler, true);
     w.document.addEventListener("mousedown", globalHotkeyHandler, true);
-
     const tryFocus = () => {
-      try {
-        w.focus();
-        if (w.document.body) {
-          w.document.body.tabIndex = -1;
-          w.document.body.focus();
-        }
-      } catch (e) {}
+      try { w.focus(); if (w.document.body) { w.document.body.tabIndex = -1; w.document.body.focus(); } } catch(e) {}
     };
     tryFocus();
-    setTimeout(tryFocus, 100);
-    setTimeout(tryFocus, 400);
-
-    // Подсказка в PiP: кликни, чтобы работали клавиши
+    setTimeout(tryFocus, 100); setTimeout(tryFocus, 400);
     const hint = w.document.createElement("div");
     hint.style.cssText = "position:fixed;left:0;right:0;bottom:0;padding:2px 6px;font-size:10px;color:#7d86a6;text-align:center;background:rgba(5,7,20,.75);pointer-events:none;z-index:999;";
     hint.textContent = "Кликни в окно, чтобы работали клавиши";
     w.document.body.append(hint);
-
     const onFirstClick = () => {
-      tryFocus();
-      hint.remove();
-      try { w.document.removeEventListener("mousedown", onFirstClick, true); } catch (e) {}
+      tryFocus(); hint.remove();
+      try { w.document.removeEventListener("mousedown", onFirstClick, true); } catch(e) {}
     };
     w.document.addEventListener("mousedown", onFirstClick, true);
-
     toast("Кликни в PiP-окно, чтобы работали клавиши", false, true);
-  } catch (e) {}
+  } catch(e) {}
 }
 
 /* ============ СТАРТ ============ */
+function renderAll() {
+  renderWhoami();
+  renderHeader();
+  renderBody();
+  setLockBadge();
+  $("add-pack").style.display = canEditComposition() ? "" : "none";
+  $("clear-btn").style.display = canReset() ? "" : "none";
+  $("clear-timers").style.display = canReset() ? "" : "none";
+  $("admin-btn").style.display = canEditComposition() ? "" : "none";
+  $("hk-btn").style.display = state.verified ? "" : "none";
+  const rw = $("reset-view-wrap");
+  if (rw) rw.style.display = canReset() ? "" : "none";
+  const hint = $("hint-text");
+  if (!state.me) {
+    hint.innerHTML = `<b style="color:var(--warn)">Выбери себя в списке «Я» — после этого сможешь отмечать свой пак (нужен PIN).</b><br>` +
+      `<b>По умолчанию все умения есть</b> (цветные). Клик — «отдал» + таймер.`;
+  } else if (!state.verified) {
+    hint.innerHTML = `<b style="color:var(--warn)">🔒 PIN не подтверждён — режим просмотра.</b><br>Выбери себя ещё раз или обнови страницу, чтобы ввести PIN.`;
+  } else {
+    hint.innerHTML =
+      `<b>По умолчанию все умения есть</b> (цветные). Клик — «отдал» + таймер, повторный — вернул.<br>` +
+      (isAllPower()
+        ? `У тебя <b>полные права</b> — можешь менять любой пак, состав, порядок, длительности и обнулять.`
+        : `Ты — <b>${escapeHtml(state.me.nick)}</b> (пак <b>${escapeHtml(myPackName() || "—")}</b>). Можешь менять только свой пак.`) +
+      `<br>Порядок паков — перетаскиванием. <b>⌨ Клавиши</b> — горячие клавиши и кнопки мыши.`;
+  }
+  renderOnlineBadge();
+}
+
 function boot() {
-  loadOrder();
-  state.resetView = loadResetView();
+  loadTheme();
+  loadSoundSettings();
+  loadVisibleSkills();
+  try { const raw = lsGet(LS.order, null); if (raw) { const arr = JSON.parse(raw); const ids = new Set(SK.map(s=>s.id)); const clean = arr.filter(id => ids.has(id)); const missing = SK.map(s=>s.id).filter(id => !clean.includes(id)); const full = [...clean, ...missing]; if (full.length === SK.length) state.colOrder = full; } } catch(e) {}
+  state.resetView = lsGet(LS.resetView, "color");
+  resetViewSelect.value = state.resetView;
+  state.hotkeys = loadHotkeys();
+  startTimerLoop();
   renderAll();
   updateHkGlobalVisibility();
   loadAll().then(() => {
-    const saved = loadWho();
-    if (saved) {
-      $("whoami").value = saved;
-      applyMeFromSelection();
-    }
+    const saved = lsGet(LS.who, "");
+    if (saved) { $("whoami").value = saved; applyMeFromSelection(); }
     subscribeRealtime();
   });
 }
-
 boot();
 </script>
 </body>
