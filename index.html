@@ -1282,7 +1282,6 @@ async function doResetMarks() {
   return true;
 }
 
-/* Универсальная точка запуска сброса */
 let armedReset = false;
 let armedResetTimer = null;
 
@@ -1867,7 +1866,7 @@ function findActionByEvent(e) {
   return null;
 }
 
-/* Обработчик горячих клавиш — работает в основном окне и в PiP */
+/* Обработчик горячих клавиш */
 function globalHotkeyHandler(e) {
   if (recordingActionId) return;
   const doc = (e.target && e.target.ownerDocument) || (e.view && e.view.document) || document;
@@ -1886,15 +1885,38 @@ document.addEventListener("mousedown", globalHotkeyHandler, true);
 /* Привязка горячих клавиш к PiP-окну */
 function attachHotkeysToPip(w) {
   try {
-    // навешиваем и на window, и на document, с фазой capture
     w.addEventListener("keydown", globalHotkeyHandler, true);
     w.addEventListener("mousedown", globalHotkeyHandler, true);
     w.document.addEventListener("keydown", globalHotkeyHandler, true);
     w.document.addEventListener("mousedown", globalHotkeyHandler, true);
-    // фокус на body PiP, чтобы клавиатурные события шли в PiP
-    setTimeout(() => {
-      try { w.focus(); w.document.body.focus(); } catch (e) {}
-    }, 100);
+
+    const tryFocus = () => {
+      try {
+        w.focus();
+        if (w.document.body) {
+          w.document.body.tabIndex = -1;
+          w.document.body.focus();
+        }
+      } catch (e) {}
+    };
+    tryFocus();
+    setTimeout(tryFocus, 100);
+    setTimeout(tryFocus, 400);
+
+    // Подсказка в PiP: кликни, чтобы работали клавиши
+    const hint = w.document.createElement("div");
+    hint.style.cssText = "position:fixed;left:0;right:0;bottom:0;padding:2px 6px;font-size:10px;color:#7d86a6;text-align:center;background:rgba(5,7,20,.75);pointer-events:none;z-index:999;";
+    hint.textContent = "Кликни в окно, чтобы работали клавиши";
+    w.document.body.append(hint);
+
+    const onFirstClick = () => {
+      tryFocus();
+      hint.remove();
+      try { w.document.removeEventListener("mousedown", onFirstClick, true); } catch (e) {}
+    };
+    w.document.addEventListener("mousedown", onFirstClick, true);
+
+    toast("Кликни в PiP-окно, чтобы работали клавиши", false, true);
   } catch (e) {}
 }
 
