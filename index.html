@@ -483,8 +483,7 @@ const state = {
   resetView: "color",
   hotkeys: {},
   selectedPackId: null,
-  // общие настройки сброса (из Supabase)
-  resetConfirm: "dblclick",  // confirm | dblclick | instant
+  resetConfirm: "dblclick",
   resetInterval: 5,
 };
 
@@ -494,6 +493,7 @@ const packColor = (p) => `hsl(${p.color || 215} 65% 62%)`;
 
 function toast(msg, isErr, isWarn) {
   const t = $("toast");
+  if (!t) return;
   t.textContent = msg;
   t.classList.toggle("err", !!isErr);
   t.classList.toggle("warn", !!isWarn);
@@ -1243,7 +1243,7 @@ $("new-pack-name").addEventListener("keydown", (e) => {
   if (e.key === "Enter") { e.preventDefault(); $("add-pack-ok").click(); }
 });
 
-/* ============ ОБНУЛИТЬ ОТМЕТКИ (С УЧЁТОМ РЕЖИМА) ============ */
+/* ============ ОБНУЛИТЬ ОТМЕТКИ ============ */
 async function doResetMarks() {
   const view = state.resetView;
   const { error } = await sb.from("marks").delete().gte("skill_id", 0);
@@ -1282,23 +1282,19 @@ async function doResetMarks() {
   return true;
 }
 
-/* Универсальная точка запуска сброса — с учётом режима подтверждения */
+/* Универсальная точка запуска сброса */
 let armedReset = false;
 let armedResetTimer = null;
-let armedBanner = null;
 
 function clearArmedReset() {
   armedReset = false;
   clearTimeout(armedResetTimer);
-  if (armedBanner) { armedBanner.remove(); armedBanner = null; }
   if (pipWin && pipWin._clearArmedBanner) pipWin._clearArmedBanner();
   if (pipAllWin && pipAllWin._clearArmedBanner) pipAllWin._clearArmedBanner();
 }
 
 function showArmedBanner(text) {
-  // основной документ — тост
   toast(text, false, true);
-  // в PiP-окне — плашка
   if (pipWin && pipWin._showArmedBanner) pipWin._showArmedBanner(text);
   if (pipAllWin && pipAllWin._showArmedBanner) pipAllWin._showArmedBanner(text);
 }
@@ -1317,7 +1313,6 @@ function requestReset() {
     performReset();
     return;
   }
-  // dblclick (двойное нажатие в течение N сек)
   if (armedReset) {
     clearArmedReset();
     performReset();
@@ -1341,7 +1336,6 @@ async function performReset() {
 
 $("clear-btn").onclick = () => requestReset();
 
-/* выбор вида сброса */
 const resetViewSelect = $("reset-view");
 resetViewSelect.value = loadResetView();
 state.resetView = resetViewSelect.value;
@@ -1482,7 +1476,6 @@ $("pip-btn").onclick = async () => {
       w.document.title = "Chargy — " + my.name;
       w.document.body.className = "pip";
 
-      // плашка "Ещё раз" внутри PiP
       w._showArmedBanner = (text) => {
         if (w._armedBanner) w._armedBanner.remove();
         const b = w.document.createElement("div");
@@ -1532,7 +1525,6 @@ $("pip-btn").onclick = async () => {
         syncDisabled();
       };
 
-      // горячие клавиши внутри PiP
       attachHotkeysToPip(w);
 
       const restore = () => {
@@ -1821,7 +1813,7 @@ function executeAction(actionId) {
   }
   if (actionId === "reset") {
     if (!canReset()) { toast("Нет прав на сброс таблицы", true); return; }
-    requestReset(); // с учётом режима (без confirm внутри dblclick)
+    requestReset();
     return;
   }
   if (actionId === "admin") {
@@ -1875,9 +1867,11 @@ function findActionByEvent(e) {
   return null;
 }
 
+/* Обработчик горячих клавиш — работает в основном окне и в PiP */
 function globalHotkeyHandler(e) {
   if (recordingActionId) return;
-  if (document.querySelector(".modal-back.show")) return;
+  const doc = (e.target && e.target.ownerDocument) || (e.view && e.view.document) || document;
+  if (doc && doc.querySelector && doc.querySelector(".modal-back.show")) return;
   if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.isContentEditable)) return;
   const actionId = findActionByEvent(e);
   if (!actionId) return;
@@ -1886,13 +1880,21 @@ function globalHotkeyHandler(e) {
   executeAction(actionId);
 }
 
-document.addEventListener("keydown", globalHotkeyHandler);
-document.addEventListener("mousedown", globalHotkeyHandler);
+document.addEventListener("keydown", globalHotkeyHandler, true);
+document.addEventListener("mousedown", globalHotkeyHandler, true);
 
+/* Привязка горячих клавиш к PiP-окну */
 function attachHotkeysToPip(w) {
   try {
-    w.document.addEventListener("keydown", globalHotkeyHandler);
-    w.document.addEventListener("mousedown", globalHotkeyHandler);
+    // навешиваем и на window, и на document, с фазой capture
+    w.addEventListener("keydown", globalHotkeyHandler, true);
+    w.addEventListener("mousedown", globalHotkeyHandler, true);
+    w.document.addEventListener("keydown", globalHotkeyHandler, true);
+    w.document.addEventListener("mousedown", globalHotkeyHandler, true);
+    // фокус на body PiP, чтобы клавиатурные события шли в PiP
+    setTimeout(() => {
+      try { w.focus(); w.document.body.focus(); } catch (e) {}
+    }, 100);
   } catch (e) {}
 }
 
