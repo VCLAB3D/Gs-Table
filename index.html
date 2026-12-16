@@ -95,13 +95,12 @@ td.n .cnt{color:var(--warn);font-size:11px;min-width:28px;text-align:right;flex-
 tr.me td.n{box-shadow:inset 0 0 0 2px var(--accent)}
 tr.me td.n .nm::after{content:" (я)";font-size:10px;color:var(--mute);font-weight:400}
 
-/* ============ КЛЕТКА: по умолчанию ЦВЕТНАЯ (есть), нажал — СЕРАЯ (отдал) ============ */
 .cell{
   background:none;border:0;padding:0;cursor:pointer;border-radius:9px;
   width:var(--ic);height:var(--ic);margin:auto;display:block;position:relative;
 }
 .cell:disabled{cursor:not-allowed}
-/* есть (по умолчанию) — яркая */
+/* есть — цветная (по умолчанию) */
 .cell .ic{
   filter:none;opacity:1;
   border-color:hsl(140 70% 60%);
@@ -117,7 +116,6 @@ tr.me td.n .nm::after{content:" (я)";font-size:10px;color:var(--mute);font-weig
 }
 .cell[aria-pressed="true"]:hover .ic{filter:grayscale(.6) brightness(.55);opacity:.7}
 .cell:disabled .ic{opacity:.35}
-/* крошечная галка — на цветных (есть) */
 .cell .check{
   position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;
   background:var(--ok);color:#052010;font-size:7px;font-weight:900;
@@ -175,6 +173,12 @@ textarea{
 
 .width-wrap{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:11px}
 .width-wrap input[type="range"]{width:90px;accent-color:var(--accent)}
+
+/* вид сброса */
+.reset-view{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:11px}
+.reset-view select{
+  min-width:auto;padding:5px 8px;font-size:11px;
+}
 
 /* ============ PiP — только мой пак ============ */
 body.pip{background:#0a0d1a;min-height:auto;padding:0;margin:0;overflow:hidden}
@@ -265,6 +269,13 @@ body.pip-all .pip-clear.confirm{background:#c88a00;width:auto;padding:0 8px;font
   <div class="width-wrap" title="Ширина колонки «Паки»">
     <span>Ширина:</span>
     <input type="range" id="packwidth" min="140" max="380" step="10">
+  </div>
+  <div class="reset-view" id="reset-view-wrap" title="Какими станут иконки после сброса">
+    <span>Вид сброса:</span>
+    <select id="reset-view" aria-label="Вид сброса иконок">
+      <option value="color">Вид сбр икон цветные</option>
+      <option value="gray">Вид сбр икон серые</option>
+    </select>
   </div>
   <input type="file" id="file" accept="application/json" hidden>
 </header>
@@ -364,6 +375,7 @@ const LS_ORDER = "chargy:v5:colorder";
 const LS_VERIFIED = "chargy:v5:verified";
 const LS_ATTEMPTS = "chargy:v5:attempts";
 const LS_PACKW = "chargy:v5:packwidth";
+const LS_RESET_VIEW = "chargy:v5:resetview";
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -374,6 +386,7 @@ const state = {
   verified: false,
   colOrder: SK.map(s => s.id),
   loading: true,
+  resetView: "color", // "color" | "gray"
 };
 
 /* ============ УТИЛИТЫ ============ */
@@ -425,6 +438,15 @@ function loadPackWidth() {
   return 200;
 }
 function savePackWidth(v) { try { localStorage.setItem(LS_PACKW, String(v)); } catch(e) {} }
+
+function loadResetView() {
+  try {
+    const v = localStorage.getItem(LS_RESET_VIEW);
+    if (v === "gray" || v === "color") return v;
+  } catch(e) {}
+  return "color";
+}
+function saveResetView(v) { try { localStorage.setItem(LS_RESET_VIEW, v); } catch(e) {} }
 
 function isLeader(nick) { return LEADERS.includes(nick); }
 
@@ -789,6 +811,8 @@ function renderAll() {
   $("add-pack").style.display = canEditComposition() ? "" : "none";
   $("clear-btn").style.display = canReset() ? "" : "none";
   $("admin-btn").style.display = canEditComposition() ? "" : "none";
+  const rw = $("reset-view-wrap");
+  if (rw) rw.style.display = canReset() ? "" : "none";
   const hint = $("hint-text");
   if (!state.me) {
     hint.innerHTML = `<b style="color:var(--warn)">Выбери себя в списке «Я» — после этого сможешь отмечать свой пак (нужен PIN).</b><br>` +
@@ -1045,15 +1069,48 @@ $("new-pack-name").addEventListener("keydown", (e) => {
 });
 
 /* ============ ОБНУЛИТЬ ОТМЕТКИ ============ */
+/* Возвращает всё в "сброшенное" состояние согласно state.resetView:
+   - "color": все умения есть (цветные) → marks = {}
+   - "gray":  все умения отданы (серые) → marks = все true, has_skill=false в БД
+*/
 async function doResetMarks() {
+  const view = state.resetView;
+  // Удаляем все записи
   const { error } = await sb.from("marks").delete().gte("skill_id", 0);
   if (error) { toast("Ошибка: " + error.message, true); return false; }
+
+  state.marks = {};
+  const packs = state.packs.filter(p => !p.hidden);
+
+  if (view === "gray") {
+    // Все серые — создаём записи has_skill=false для всех пар
+    const rows = [];
+    packs.forEach(p => {
+      SK.forEach(s => {
+        rows.push({ player_id: p.id, skill_id: s.id, has_skill: false });
+        state.marks[`${p.id}:${s.id}`] = true;
+      });
+    });
+    if (rows.length) {
+      // вставляем частями (по 100)
+      for (let i = 0; i < rows.length; i += 100) {
+        const chunk = rows.slice(i, i + 100);
+        const { error: insErr } = await sb.from("marks").upsert(chunk, { onConflict: "player_id,skill_id" });
+        if (insErr) { toast("Ошибка записи: " + insErr.message, true); return false; }
+      }
+    }
+  } else {
+    // color — просто пусто (по умолчанию всё есть)
+  }
+
+  // Перечитать, чтобы синхронизироваться
   const { data: marks, error: mErr } = await sb.from("marks").select("*");
   if (mErr) { toast("Ошибка перечитывания: " + mErr.message, true); return false; }
   state.marks = {};
   for (const m of marks || []) {
     if (m.has_skill === false) state.marks[`${m.player_id}:${m.skill_id}`] = true;
   }
+
   renderAll();
   if (pipWin && pipWin._syncVisual) pipWin._syncVisual();
   if (pipAllWin && pipAllWin._syncVisual) pipAllWin._syncVisual();
@@ -1062,19 +1119,36 @@ async function doResetMarks() {
 
 $("clear-btn").onclick = async () => {
   if (!canReset()) { toast("Нет прав", true); return; }
-  if (!confirm("Вернуть ВСЕ умения всем пакам (всё станет цветным)?")) return;
+  const view = state.resetView;
+  const msg = view === "gray"
+    ? "Сбросить — все иконки станут СЕРЫМИ (нет умений)?"
+    : "Сбросить — все иконки станут ЦВЕТНЫМИ (все умения есть)?";
+  if (!confirm(msg)) return;
   const ok = await doResetMarks();
   if (!ok) return;
-  toast("Все умения возвращены (цветные)");
+  toast(view === "gray" ? "Все иконки серые" : "Все иконки цветные");
+};
+
+/* выбор вида сброса */
+const resetViewSelect = $("reset-view");
+resetViewSelect.value = loadResetView();
+state.resetView = resetViewSelect.value;
+resetViewSelect.onchange = () => {
+  state.resetView = resetViewSelect.value;
+  saveResetView(state.resetView);
+  toast(state.resetView === "gray"
+    ? "Вид сброса: серые (нет умений)"
+    : "Вид сброса: цветные (все умения есть)");
 };
 
 /* ============ ЭКСПОРТ / ИМПОРТ ============ */
 $("exp-btn").onclick = () => {
   const visible = state.packs.filter(p => !p.hidden).sort((a,b)=>a.position-b.position);
   const data = {
-    version: 7,
+    version: 8,
     exportedAt: new Date().toISOString(),
     packs: visible.map(p => ({ name: p.name, position: p.position, is_admin: p.is_admin })),
+    resetView: state.resetView,
     gave: Object.fromEntries(
       Object.entries(state.marks).filter(([k, v]) => v)
         .map(([k]) => {
@@ -1129,6 +1203,11 @@ $("json-apply").onclick = async () => {
       const { error: mErr } = await sb.from("marks").upsert(markRows, { onConflict: "player_id,skill_id" });
       if (mErr) throw mErr;
     }
+    if (data.resetView === "gray" || data.resetView === "color") {
+      state.resetView = data.resetView;
+      saveResetView(data.resetView);
+      resetViewSelect.value = data.resetView;
+    }
     $("json-modal").classList.remove("show");
     await loadAll();
     toast("Импорт применён");
@@ -1159,7 +1238,7 @@ packWidthInput.oninput = () => {
 function makePipClearButton(doc) {
   const clearBtn = doc.createElement("button");
   clearBtn.className = "pip-clear";
-  clearBtn.title = "Вернуть все умения";
+  clearBtn.title = "Сбросить (согласно виду сброса)";
   clearBtn.textContent = "🧹";
   let armed = false;
   let armTimer = null;
@@ -1168,14 +1247,14 @@ function makePipClearButton(doc) {
     clearTimeout(armTimer);
     clearBtn.classList.remove("confirm");
     clearBtn.textContent = "🧹";
-    clearBtn.title = "Вернуть все умения";
+    clearBtn.title = "Сбросить (согласно виду сброса)";
   };
   clearBtn.onclick = async () => {
     if (!armed) {
       armed = true;
       clearBtn.classList.add("confirm");
       clearBtn.textContent = "Точно?";
-      clearBtn.title = "Нажми ещё раз — всё снова будет цветным";
+      clearBtn.title = "Нажми ещё раз для сброса";
       armTimer = setTimeout(disarm, 3000);
       return;
     }
@@ -1353,6 +1432,7 @@ $("pip-all-btn").onclick = async () => {
 /* ============ СТАРТ ============ */
 function boot() {
   loadOrder();
+  state.resetView = loadResetView();
   renderAll();
   loadAll().then(() => {
     const saved = loadWho();
