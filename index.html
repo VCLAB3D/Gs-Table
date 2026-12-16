@@ -390,6 +390,11 @@ body.pip-all .pip-clear.confirm{background:#c88a00;width:auto;padding:0 8px;font
     <h3 id="pin-title">Введите PIN</h3>
     <p id="pin-desc" style="color:var(--mute);font-size:12px;margin:0 0 10px"></p>
     <input type="password" id="pin-input" class="pin-input" inputmode="numeric" autocomplete="off" maxlength="6">
+    <div id="pin-code-wrap" style="display:none;margin-top:8px">
+      <input type="text" id="pin-code" class="pin-input" style="font-size:16px;letter-spacing:4px;text-transform:uppercase"
+             placeholder="КОД" maxlength="6" autocomplete="off">
+      <div style="color:var(--mute);font-size:11px;margin-top:4px">Код приглашения от лидера (если PIN ещё не установлен)</div>
+    </div>
     <div class="pin-err" id="pin-err"></div>
     <div class="actions">
       <button class="btn sec sm" id="pin-cancel" type="button">Отмена</button>
@@ -591,7 +596,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const state = {
   packs: [],
-  marks: {},           // "pid:sid" -> { gave: bool, until: number|null }
+  marks: {},
   me: null,
   verified: false,
   colOrder: SK.map(s => s.id),
@@ -601,17 +606,16 @@ const state = {
   selectedPackId: null,
   resetConfirm: "dblclick",
   resetInterval: 5,
-  durations: {},       // sid -> sec
+  durations: {},
   theme: "dark",
   soundEnabled: true,
   notifyEnabled: true,
   volume: 50,
-  soundData: null,     // base64 dataURL или null
-  visibleSkills: null, // Set<sid> или null (все)
-  history: [],         // локальный кэш
-  online: {},          // nick -> { at }
+  soundData: null,
+  visibleSkills: null,
+  history: [],
+  online: {},
   presenceChannel: null,
-  myPresenceKey: null,
 };
 
 /* ============ УТИЛИТЫ ============ */
@@ -624,7 +628,6 @@ function escapeHtml(s) {
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   }[m]));
 }
-
 function toast(msg, isErr, isWarn) {
   const t = $("toast");
   if (!t) return;
@@ -646,7 +649,6 @@ function setLockBadge() {
   if (state.verified) { b.textContent = "🔓 " + state.me.nick; b.className = "badge ok"; }
   else { b.textContent = "🔒 только просмотр"; b.className = "badge warn"; }
 }
-
 function lsGet(k, def) { try { const v = localStorage.getItem(k); return v === null ? def : v; } catch(e) { return def; } }
 function lsSet(k, v) { try { localStorage.setItem(k, v); } catch(e) {} }
 function lsDel(k) { try { localStorage.removeItem(k); } catch(e) {} }
@@ -654,7 +656,6 @@ function lsDel(k) { try { localStorage.removeItem(k); } catch(e) {} }
 /* ============ ЗВУК ============ */
 let audioCtx = null;
 let customAudio = null;
-
 function ensureAudio() {
   if (audioCtx) return audioCtx;
   try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
@@ -678,7 +679,7 @@ function playSound(kind) {
   if (!state.soundEnabled) return;
   if (state.soundData) {
     try {
-      if (!customAudio) { customAudio = new Audio(state.soundData); }
+      if (!customAudio) customAudio = new Audio(state.soundData);
       customAudio.volume = Math.max(0, Math.min(1, state.volume / 100));
       customAudio.currentTime = 0;
       customAudio.play().catch(()=>{});
@@ -688,7 +689,7 @@ function playSound(kind) {
   if (kind === "click")  playTone(660, 0.07, "square");
   if (kind === "return") playTone(440, 0.10, "sine");
   if (kind === "timer")  { playTone(880, 0.12, "triangle"); setTimeout(()=>playTone(1100,0.15,"triangle"), 120); }
-  if (kind === "reset")  { playTone(300, 0.20, "sawtooth"); }
+  if (kind === "reset")  playTone(300, 0.20, "sawtooth");
 }
 function loadSoundSettings() {
   state.soundEnabled = lsGet(LS.soundEnabled, "1") !== "0";
@@ -788,25 +789,32 @@ function askPin(opts) {
     $("pin-desc").textContent = opts.desc || "";
     $("pin-err").textContent = "";
     $("pin-input").value = "";
+    const codeWrap = $("pin-code-wrap");
+    const codeInput = $("pin-code");
+    if (opts.needCode) { codeWrap.style.display = ""; codeInput.value = ""; }
+    else { codeWrap.style.display = "none"; }
     $("pin-modal").classList.add("show");
     setTimeout(() => $("pin-input").focus(), 50);
   });
 }
-function closePinModal(ok, value) {
+function closePinModal(ok, value, code) {
   $("pin-modal").classList.remove("show");
-  if (pinModalResolve) { const r = pinModalResolve; pinModalResolve = null; r({ ok, value }); }
+  if (pinModalResolve) { const r = pinModalResolve; pinModalResolve = null; r({ ok, value, code }); }
 }
 $("pin-cancel").onclick = () => closePinModal(false);
-$("pin-ok").onclick = () => closePinModal(true, $("pin-input").value.trim());
+$("pin-ok").onclick = () => closePinModal(true, $("pin-input").value.trim(), $("pin-code").value.trim());
 $("pin-input").addEventListener("keydown", (e) => {
   if (e.key === "Enter") { e.preventDefault(); $("pin-ok").click(); }
   if (e.key === "Escape") { e.preventDefault(); $("pin-cancel").click(); }
+});
+$("pin-code").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { e.preventDefault(); $("pin-ok").click(); }
 });
 $("pin-modal").addEventListener("click", (e) => {
   if (e.target === $("pin-modal")) closePinModal(false);
 });
 
-/* ============ ПОДТВЕРЖДЕНИЕ (модалка) ============ */
+/* ============ ПОДТВЕРЖДЕНИЕ ============ */
 let confirmResolve = null;
 function confirmModal(text) {
   return new Promise((resolve) => {
@@ -1055,21 +1063,19 @@ function subscribeRealtime() {
 /* ============ PRESENCE ============ */
 function subscribePresence() {
   if (!state.me) return;
+  if (state.presenceChannel) {
+    try { state.presenceChannel.unsubscribe(); } catch(e) {}
+    state.presenceChannel = null;
+  }
   const key = state.me.nick;
-  state.myPresenceKey = key;
-  const ch = sb.channel("chargy-online", {
-    config: { presence: { key } },
-  });
+  const ch = sb.channel("chargy-online", { config: { presence: { key } } });
   state.presenceChannel = ch;
   ch.on("presence", { event: "sync" }, () => {
     const st = ch.presenceState();
     state.online = {};
     for (const [k, arr] of Object.entries(st)) {
-      if (arr && arr.length) {
-        state.online[k] = { at: Math.max(...arr.map(x => x.at || now())) };
-      }
+      if (arr && arr.length) state.online[k] = { at: Math.max(...arr.map(x => x.at || now())) };
     }
-    // чистим старше 2 мин
     const cut = now() - 2 * 60 * 1000;
     for (const k of Object.keys(state.online)) {
       if (state.online[k].at < cut) delete state.online[k];
@@ -1079,14 +1085,11 @@ function subscribePresence() {
   });
   ch.subscribe(async (status) => {
     if (status === "SUBSCRIBED") {
-      await ch.track({ at: now() });
-    }
-  });
-  // heartbeat
-  setInterval(async () => {
-    if (ch && state.me) {
       try { await ch.track({ at: now() }); } catch(e) {}
     }
+  });
+  setInterval(async () => {
+    if (ch && state.me) { try { await ch.track({ at: now() }); } catch(e) {} }
   }, 30000);
 }
 function renderOnlineBadge() {
@@ -1113,13 +1116,12 @@ async function logHistory(action, skillId, packName) {
   if (!state.me) return;
   try {
     const pack = packName ? state.packs.find(p => p.name === packName) : null;
-    const row = {
+    await sb.from("history").insert({
       player_id: pack ? pack.id : null,
       skill_id: skillId || null,
       nick: state.me.nick,
       action,
-    };
-    await sb.from("history").insert(row);
+    });
   } catch(e) {}
 }
 function renderHistory() {
@@ -1151,7 +1153,6 @@ function sortedSkills() {
   const map = Object.fromEntries(SK.map(s => [s.id, s]));
   return state.colOrder.map(id => map[id]).filter(Boolean);
 }
-
 function renderWhoami() {
   const sel = $("whoami");
   const current = lsGet(LS.who, "");
@@ -1164,7 +1165,6 @@ function renderWhoami() {
     options.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
   sel.value = options.includes(current) ? current : "";
 }
-
 function applyMeFromSelection() {
   const nick = $("whoami").value;
   lsSet(LS.who, nick);
@@ -1182,11 +1182,12 @@ function applyMeFromSelection() {
     state.selectedPackId = null;
   }
   renderAll();
-  if (nick && !state.verified) verifyPinForCurrentNick();
+  if (nick && !state.verified) claimPackForCurrentNick();
   if (nick && state.verified) subscribePresence();
 }
 
-async function verifyPinForCurrentNick() {
+/* ============ ВХОД (claim_pack) ============ */
+async function claimPackForCurrentNick() {
   if (!state.me) return;
   const pack = findPackForNick(state.me.nick);
   if (!pack) { toast("Пак не найден", true); return; }
@@ -1199,47 +1200,41 @@ async function verifyPinForCurrentNick() {
     return;
   }
 
-  // Проверяем, установлен ли PIN: пробуем verify_pin с пустым — если false, возможно не установлен.
-  // Но RPC вернёт false и при неверном. Поэтому определяем по наличию: делаем set_pin при первом входе.
-  // Упрощение: спрашиваем PIN; если RPC verify false — пробуем set_pin; если set_pin true — значит установили.
   const r = await askPin({
-    title: "Введите PIN",
-    desc: `Пак «${pack.name}». Если PIN ещё не установлен — введи новый (4–6 цифр), он сохранится.`,
+    title: "Вход в пак",
+    desc: `Пак «${pack.name}». Введи PIN. Если PIN ещё не установлен — введи PIN и код приглашения от лидера.`,
+    needCode: true,
   });
   if (!r.ok) return;
 
-  const value = (r.value || "").trim();
-  if (!/^\d{4,6}$/.test(value)) {
+  const pin = (r.value || "").trim();
+  const code = (r.code || "").trim();
+  if (!/^\d{4,6}$/.test(pin)) {
     $("pin-err").textContent = "PIN должен быть 4–6 цифр";
     const n = bumpAttempts();
     if (n.count >= 5) { toast("Слишком много попыток. Подожди минуту.", true); return; }
-    return verifyPinForCurrentNick();
+    return claimPackForCurrentNick();
   }
 
-  const { data: ok, error } = await sb.rpc("verify_pin", { p_nick: nick, p_pin: value });
-  if (error) { toast("Ошибка проверки PIN: " + error.message, true); return; }
+  const { data, error } = await sb.rpc("claim_pack", {
+    p_nick: nick, p_pin: pin, p_code: code || null,
+  });
+  if (error) { toast("Ошибка: " + error.message, true); return; }
 
-  if (ok === true) {
-    resetAttempts(); setVerifiedForNick(nick); state.verified = true;
-    renderAll(); subscribePresence();
-    toast("PIN подтверждён");
+  if (data && data.ok === true) {
+    resetAttempts();
+    setVerifiedForNick(nick);
+    state.verified = true;
+    renderAll();
+    subscribePresence();
+    toast(data.mode === "setup" ? "PIN установлен, вход выполнен" : "PIN подтверждён");
     return;
   }
 
-  // Не подошёл — пробуем установить (если ещё не установлен)
-  const { data: setOk, error: setErr } = await sb.rpc("set_pin", { p_nick: nick, p_pin: value });
-  if (setErr) { toast("Ошибка: " + setErr.message, true); return; }
-  if (setOk === true) {
-    resetAttempts(); setVerifiedForNick(nick); state.verified = true;
-    renderAll(); subscribePresence();
-    toast("PIN установлен");
-    return;
-  }
-
-  // PIN уже был, но неверный
+  const msg = (data && data.error) || "Не удалось войти";
   const n = bumpAttempts();
-  if (n.count >= 5) toast("Неверный PIN. Блокировка на 1 минуту.", true);
-  else { toast(`Неверный PIN. Осталось попыток: ${5 - n.count}`, true); return verifyPinForCurrentNick(); }
+  if (n.count >= 5) toast(msg + ". Блокировка на 1 минуту.", true);
+  else { toast(`${msg}. Осталось попыток: ${5 - n.count}`, true); return claimPackForCurrentNick(); }
 }
 
 function renderHeader() {
@@ -1324,14 +1319,8 @@ function updateCellVisual(packId, skillId) {
   const oldT = btn.querySelector(".timer");
   const until = m && m.until;
   if (until) {
-    if (!oldT) {
-      const t = document.createElement("span");
-      t.className = "timer"; t.dataset.timer = k;
-      btn.append(t);
-    }
-  } else if (oldT) {
-    oldT.remove();
-  }
+    if (!oldT) { const t = document.createElement("span"); t.className = "timer"; t.dataset.timer = k; btn.append(t); }
+  } else if (oldT) oldT.remove();
 }
 
 function updateCounts() {
@@ -1370,12 +1359,7 @@ function renderTimers() {
     const m = state.marks[k];
     if (!m || !m.until) { el.remove(); return; }
     const left = m.until - t;
-    if (left <= 0) {
-      // таймер истёк — возвращаем «есть»
-      el.remove();
-      handleTimerExpired(k);
-      return;
-    }
+    if (left <= 0) { el.remove(); handleTimerExpired(k); return; }
     el.textContent = fmtMMSS(left);
     el.classList.toggle("warn", left < 60 * 1000);
   });
@@ -1388,14 +1372,10 @@ function handleTimerExpired(k) {
   updateCellVisual(pid, +sid);
   updateCounts();
   syncPips();
-  // звук + уведомление
   playSound("timer");
   const pack = state.packs.find(p => p.id === pid);
   const sk = SK.find(s => s.id === +sid);
-  if (state.notifyEnabled && pack && sk) {
-    toast(`${pack.name}: ${sk.name} готов`, false, true);
-  }
-  // в БД
+  if (state.notifyEnabled && pack && sk) toast(`${pack.name}: ${sk.name} готов`, false, true);
   sb.from("marks").upsert({
     player_id: pid, skill_id: +sid, has_skill: true, until: null,
   }, { onConflict: "player_id,skill_id" }).then(()=>{});
@@ -1414,12 +1394,10 @@ async function toggleMark(packId, skillId) {
   const wasGave = !!(m && m.gave);
   const nextGave = !wasGave;
   const pack = state.packs.find(p => p.id === packId);
-  const sk = SK.find(s => s.id === skillId);
 
   let until = null;
   if (nextGave) {
-    const sec = durationFor(skillId);
-    until = now() + sec * 1000;
+    until = now() + durationFor(skillId) * 1000;
     state.marks[k] = { gave: true, until };
   } else {
     delete state.marks[k];
@@ -1436,7 +1414,6 @@ async function toggleMark(packId, skillId) {
   }, { onConflict: "player_id,skill_id" });
 
   if (error) {
-    // откат
     if (wasGave) state.marks[k] = m; else delete state.marks[k];
     updateCellVisual(packId, skillId);
     updateCounts();
@@ -1523,6 +1500,7 @@ function renderAdminLists() {
       <button class="btn sm ${p.is_admin ? "danger" : ""}" data-toggle-admin="${p.id}">
         ${p.is_admin ? "Снять админа" : "Сделать админом"}
       </button>
+      <button class="btn sm sec" data-gen-invite="${p.id}">Новый код</button>
       <button class="btn sm sec" data-reset-pin="${p.id}">Сбросить PIN</button>
       <button class="btn sm sec" data-hide-pack="${p.id}">Скрыть</button>
       <button class="btn sm danger" data-del-pack="${p.id}">Удалить</button>
@@ -1544,11 +1522,37 @@ function renderAdminLists() {
       if (!p) return;
       if (isLeaderNick(p.name)) { toast("Лидер — права всегда", true); return; }
       const next = !p.is_admin;
-      const { error } = await sb.from("players").update({ is_admin: next }).eq("id", id);
+      const pin = await askPin({ title: "Подтверди свой PIN", desc: "Для изменения прав" });
+      if (!pin.ok) return;
+      const { data, error } = await sb.rpc("admin_set_admin", {
+        p_actor_nick: state.me.nick, p_actor_pin: pin.value,
+        p_target_id: id, p_is_admin: next,
+      });
       if (error) { toast("Ошибка: " + error.message, true); return; }
+      if (!data || !data.ok) { toast((data && data.error) || "Ошибка", true); return; }
       p.is_admin = next;
       renderAdminLists();
       toast(next ? `${p.name} — админ` : `${p.name} — не админ`);
+    };
+  });
+  $("admin-list").querySelectorAll("[data-gen-invite]").forEach(btn => {
+    btn.onclick = async () => {
+      const id = btn.dataset.genInvite;
+      const p = state.packs.find(x => x.id === id);
+      if (!p) return;
+      const pin = await askPin({ title: "Подтверди свой PIN", desc: "Для генерации кода приглашения" });
+      if (!pin.ok) return;
+      const { data, error } = await sb.rpc("admin_generate_invite", {
+        p_actor_nick: state.me.nick, p_actor_pin: pin.value, p_target_id: id,
+      });
+      if (error) { toast("Ошибка: " + error.message, true); return; }
+      if (!data || !data.ok) { toast((data && data.error) || "Ошибка", true); return; }
+      try {
+        await navigator.clipboard.writeText(data.code);
+        toast(`Код для «${p.name}»: ${data.code} (скопирован)`);
+      } catch(e) {
+        toast(`Код для «${p.name}»: ${data.code}`);
+      }
     };
   });
   $("admin-list").querySelectorAll("[data-reset-pin]").forEach(btn => {
@@ -1556,9 +1560,14 @@ function renderAdminLists() {
       const id = btn.dataset.resetPin;
       const p = state.packs.find(x => x.id === id);
       if (!p) return;
-      if (!await confirmModal(`Сбросить PIN у пака «${p.name}»? При следующем входе он придумает новый.`)) return;
-      const { error } = await sb.from("players").update({ pin_hash: null }).eq("id", id);
+      if (!await confirmModal(`Сбросить PIN у пака «${p.name}»? При следующем входе нужен новый код приглашения.`)) return;
+      const pin = await askPin({ title: "Подтверди свой PIN", desc: "Для сброса PIN" });
+      if (!pin.ok) return;
+      const { data, error } = await sb.rpc("admin_reset_pin", {
+        p_actor_nick: state.me.nick, p_actor_pin: pin.value, p_target_id: id,
+      });
       if (error) { toast("Ошибка: " + error.message, true); return; }
+      if (!data || !data.ok) { toast((data && data.error) || "Ошибка", true); return; }
       toast(`PIN «${p.name}» сброшен`);
     };
   });
@@ -1599,10 +1608,13 @@ async function deletePack(id) {
   if (!p) return;
   if (isLeaderNick(p.name)) { toast("Лидера удалить нельзя", true); return; }
   if (!await confirmModal(`Удалить пак «${p.name}» ПОЛНОСТЬЮ? Все отметки и данные будут потеряны.`)) return;
-  const { error: mErr } = await sb.from("marks").delete().eq("player_id", id);
-  if (mErr) { toast("Ошибка удаления отметок: " + mErr.message, true); return; }
-  const { error } = await sb.from("players").delete().eq("id", id);
-  if (error) { toast("Ошибка удаления: " + error.message, true); return; }
+  const pin = await askPin({ title: "Подтверди свой PIN", desc: "Для удаления пака" });
+  if (!pin.ok) return;
+  const { data, error } = await sb.rpc("admin_delete_pack", {
+    p_actor_nick: state.me.nick, p_actor_pin: pin.value, p_target_id: id,
+  });
+  if (error) { toast("Ошибка: " + error.message, true); return; }
+  if (!data || !data.ok) { toast((data && data.error) || "Ошибка", true); return; }
   state.packs = state.packs.filter(x => x.id !== id);
   Object.keys(state.marks).forEach(k => { if (k.startsWith(id + ":")) delete state.marks[k]; });
   renderAdminLists(); renderAll();
@@ -1622,23 +1634,20 @@ async function addPack(name) {
   if (state.packs.some(p => p.name.toLowerCase() === nm.toLowerCase())) {
     toast("Такой пак уже есть", true); return;
   }
-  const maxPos = state.packs.reduce((m, p) => Math.max(m, p.position || 0), -1);
-  const { data, error } = await sb.from("players").insert({
-    name: nm, position: maxPos + 1, hidden: false, is_admin: false, is_leader: false,
-  }).select().single();
-  if (error) { toast("Ошибка: " + error.message, true); return; }
-  state.packs.push({
-    id: data.id, name: data.name, position: data.position,
-    hidden: false, is_admin: false, is_leader: false,
-    color: (100 + state.packs.length * 37) % 360,
+  const pin = await askPin({ title: "Подтверди свой PIN", desc: "Для добавления пака" });
+  if (!pin.ok) return;
+  const { data, error } = await sb.rpc("admin_add_pack", {
+    p_actor_nick: state.me.nick, p_actor_pin: pin.value, p_name: nm,
   });
+  if (error) { toast("Ошибка: " + error.message, true); return; }
+  if (!data || !data.ok) { toast((data && data.error) || "Ошибка", true); return; }
+  await loadAll();
   renderAdminLists(); renderAll();
   toast(`Пак «${nm}» добавлен`);
 }
 $("add-pack").onclick = () => {
   if (!canEditComposition()) { toast("Нет прав", true); return; }
-  $("admin-modal").classList.add("show");
-  renderAdminLists(); syncResetSettingsUI(); renderDurationsList(); renderOnlineList(); renderHistory();
+  openAdmin();
   setTimeout(() => $("new-pack-name").focus(), 100);
 };
 $("add-pack-ok").onclick = () => {
@@ -1895,9 +1904,7 @@ $("sound-clear").onclick = () => {
 $("sound-file").onchange = (e) => {
   const f = e.target.files && e.target.files[0];
   if (!f) return;
-  if (f.size > 2.5 * 1024 * 1024) {
-    toast("Файл больше 2.5 МБ — может не поместиться в localStorage", true);
-  }
+  if (f.size > 2.5 * 1024 * 1024) toast("Файл больше 2.5 МБ — может не поместиться в localStorage", true);
   const r = new FileReader();
   r.onload = () => {
     try {
@@ -1906,9 +1913,7 @@ $("sound-file").onchange = (e) => {
       lsSet(LS.soundData, state.soundData);
       syncSoundUI();
       toast("Звук загружен");
-    } catch(err) {
-      toast("Не удалось сохранить звук: " + err.message, true);
-    }
+    } catch(err) { toast("Не удалось сохранить звук: " + err.message, true); }
   };
   r.readAsDataURL(f);
 };
@@ -1947,7 +1952,6 @@ function syncPips() {
   if (pipWin && !pipWin.closed && pipWin._syncVisual) pipWin._syncVisual();
   if (pipAllWin && !pipAllWin.closed && pipAllWin._syncVisual) pipAllWin._syncVisual();
 }
-
 function makePipClearButton(doc) {
   const clearBtn = doc.createElement("button");
   clearBtn.className = "pip-clear";
@@ -2008,9 +2012,8 @@ $("pip-btn").onclick = async () => {
           btn.setAttribute("aria-pressed", !!(m && m.gave));
           const oldT = btn.querySelector(".timer");
           const until = m && m.until;
-          if (until) {
-            if (!oldT) { const t = w.document.createElement("span"); t.className = "timer"; t.dataset.timer = btn.dataset.k; btn.append(t); }
-          } else if (oldT) oldT.remove();
+          if (until) { if (!oldT) { const t = w.document.createElement("span"); t.className = "timer"; t.dataset.timer = btn.dataset.k; btn.append(t); } }
+          else if (oldT) oldT.remove();
         });
         syncDisabled();
       };
@@ -2065,9 +2068,8 @@ $("pip-all-btn").onclick = async () => {
           btn.setAttribute("aria-pressed", !!(m && m.gave));
           const oldT = btn.querySelector(".timer");
           const until = m && m.until;
-          if (until) {
-            if (!oldT) { const t = w.document.createElement("span"); t.className = "timer"; t.dataset.timer = btn.dataset.k; btn.append(t); }
-          } else if (oldT) oldT.remove();
+          if (until) { if (!oldT) { const t = w.document.createElement("span"); t.className = "timer"; t.dataset.timer = btn.dataset.k; btn.append(t); } }
+          else if (oldT) oldT.remove();
         });
         syncDisabled();
       };
@@ -2093,7 +2095,6 @@ function hkLabel(h) {
   if (h.startsWith("mouse:")) { const btn = +h.split(":")[1]; return MOUSE_BUTTONS[btn] || "Mouse " + btn; }
   return h;
 }
-
 function buildActions() {
   const arr = [];
   SK.forEach((s, i) => {
@@ -2206,7 +2207,6 @@ function updateHkGlobalVisibility() {
   const el = $("hk-reset-all");
   if (el) el.style.display = isAllPower() ? "" : "none";
 }
-
 function loadHotkeys() {
   try {
     const raw = lsGet(LS.hotkeys, null);
@@ -2214,8 +2214,6 @@ function loadHotkeys() {
   } catch(e) {}
   return {};
 }
-
-/* Выполнение действия */
 function executeAction(actionId) {
   if (!state.me || !state.verified) return;
   if (actionId.startsWith("skill")) {
@@ -2259,13 +2257,10 @@ function cyclePack(dir) {
   const tr = document.querySelector(`tr[data-pack="${visible[idx].id}"]`);
   if (tr) tr.classList.add("selected-row");
 }
-
-/* Поиск действия по событию — с нормализацией Shift */
 function findActionByEvent(e) {
   if (!state.me || !state.verified) return null;
   if (e.type === "keydown") {
     let key = e.key;
-    // нормализуем цифры/буквы при Shift (Shift+1 → "1", а не "!")
     if (e.shiftKey && e.code) {
       if (/^Digit[0-9]$/.test(e.code)) key = e.code.slice(5);
       else if (/^Key[A-Z]$/.test(e.code)) key = e.code.slice(3).toLowerCase();
@@ -2274,19 +2269,13 @@ function findActionByEvent(e) {
       if (/^[0-9]$/.test(key)) key = "Ctrl+" + key;
       else if (key.length === 1) key = "Ctrl+" + key;
       else return null;
-    } else if (e.altKey) {
-      return null;
-    }
-    for (const [id, h] of Object.entries(state.hotkeys || {})) {
-      if (h === key) return id;
-    }
+    } else if (e.altKey) return null;
+    for (const [id, h] of Object.entries(state.hotkeys || {})) { if (h === key) return id; }
   } else if (e.type === "mousedown") {
     const b = e.button;
     if (b === 2) return null;
     const h = "mouse:" + b;
-    for (const [id, hk] of Object.entries(state.hotkeys || {})) {
-      if (hk === h) return id;
-    }
+    for (const [id, hk] of Object.entries(state.hotkeys || {})) { if (hk === h) return id; }
   }
   return null;
 }
@@ -2309,11 +2298,8 @@ function attachHotkeysToPip(w) {
     w.addEventListener("mousedown", globalHotkeyHandler, true);
     w.document.addEventListener("keydown", globalHotkeyHandler, true);
     w.document.addEventListener("mousedown", globalHotkeyHandler, true);
-    const tryFocus = () => {
-      try { w.focus(); if (w.document.body) { w.document.body.tabIndex = -1; w.document.body.focus(); } } catch(e) {}
-    };
-    tryFocus();
-    setTimeout(tryFocus, 100); setTimeout(tryFocus, 400);
+    const tryFocus = () => { try { w.focus(); if (w.document.body) { w.document.body.tabIndex = -1; w.document.body.focus(); } } catch(e) {} };
+    tryFocus(); setTimeout(tryFocus, 100); setTimeout(tryFocus, 400);
     const hint = w.document.createElement("div");
     hint.style.cssText = "position:fixed;left:0;right:0;bottom:0;padding:2px 6px;font-size:10px;color:#7d86a6;text-align:center;background:rgba(5,7,20,.75);pointer-events:none;z-index:999;";
     hint.textContent = "Кликни в окно, чтобы работали клавиши";
@@ -2327,7 +2313,7 @@ function attachHotkeysToPip(w) {
   } catch(e) {}
 }
 
-/* ============ СТАРТ ============ */
+/* ============ РЕНДЕР ВСЕГО ============ */
 function renderAll() {
   renderWhoami();
   renderHeader();
@@ -2357,11 +2343,22 @@ function renderAll() {
   renderOnlineBadge();
 }
 
+/* ============ СТАРТ ============ */
 function boot() {
   loadTheme();
   loadSoundSettings();
   loadVisibleSkills();
-  try { const raw = lsGet(LS.order, null); if (raw) { const arr = JSON.parse(raw); const ids = new Set(SK.map(s=>s.id)); const clean = arr.filter(id => ids.has(id)); const missing = SK.map(s=>s.id).filter(id => !clean.includes(id)); const full = [...clean, ...missing]; if (full.length === SK.length) state.colOrder = full; } } catch(e) {}
+  try {
+    const raw = lsGet(LS.order, null);
+    if (raw) {
+      const arr = JSON.parse(raw);
+      const ids = new Set(SK.map(s => s.id));
+      const clean = arr.filter(id => ids.has(id));
+      const missing = SK.map(s => s.id).filter(id => !clean.includes(id));
+      const full = [...clean, ...missing];
+      if (full.length === SK.length) state.colOrder = full;
+    }
+  } catch(e) {}
   state.resetView = lsGet(LS.resetView, "color");
   resetViewSelect.value = state.resetView;
   state.hotkeys = loadHotkeys();
