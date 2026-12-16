@@ -100,14 +100,12 @@ tr.me td.n .nm::after{content:" (я)";font-size:10px;color:var(--mute);font-weig
   width:var(--ic);height:var(--ic);margin:auto;display:block;position:relative;
 }
 .cell:disabled{cursor:not-allowed}
-/* есть — цветная (по умолчанию) */
 .cell .ic{
   filter:none;opacity:1;
   border-color:hsl(140 70% 60%);
   box-shadow:0 0 0 1px hsl(140 80% 65%), 0 0 10px hsl(140 90% 55% / .7);
 }
 .cell:hover .ic{filter:brightness(1.12)}
-/* отдал (нажато) — серая */
 .cell[aria-pressed="true"] .ic{
   filter:grayscale(1) brightness(.35);
   opacity:.5;
@@ -145,7 +143,7 @@ tr.me td.n .nm::after{content:" (я)";font-size:10px;color:var(--mute);font-weig
 .modal-back.show{display:flex}
 .modal{
   background:var(--panel);border:1px solid var(--line);
-  border-radius:14px;padding:20px;max-width:640px;width:100%;
+  border-radius:14px;padding:20px;max-width:720px;width:100%;
   max-height:85vh;overflow-y:auto;box-shadow:0 10px 40px rgba(0,0,0,.6);
 }
 .modal h3{margin:0 0 12px;font-size:15px}
@@ -174,11 +172,8 @@ textarea{
 .width-wrap{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:11px}
 .width-wrap input[type="range"]{width:90px;accent-color:var(--accent)}
 
-/* вид сброса */
 .reset-view{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:11px}
-.reset-view select{
-  min-width:auto;padding:5px 8px;font-size:11px;
-}
+.reset-view select{min-width:auto;padding:5px 8px;font-size:11px}
 
 /* ============ PiP — только мой пак ============ */
 body.pip{background:#0a0d1a;min-height:auto;padding:0;margin:0;overflow:hidden}
@@ -237,6 +232,24 @@ body.pip-all .pip-clear{
 body.pip-all .pip-clear:hover{background:#9a3a3a}
 body.pip-all .pip-clear.confirm{background:#c88a00;width:auto;padding:0 8px;font-size:11px;font-weight:700}
 
+/* ============ Модалка горячих клавиш ============ */
+.hk-table{width:100%;border-collapse:collapse;font-size:12px}
+.hk-table th,.hk-table td{
+  padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;
+}
+.hk-table th{color:var(--mute);font-size:11px;font-weight:600}
+.hk-table td.hk-key{
+  font-family:monospace;font-size:12px;color:var(--text);
+  background:#111830;border-radius:4px;padding:2px 8px;
+  white-space:nowrap;
+}
+.hk-table td.hk-key.recording{
+  background:#2a1a3a;border:1px solid var(--accent);
+  animation:pulse 1s infinite;
+}
+@keyframes pulse{50%{opacity:.6}}
+.hk-table td.hk-actions{display:flex;gap:4px}
+
 @media(max-width:700px){
   header{padding:10px 12px;gap:6px}
   .panel{margin:10px 8px;padding:10px}
@@ -262,6 +275,7 @@ body.pip-all .pip-clear.confirm{background:#c88a00;width:auto;padding:0 8px;font
   <button class="btn" id="pip-all-btn" type="button" title="Все паки поверх игры">📌 Все паки</button>
   <button class="btn sec" id="add-pack" type="button">➕ Пак</button>
   <button class="btn sec" id="admin-btn" type="button">🛡 Админка</button>
+  <button class="btn sec" id="hk-btn" type="button">⌨ Клавиши</button>
   <button class="btn sec" id="reset-order" type="button">↺ Порядок столбцов</button>
   <button class="btn sec" id="clear-btn" type="button">🧹 Обнулить отметки</button>
   <button class="btn sec" id="exp-btn" type="button">⤓ Экспорт</button>
@@ -291,7 +305,8 @@ body.pip-all .pip-clear.confirm{background:#c88a00;width:auto;padding:0 8px;font
   Выбери себя в списке «Я» и подтверди PIN. Без PIN можно смотреть, но нельзя менять.<br>
   <b>По умолчанию все умения есть</b> (цветные). Клик по иконке — «отдал» (серая). Повторный — вернул (цветная).<br>
   Порядок паков — перетаскиванием строки (лидер/админ).<br>
-  <b>📌 Поверх игры</b> — только твой пак. <b>📌 Все паки</b> — вся таблица поверх игры.
+  <b>📌 Поверх игры</b> — только твой пак. <b>📌 Все паки</b> — вся таблица поверх игры.<br>
+  <b>⌨ Клавиши</b> — назначить горячие клавиши и кнопки мыши (после PIN).
 </p>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -324,6 +339,33 @@ body.pip-all .pip-clear.confirm{background:#c88a00;width:auto;padding:0 8px;font
     <div class="list" id="hidden-list"></div>
     <div class="actions">
       <button class="btn sec sm" id="admin-close" type="button">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- Горячие клавиши -->
+<div class="modal-back" id="hk-modal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3>⌨ Горячие клавиши</h3>
+    <p style="color:var(--mute);font-size:12px;margin:0 0 10px">
+      Нажми «Изменить» и затем нужную клавишу или кнопку мыши (ЛКМ / СКМ / Mouse 4 / Mouse 5).<br>
+      ПКМ не назначается. Запрещено: Esc, F5, F11, F12, Ctrl+W/T/N.
+    </p>
+    <table class="hk-table">
+      <thead>
+        <tr>
+          <th>Действие</th>
+          <th>Клавиша / кнопка</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="hk-tbody"></tbody>
+    </table>
+    <div class="actions">
+      <button class="btn sec sm" id="hk-reset-mine" type="button">Сбросить мои</button>
+      <button class="btn danger sm" id="hk-reset-all" type="button" style="display:none">Сбросить у всех</button>
+      <button class="btn sec sm" id="hk-cancel" type="button">Отмена</button>
+      <button class="btn sm" id="hk-save" type="button">Сохранить</button>
     </div>
   </div>
 </div>
@@ -376,17 +418,49 @@ const LS_VERIFIED = "chargy:v5:verified";
 const LS_ATTEMPTS = "chargy:v5:attempts";
 const LS_PACKW = "chargy:v5:packwidth";
 const LS_RESET_VIEW = "chargy:v5:resetview";
+const LS_HOTKEYS = "chargy:v5:hotkeys";       // личные настройки
+const LS_HOTKEYS_GLOBAL = "chargy:v5:hotkeys:global"; // глобальные (для "сбросить у всех")
+
+/* Запрещённые клавиши */
+const FORBIDDEN_KEYS = new Set([
+  "Escape", "F5", "F11", "F12",
+  "w", "W", "t", "T", "n", "N",
+]);
+/* Разрешённые кнопки мыши (0 = ЛКМ, 1 = СКМ, 3 = Mouse 4, 4 = Mouse 5) */
+const MOUSE_BUTTONS = { 0: "ЛКМ", 1: "СКМ", 3: "Mouse 4", 4: "Mouse 5" };
+const FORBIDDEN_MOUSE = new Set([2]); // ПКМ (2) — нельзя
+
+/* Описание всех действий */
+const ACTIONS = [
+  { id: "skill1", label: "Отдать/вернуть №1 — " + SK[0].name, group: "player" },
+  { id: "skill2", label: "Отдать/вернуть №2 — " + SK[1].name, group: "player" },
+  { id: "skill3", label: "Отдать/вернуть №3 — " + SK[2].name, group: "player" },
+  { id: "skill4", label: "Отдать/вернуть №4 — " + SK[3].name, group: "player" },
+  { id: "skill5", label: "Отдать/вернуть №5 — " + SK[4].name, group: "player" },
+  { id: "skill6", label: "Отдать/вернуть №6 — " + SK[5].name, group: "player" },
+  { id: "pip-mine", label: "Открыть PiP «Мой пак»", group: "player" },
+  { id: "pip-all", label: "Открыть PiP «Все паки»", group: "player" },
+  { id: "next-pack", label: "Следующий пак", group: "player" },
+  { id: "prev-pack", label: "Предыдущий пак", group: "player" },
+  { id: "toggle-reset-view", label: "Переключить вид сброса", group: "admin" },
+  { id: "reset", label: "Обнулить (по виду сброса)", group: "admin" },
+  { id: "admin", label: "Админка", group: "admin" },
+  { id: "add-pack", label: "Добавить пак", group: "admin" },
+  { id: "reset-order", label: "Сбросить порядок столбцов", group: "admin" },
+];
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const state = {
   packs: [],
-  marks: {},      // ключ "packId:skillId" -> true = ОТДАЛ (серый). Нет ключа = ЕСТЬ (цветной)
+  marks: {},
   me: null,
   verified: false,
   colOrder: SK.map(s => s.id),
   loading: true,
-  resetView: "color", // "color" | "gray"
+  resetView: "color",
+  hotkeys: {},      // текущие личные
+  selectedPackId: null, // для next/prev-pack и горячих клавиш
 };
 
 /* ============ УТИЛИТЫ ============ */
@@ -449,6 +523,33 @@ function loadResetView() {
 function saveResetView(v) { try { localStorage.setItem(LS_RESET_VIEW, v); } catch(e) {} }
 
 function isLeader(nick) { return LEADERS.includes(nick); }
+
+function loadHotkeys() {
+  try {
+    const raw = localStorage.getItem(LS_HOTKEYS);
+    if (raw) {
+      const o = JSON.parse(raw);
+      if (o && typeof o === "object") return o;
+    }
+  } catch(e) {}
+  return {};
+}
+function saveHotkeys(h) {
+  try { localStorage.setItem(LS_HOTKEYS, JSON.stringify(h)); } catch(e) {}
+}
+function loadGlobalHotkeys() {
+  try {
+    const raw = localStorage.getItem(LS_HOTKEYS_GLOBAL);
+    if (raw) {
+      const o = JSON.parse(raw);
+      if (o && typeof o === "object") return o;
+    }
+  } catch(e) {}
+  return null;
+}
+function saveGlobalHotkeys(h) {
+  try { localStorage.setItem(LS_HOTKEYS_GLOBAL, JSON.stringify(h)); } catch(e) {}
+}
 
 /* ============ ПРАВА ============ */
 function isAllPower() { return !!(state.me && state.verified && state.me.isAdmin); }
@@ -650,6 +751,7 @@ function applyMeFromSelection() {
       isAdmin: isAdm,
     };
     state.verified = isVerifiedForNick(nick);
+    state.hotkeys = loadHotkeys(); // личные
   }
   renderAll();
   if (nick && !state.verified) verifyPinForCurrentNick();
@@ -771,6 +873,16 @@ function renderBody() {
   $("body").querySelectorAll(".cell").forEach(btn => {
     btn.onclick = () => toggleMark(btn.dataset.packid, +btn.dataset.skillid);
   });
+  $("body").querySelectorAll("tr[data-pack]").forEach(tr => {
+    tr.onclick = (e) => {
+      if (e.target.closest(".cell")) return;
+      const pid = tr.dataset.pack;
+      state.selectedPackId = pid;
+      // подсветить выбранную строку
+      document.querySelectorAll("tr.selected-row").forEach(x => x.classList.remove("selected-row"));
+      tr.classList.add("selected-row");
+    };
+  });
 
   setupDragAndDrop();
   updateCounts();
@@ -811,6 +923,7 @@ function renderAll() {
   $("add-pack").style.display = canEditComposition() ? "" : "none";
   $("clear-btn").style.display = canReset() ? "" : "none";
   $("admin-btn").style.display = canEditComposition() ? "" : "none";
+  $("hk-btn").style.display = state.verified ? "" : "none";
   const rw = $("reset-view-wrap");
   if (rw) rw.style.display = canReset() ? "" : "none";
   const hint = $("hint-text");
@@ -826,7 +939,7 @@ function renderAll() {
       (isAllPower()
         ? `У тебя <b>полные права</b> — можешь менять любой пак, состав, порядок и обнулять.`
         : `Ты — <b>${escapeHtml(state.me.nick)}</b> (пак <b>${escapeHtml(myPackName() || "—")}</b>). Можешь менять только свой пак.`) +
-      `<br>Порядок паков — перетаскиванием. <b>📌 Поверх игры</b> — только твой пак, <b>📌 Все паки</b> — вся таблица.`;
+      `<br>Порядок паков — перетаскиванием. <b>⌨ Клавиши</b> — назначить горячие клавиши и кнопки мыши.`;
   }
 }
 
@@ -1069,13 +1182,8 @@ $("new-pack-name").addEventListener("keydown", (e) => {
 });
 
 /* ============ ОБНУЛИТЬ ОТМЕТКИ ============ */
-/* Возвращает всё в "сброшенное" состояние согласно state.resetView:
-   - "color": все умения есть (цветные) → marks = {}
-   - "gray":  все умения отданы (серые) → marks = все true, has_skill=false в БД
-*/
 async function doResetMarks() {
   const view = state.resetView;
-  // Удаляем все записи
   const { error } = await sb.from("marks").delete().gte("skill_id", 0);
   if (error) { toast("Ошибка: " + error.message, true); return false; }
 
@@ -1083,7 +1191,6 @@ async function doResetMarks() {
   const packs = state.packs.filter(p => !p.hidden);
 
   if (view === "gray") {
-    // Все серые — создаём записи has_skill=false для всех пар
     const rows = [];
     packs.forEach(p => {
       SK.forEach(s => {
@@ -1092,18 +1199,14 @@ async function doResetMarks() {
       });
     });
     if (rows.length) {
-      // вставляем частями (по 100)
       for (let i = 0; i < rows.length; i += 100) {
         const chunk = rows.slice(i, i + 100);
         const { error: insErr } = await sb.from("marks").upsert(chunk, { onConflict: "player_id,skill_id" });
         if (insErr) { toast("Ошибка записи: " + insErr.message, true); return false; }
       }
     }
-  } else {
-    // color — просто пусто (по умолчанию всё есть)
   }
 
-  // Перечитать, чтобы синхронизироваться
   const { data: marks, error: mErr } = await sb.from("marks").select("*");
   if (mErr) { toast("Ошибка перечитывания: " + mErr.message, true); return false; }
   state.marks = {};
@@ -1429,11 +1532,273 @@ $("pip-all-btn").onclick = async () => {
   toast("PiP недоступен. Используй Chrome/Edge 116+", true);
 };
 
+/* ============ ГОРЯЧИЕ КЛАВИШИ ============ */
+let recordingActionId = null;
+let recordingHandler = null;
+let recordingDraft = {}; // временное хранилище изменений
+
+function hkLabel(h) {
+  if (!h) return "—";
+  if (h.startsWith("mouse:")) {
+    const btn = +h.split(":")[1];
+    return MOUSE_BUTTONS[btn] || "Mouse " + btn;
+  }
+  return h;
+}
+
+function openHotkeys() {
+  if (!state.verified) { toast("Сначала подтверди PIN", true); return; }
+  recordingDraft = JSON.parse(JSON.stringify(state.hotkeys || {}));
+  renderHkTable();
+  $("hk-modal").classList.add("show");
+}
+
+function renderHkTable() {
+  const tbody = $("hk-tbody");
+  const items = ACTIONS.filter(a => a.group === "player" || isAllPower());
+  tbody.innerHTML = items.map(a => {
+    const h = recordingDraft[a.id] || "";
+    return `<tr>
+      <td>${escapeHtml(a.label)}</td>
+      <td class="hk-key ${recordingActionId === a.id ? "recording" : ""}" data-hk-key="${a.id}">${recordingActionId === a.id ? "Жми..." : hkLabel(h)}</td>
+      <td class="hk-actions">
+        <button class="btn sm sec" data-hk-edit="${a.id}">Изменить</button>
+        <button class="btn sm danger" data-hk-clear="${a.id}">Очистить</button>
+      </td>
+    </tr>`;
+  }).join("");
+
+  tbody.querySelectorAll("[data-hk-edit]").forEach(btn => {
+    btn.onclick = () => startHkRecording(btn.dataset.hkEdit);
+  });
+  tbody.querySelectorAll("[data-hk-clear]").forEach(btn => {
+    btn.onclick = () => {
+      delete recordingDraft[btn.dataset.hkClear];
+      renderHkTable();
+    };
+  });
+}
+
+function startHkRecording(actionId) {
+  stopHkRecording();
+  recordingActionId = actionId;
+  renderHkTable();
+  recordingHandler = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.type === "keydown") {
+      const k = e.key;
+      if (e.ctrlKey || e.metaKey) {
+        // Ctrl+буква — запрещено (браузер)
+        if (["w","W","t","T","n","N"].includes(k)) {
+          toast("Эта комбинация запрещена (браузер)", true);
+          return;
+        }
+        // разрешим некоторые комбинации (например, Ctrl+1)
+        const combo = "Ctrl+" + k;
+        // не даём Ctrl+буква для безопасности
+        if (/^[a-zA-Z]$/.test(k)) { toast("Ctrl+буква запрещена", true); return; }
+        saveBinding(actionId, combo);
+        return;
+      }
+      if (FORBIDDEN_KEYS.has(k)) {
+        toast(`Клавиша «${k}» запрещена`, true);
+        return;
+      }
+      saveBinding(actionId, k);
+    } else if (e.type === "mousedown") {
+      const b = e.button;
+      if (FORBIDDEN_MOUSE.has(b)) {
+        toast("ПКМ не назначается (оставлена для меню)", true);
+        return;
+      }
+      if (!(b in MOUSE_BUTTONS)) {
+        toast("Эта кнопка мыши не поддерживается", true);
+        return;
+      }
+      // не даём назначить на ЛКМ (используется для кликов)
+      if (b === 0) {
+        toast("ЛКМ используется для кликов — нельзя", true);
+        return;
+      }
+      saveBinding(actionId, "mouse:" + b);
+    }
+  };
+  document.addEventListener("keydown", recordingHandler, true);
+  document.addEventListener("mousedown", recordingHandler, true);
+}
+
+function saveBinding(actionId, binding) {
+  // проверка занятости (кроме этого действия)
+  for (const [id, h] of Object.entries(recordingDraft)) {
+    if (id !== actionId && h === binding) {
+      // меняем местами
+      recordingDraft[id] = recordingDraft[actionId] || "";
+    }
+  }
+  recordingDraft[actionId] = binding;
+  stopHkRecording();
+}
+
+function stopHkRecording() {
+  if (recordingHandler) {
+    document.removeEventListener("keydown", recordingHandler, true);
+    document.removeEventListener("mousedown", recordingHandler, true);
+    recordingHandler = null;
+  }
+  recordingActionId = null;
+  renderHkTable();
+}
+
+$("hk-btn").onclick = openHotkeys;
+$("hk-save").onclick = () => {
+  state.hotkeys = JSON.parse(JSON.stringify(recordingDraft));
+  saveHotkeys(state.hotkeys);
+  $("hk-modal").classList.remove("show");
+  toast("Горячие клавиши сохранены");
+};
+$("hk-cancel").onclick = () => {
+  stopHkRecording();
+  $("hk-modal").classList.remove("show");
+};
+$("hk-reset-mine").onclick = () => {
+  recordingDraft = {};
+  renderHkTable();
+  toast("Твои клавиши сброшены (нажми Сохранить)");
+};
+$("hk-reset-all").onclick = () => {
+  if (!isAllPower()) { toast("Только лидер/админ", true); return; }
+  if (!confirm("Сбросить клавиши у ВСЕХ (глобально)?")) return;
+  saveGlobalHotkeys({});
+  try { localStorage.removeItem(LS_HOTKEYS); } catch(e) {}
+  recordingDraft = {};
+  state.hotkeys = {};
+  renderHkTable();
+  toast("Клавиши сброшены у всех (глобально)");
+};
+$("hk-modal").addEventListener("click", (e) => {
+  if (e.target === $("hk-modal")) { stopHkRecording(); $("hk-modal").classList.remove("show"); }
+});
+
+/* показать кнопку «сбросить у всех» только лидеру/админу */
+function updateHkGlobalVisibility() {
+  $("hk-reset-all").style.display = isAllPower() ? "" : "none";
+}
+
+/* Выполнение действия по горячей клавише */
+function executeAction(actionId) {
+  if (!state.me || !state.verified) return;
+  if (actionId.startsWith("skill")) {
+    const idx = +actionId.replace("skill", "") - 1;
+    if (idx < 0 || idx >= SK.length) return;
+    // найти пак для действия
+    let pack = myPack();
+    if (isAllPower() && state.selectedPackId) {
+      const p = state.packs.find(x => x.id === state.selectedPackId);
+      if (p) pack = p;
+    }
+    if (!pack) { toast("Нет выбранного пака", true); return; }
+    const skill = SK[idx];
+    toggleMark(pack.id, skill.id);
+    return;
+  }
+  if (actionId === "pip-mine") { $("pip-btn").click(); return; }
+  if (actionId === "pip-all") { $("pip-all-btn").click(); return; }
+  if (actionId === "next-pack") { cyclePack(1); return; }
+  if (actionId === "prev-pack") { cyclePack(-1); return; }
+  if (actionId === "toggle-reset-view") {
+    if (!isAllPower()) { toast("Только лидер/админ", true); return; }
+    state.resetView = state.resetView === "gray" ? "color" : "gray";
+    saveResetView(state.resetView);
+    resetViewSelect.value = state.resetView;
+    toast(state.resetView === "gray" ? "Вид сброса: серые" : "Вид сброса: цветные");
+    return;
+  }
+  if (actionId === "reset") {
+    if (!canReset()) { toast("Только лидер/админ", true); return; }
+    $("clear-btn").click();
+    return;
+  }
+  if (actionId === "admin") {
+    if (!canEditComposition()) { toast("Только лидер/админ", true); return; }
+    openAdmin();
+    return;
+  }
+  if (actionId === "add-pack") {
+    if (!canEditComposition()) { toast("Только лидер/админ", true); return; }
+    $("add-pack").click();
+    return;
+  }
+  if (actionId === "reset-order") { $("reset-order").click(); return; }
+}
+
+function cyclePack(dir) {
+  const visible = state.packs.filter(p => !p.hidden).sort((a,b)=>a.position-b.position);
+  if (!visible.length) return;
+  let idx = visible.findIndex(p => p.id === state.selectedPackId);
+  if (idx < 0) idx = 0;
+  idx = (idx + dir + visible.length) % visible.length;
+  state.selectedPackId = visible[idx].id;
+  document.querySelectorAll("tr.selected-row").forEach(x => x.classList.remove("selected-row"));
+  const tr = document.querySelector(`tr[data-pack="${visible[idx].id}"]`);
+  if (tr) tr.classList.add("selected-row");
+}
+
+/* Поиск действия по событию (keydown / mousedown) */
+function findActionByEvent(e) {
+  if (!state.me || !state.verified) return null;
+  if (e.type === "keydown") {
+    let key = e.key;
+    if (e.ctrlKey || e.metaKey) {
+      if (/^[0-9]$/.test(key)) key = "Ctrl+" + key;
+      else if (key.length === 1) key = "Ctrl+" + key;
+      else return null;
+    } else if (e.altKey) {
+      return null;
+    }
+    for (const [id, h] of Object.entries(state.hotkeys || {})) {
+      if (h === key) return id;
+    }
+  } else if (e.type === "mousedown") {
+    const b = e.button;
+    if (b === 2) return null; // ПКМ
+    const h = "mouse:" + b;
+    for (const [id, hk] of Object.entries(state.hotkeys || {})) {
+      if (hk === h) return id;
+    }
+  }
+  return null;
+}
+
+/* Глобальный перехват — работает везде (main + PiP) */
+function globalHotkeyHandler(e) {
+  if (recordingActionId) return; // сейчас записываем — не выполняем
+  if (document.querySelector(".modal-back.show")) return;
+  if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.isContentEditable)) return;
+  const actionId = findActionByEvent(e);
+  if (!actionId) return;
+  e.preventDefault();
+  e.stopPropagation();
+  executeAction(actionId);
+}
+
+document.addEventListener("keydown", globalHotkeyHandler);
+document.addEventListener("mousedown", globalHotkeyHandler);
+
+/* Также перехватываем в PiP-окнах */
+function attachHotkeysToPip(w) {
+  try {
+    w.document.addEventListener("keydown", globalHotkeyHandler);
+    w.document.addEventListener("mousedown", globalHotkeyHandler);
+  } catch (e) {}
+}
+
 /* ============ СТАРТ ============ */
 function boot() {
   loadOrder();
   state.resetView = loadResetView();
   renderAll();
+  updateHkGlobalVisibility();
   loadAll().then(() => {
     const saved = loadWho();
     if (saved) {
