@@ -27,12 +27,13 @@ header{
 }
 .title{font-size:16px;font-weight:700;color:#b46bff;margin-right:6px;white-space:nowrap}
 .who{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:12px}
-select,input[type="text"],input[type="password"]{
+select,input[type="text"],input[type="password"],input[type="number"]{
   background:#111830;color:var(--text);border:1px solid #2a3350;
   border-radius:6px;padding:7px 10px;font:inherit;
 }
 select{min-width:150px}
 input[type="text"],input[type="password"]{min-width:120px}
+input[type="number"]{min-width:70px}
 .badge{
   font-size:11px;color:var(--mute);background:#161c30;
   border:1px solid var(--line);border-radius:4px;padding:4px 8px;white-space:nowrap;
@@ -94,6 +95,7 @@ td.n .nm{color:var(--c, #ddd);overflow:hidden;text-overflow:ellipsis;white-space
 td.n .cnt{color:var(--warn);font-size:11px;min-width:28px;text-align:right;flex-shrink:0}
 tr.me td.n{box-shadow:inset 0 0 0 2px var(--accent)}
 tr.me td.n .nm::after{content:" (я)";font-size:10px;color:var(--mute);font-weight:400}
+tr.selected-row td.n{box-shadow:inset 0 0 0 2px var(--warn)}
 
 .cell{
   background:none;border:0;padding:0;cursor:pointer;border-radius:9px;
@@ -135,6 +137,7 @@ tr.me td.n .nm::after{content:" (я)";font-size:10px;color:var(--mute);font-weig
 }
 .toast.show{opacity:1}
 .toast.err{background:#3a1a1a;border-color:#6b2a2a;color:#fca5a5}
+.toast.warn{background:#3a2e14;border-color:#6b5a2a;color:#f4c542}
 
 .modal-back{
   position:fixed;inset:0;background:rgba(0,0,0,.55);
@@ -231,6 +234,14 @@ body.pip-all .pip-clear{
 }
 body.pip-all .pip-clear:hover{background:#9a3a3a}
 body.pip-all .pip-clear.confirm{background:#c88a00;width:auto;padding:0 8px;font-size:11px;font-weight:700}
+
+/* плашка "Ещё раз" в PiP */
+.pip-armed-banner{
+  position:fixed;left:50%;top:6px;transform:translateX(-50%);
+  background:#c88a00;color:#000;font-weight:700;font-size:11px;
+  padding:4px 10px;border-radius:6px;z-index:1000;
+  box-shadow:0 2px 10px rgba(0,0,0,.5);
+}
 
 /* ============ Модалка горячих клавиш ============ */
 .hk-table{width:100%;border-collapse:collapse;font-size:12px}
@@ -333,6 +344,20 @@ body.pip-all .pip-clear.confirm{background:#c88a00;width:auto;padding:0 8px;font
       <input type="text" id="new-pack-name" placeholder="Название нового пака" maxlength="24">
       <button class="btn sm" id="add-pack-ok" type="button">Добавить</button>
     </div>
+    <div style="color:var(--mute);font-size:11px;margin:12px 0 6px">Сброс таблицы — подтверждение</div>
+    <div class="row">
+      <label style="min-width:110px;color:var(--mute);font-size:12px">Режим:</label>
+      <select id="reset-confirm" style="flex:1">
+        <option value="confirm">confirm (окно браузера)</option>
+        <option value="dblclick">Двойное нажатие</option>
+        <option value="instant">Сразу (без подтверждения)</option>
+      </select>
+    </div>
+    <div class="row">
+      <label style="min-width:110px;color:var(--mute);font-size:12px">Интервал, сек:</label>
+      <input type="number" id="reset-interval" min="1" max="60" step="1">
+      <button class="btn sm sec" id="reset-cfg-apply" type="button">Применить</button>
+    </div>
     <div style="color:var(--mute);font-size:11px;margin:12px 0 6px">Все паки</div>
     <div class="list" id="admin-list"></div>
     <div style="color:var(--mute);font-size:11px;margin:14px 0 6px">Скрытые паки</div>
@@ -418,19 +443,16 @@ const LS_VERIFIED = "chargy:v5:verified";
 const LS_ATTEMPTS = "chargy:v5:attempts";
 const LS_PACKW = "chargy:v5:packwidth";
 const LS_RESET_VIEW = "chargy:v5:resetview";
-const LS_HOTKEYS = "chargy:v5:hotkeys";       // личные настройки
-const LS_HOTKEYS_GLOBAL = "chargy:v5:hotkeys:global"; // глобальные (для "сбросить у всех")
+const LS_HOTKEYS = "chargy:v5:hotkeys";
+const LS_HOTKEYS_GLOBAL = "chargy:v5:hotkeys:global";
 
-/* Запрещённые клавиши */
 const FORBIDDEN_KEYS = new Set([
   "Escape", "F5", "F11", "F12",
   "w", "W", "t", "T", "n", "N",
 ]);
-/* Разрешённые кнопки мыши (0 = ЛКМ, 1 = СКМ, 3 = Mouse 4, 4 = Mouse 5) */
 const MOUSE_BUTTONS = { 0: "ЛКМ", 1: "СКМ", 3: "Mouse 4", 4: "Mouse 5" };
-const FORBIDDEN_MOUSE = new Set([2]); // ПКМ (2) — нельзя
+const FORBIDDEN_MOUSE = new Set([2]);
 
-/* Описание всех действий */
 const ACTIONS = [
   { id: "skill1", label: "Отдать/вернуть №1 — " + SK[0].name, group: "player" },
   { id: "skill2", label: "Отдать/вернуть №2 — " + SK[1].name, group: "player" },
@@ -459,21 +481,25 @@ const state = {
   colOrder: SK.map(s => s.id),
   loading: true,
   resetView: "color",
-  hotkeys: {},      // текущие личные
-  selectedPackId: null, // для next/prev-pack и горячих клавиш
+  hotkeys: {},
+  selectedPackId: null,
+  // общие настройки сброса (из Supabase)
+  resetConfirm: "dblclick",  // confirm | dblclick | instant
+  resetInterval: 5,
 };
 
 /* ============ УТИЛИТЫ ============ */
 const $ = (id) => document.getElementById(id);
 const packColor = (p) => `hsl(${p.color || 215} 65% 62%)`;
 
-function toast(msg, isErr) {
+function toast(msg, isErr, isWarn) {
   const t = $("toast");
   t.textContent = msg;
   t.classList.toggle("err", !!isErr);
+  t.classList.toggle("warn", !!isWarn);
   t.classList.add("show");
   clearTimeout(t._t);
-  t._t = setTimeout(() => t.classList.remove("show"), 2400);
+  t._t = setTimeout(() => t.classList.remove("show"), 3000);
 }
 function setConn(text, cls) {
   const b = $("conn-badge");
@@ -534,22 +560,8 @@ function loadHotkeys() {
   } catch(e) {}
   return {};
 }
-function saveHotkeys(h) {
-  try { localStorage.setItem(LS_HOTKEYS, JSON.stringify(h)); } catch(e) {}
-}
-function loadGlobalHotkeys() {
-  try {
-    const raw = localStorage.getItem(LS_HOTKEYS_GLOBAL);
-    if (raw) {
-      const o = JSON.parse(raw);
-      if (o && typeof o === "object") return o;
-    }
-  } catch(e) {}
-  return null;
-}
-function saveGlobalHotkeys(h) {
-  try { localStorage.setItem(LS_HOTKEYS_GLOBAL, JSON.stringify(h)); } catch(e) {}
-}
+function saveHotkeys(h) { try { localStorage.setItem(LS_HOTKEYS, JSON.stringify(h)); } catch(e) {} }
+function saveGlobalHotkeys(h) { try { localStorage.setItem(LS_HOTKEYS_GLOBAL, JSON.stringify(h)); } catch(e) {} }
 
 /* ============ ПРАВА ============ */
 function isAllPower() { return !!(state.me && state.verified && state.me.isAdmin); }
@@ -640,6 +652,46 @@ $("pin-modal").addEventListener("click", (e) => {
   if (e.target === $("pin-modal")) closePinModal(false);
 });
 
+/* ============ НАСТРОЙКИ СБРОСА (Supabase) ============ */
+async function loadSettings() {
+  try {
+    const { data, error } = await sb.from("settings").select("*").eq("id", 1).single();
+    if (error && error.code !== "PGRST116") {
+      console.warn("settings:", error.message);
+      return;
+    }
+    if (data) {
+      state.resetConfirm = data.reset_confirm || "dblclick";
+      state.resetInterval = data.reset_interval || 5;
+      syncResetSettingsUI();
+    }
+  } catch (e) {
+    console.warn("loadSettings:", e);
+  }
+}
+
+function syncResetSettingsUI() {
+  const rc = $("reset-confirm");
+  const ri = $("reset-interval");
+  if (rc) rc.value = state.resetConfirm;
+  if (ri) ri.value = state.resetInterval;
+}
+
+async function saveSettings() {
+  if (!isAllPower()) { toast("Только лидер/админ может менять настройки", true); return; }
+  const rc = $("reset-confirm").value;
+  const ri = Math.max(1, Math.min(60, parseInt($("reset-interval").value, 10) || 5));
+  const { error } = await sb.from("settings").update({
+    reset_confirm: rc, reset_interval: ri, updated_at: new Date().toISOString(),
+  }).eq("id", 1);
+  if (error) { toast("Ошибка: " + error.message, true); return; }
+  state.resetConfirm = rc;
+  state.resetInterval = ri;
+  toast("Настройки сброса сохранены");
+}
+
+$("reset-cfg-apply").onclick = saveSettings;
+
 /* ============ ЗАГРУЗКА ============ */
 async function loadAll() {
   setConn("⏳ загрузка…", "");
@@ -677,6 +729,7 @@ async function loadAll() {
 
     state.loading = false;
     setConn("● онлайн", "ok");
+    await loadSettings();
     renderAll();
   } catch (e) {
     console.error(e);
@@ -703,6 +756,14 @@ function subscribeRealtime() {
     })
     .on("postgres_changes", { event: "*", schema: "public", table: "players" }, async () => {
       await loadAll();
+    })
+    .on("postgres_changes", { event: "*", schema: "public", table: "settings" }, (payload) => {
+      const s = payload.new;
+      if (s) {
+        state.resetConfirm = s.reset_confirm || "dblclick";
+        state.resetInterval = s.reset_interval || 5;
+        syncResetSettingsUI();
+      }
     })
     .subscribe((status) => {
       if (status === "SUBSCRIBED") setConn("● онлайн", "ok");
@@ -751,7 +812,7 @@ function applyMeFromSelection() {
       isAdmin: isAdm,
     };
     state.verified = isVerifiedForNick(nick);
-    state.hotkeys = loadHotkeys(); // личные
+    state.hotkeys = loadHotkeys();
   }
   renderAll();
   if (nick && !state.verified) verifyPinForCurrentNick();
@@ -847,7 +908,8 @@ function renderBody() {
   $("body").innerHTML = packs.map((p) => {
     const isMine = my && my.id === p.id;
     const canAny = canEditPack(p.id);
-    return `<tr data-pack="${p.id}" class="${isMine ? "me" : ""}" draggable="${canEditComposition()}">
+    const isSelected = state.selectedPackId === p.id;
+    return `<tr data-pack="${p.id}" class="${isMine ? "me" : ""} ${isSelected ? "selected-row" : ""}" draggable="${canEditComposition()}">
       <td class="n" style="--c:${packColor(p)}">
         <div class="w">
           <span class="nm">${escapeHtml(p.name)}</span>
@@ -878,7 +940,6 @@ function renderBody() {
       if (e.target.closest(".cell")) return;
       const pid = tr.dataset.pack;
       state.selectedPackId = pid;
-      // подсветить выбранную строку
       document.querySelectorAll("tr.selected-row").forEach(x => x.classList.remove("selected-row"));
       tr.classList.add("selected-row");
     };
@@ -1034,6 +1095,7 @@ async function reorderAfterDrop(fromId, toId) {
 function openAdmin() {
   if (!canEditComposition()) { toast("Нет прав", true); return; }
   renderAdminLists();
+  syncResetSettingsUI();
   $("admin-modal").classList.add("show");
 }
 function renderAdminLists() {
@@ -1181,7 +1243,7 @@ $("new-pack-name").addEventListener("keydown", (e) => {
   if (e.key === "Enter") { e.preventDefault(); $("add-pack-ok").click(); }
 });
 
-/* ============ ОБНУЛИТЬ ОТМЕТКИ ============ */
+/* ============ ОБНУЛИТЬ ОТМЕТКИ (С УЧЁТОМ РЕЖИМА) ============ */
 async function doResetMarks() {
   const view = state.resetView;
   const { error } = await sb.from("marks").delete().gte("skill_id", 0);
@@ -1220,17 +1282,64 @@ async function doResetMarks() {
   return true;
 }
 
-$("clear-btn").onclick = async () => {
-  if (!canReset()) { toast("Нет прав", true); return; }
-  const view = state.resetView;
-  const msg = view === "gray"
-    ? "Сбросить — все иконки станут СЕРЫМИ (нет умений)?"
-    : "Сбросить — все иконки станут ЦВЕТНЫМИ (все умения есть)?";
-  if (!confirm(msg)) return;
+/* Универсальная точка запуска сброса — с учётом режима подтверждения */
+let armedReset = false;
+let armedResetTimer = null;
+let armedBanner = null;
+
+function clearArmedReset() {
+  armedReset = false;
+  clearTimeout(armedResetTimer);
+  if (armedBanner) { armedBanner.remove(); armedBanner = null; }
+  if (pipWin && pipWin._clearArmedBanner) pipWin._clearArmedBanner();
+  if (pipAllWin && pipAllWin._clearArmedBanner) pipAllWin._clearArmedBanner();
+}
+
+function showArmedBanner(text) {
+  // основной документ — тост
+  toast(text, false, true);
+  // в PiP-окне — плашка
+  if (pipWin && pipWin._showArmedBanner) pipWin._showArmedBanner(text);
+  if (pipAllWin && pipAllWin._showArmedBanner) pipAllWin._showArmedBanner(text);
+}
+
+function requestReset() {
+  if (!canReset()) { toast("Нет прав на сброс таблицы", true); return; }
+  const mode = state.resetConfirm;
+  const interval = Math.max(1, state.resetInterval || 5);
+
+  if (mode === "instant") {
+    performReset();
+    return;
+  }
+  if (mode === "confirm") {
+    if (!confirm("Обнулить ВСЕ отметки у ВСЕХ паков?")) return;
+    performReset();
+    return;
+  }
+  // dblclick (двойное нажатие в течение N сек)
+  if (armedReset) {
+    clearArmedReset();
+    performReset();
+    return;
+  }
+  armedReset = true;
+  showArmedBanner(`Ещё раз — сброс (${interval} сек)`);
+  clearTimeout(armedResetTimer);
+  armedResetTimer = setTimeout(() => {
+    clearArmedReset();
+    toast("Сброс отменён (не нажал повторно)");
+  }, interval * 1000);
+}
+
+async function performReset() {
   const ok = await doResetMarks();
   if (!ok) return;
-  toast(view === "gray" ? "Все иконки серые" : "Все иконки цветные");
-};
+  if (state.resetView === "gray") toast("Все иконки серые");
+  else toast("Все иконки цветные");
+}
+
+$("clear-btn").onclick = () => requestReset();
 
 /* выбор вида сброса */
 const resetViewSelect = $("reset-view");
@@ -1248,7 +1357,7 @@ resetViewSelect.onchange = () => {
 $("exp-btn").onclick = () => {
   const visible = state.packs.filter(p => !p.hidden).sort((a,b)=>a.position-b.position);
   const data = {
-    version: 8,
+    version: 9,
     exportedAt: new Date().toISOString(),
     packs: visible.map(p => ({ name: p.name, position: p.position, is_admin: p.is_admin })),
     resetView: state.resetView,
@@ -1341,37 +1450,9 @@ packWidthInput.oninput = () => {
 function makePipClearButton(doc) {
   const clearBtn = doc.createElement("button");
   clearBtn.className = "pip-clear";
-  clearBtn.title = "Сбросить (согласно виду сброса)";
+  clearBtn.title = "Сбросить (согласно режиму подтверждения)";
   clearBtn.textContent = "🧹";
-  let armed = false;
-  let armTimer = null;
-  const disarm = () => {
-    armed = false;
-    clearTimeout(armTimer);
-    clearBtn.classList.remove("confirm");
-    clearBtn.textContent = "🧹";
-    clearBtn.title = "Сбросить (согласно виду сброса)";
-  };
-  clearBtn.onclick = async () => {
-    if (!armed) {
-      armed = true;
-      clearBtn.classList.add("confirm");
-      clearBtn.textContent = "Точно?";
-      clearBtn.title = "Нажми ещё раз для сброса";
-      armTimer = setTimeout(disarm, 3000);
-      return;
-    }
-    disarm();
-    const ok = await doResetMarks();
-    if (ok) {
-      clearBtn.textContent = "✓";
-      clearBtn.classList.add("confirm");
-      setTimeout(() => {
-        clearBtn.classList.remove("confirm");
-        clearBtn.textContent = "🧹";
-      }, 1500);
-    }
-  };
+  clearBtn.onclick = () => requestReset();
   return clearBtn;
 }
 
@@ -1400,6 +1481,19 @@ $("pip-btn").onclick = async () => {
 
       w.document.title = "Chargy — " + my.name;
       w.document.body.className = "pip";
+
+      // плашка "Ещё раз" внутри PiP
+      w._showArmedBanner = (text) => {
+        if (w._armedBanner) w._armedBanner.remove();
+        const b = w.document.createElement("div");
+        b.className = "pip-armed-banner";
+        b.textContent = text;
+        w.document.body.append(b);
+        w._armedBanner = b;
+      };
+      w._clearArmedBanner = () => {
+        if (w._armedBanner) { w._armedBanner.remove(); w._armedBanner = null; }
+      };
 
       const panel = $("panel");
       const clone = panel.cloneNode(true);
@@ -1437,6 +1531,9 @@ $("pip-btn").onclick = async () => {
         });
         syncDisabled();
       };
+
+      // горячие клавиши внутри PiP
+      attachHotkeysToPip(w);
 
       const restore = () => {
         if (pipReturned) return;
@@ -1480,6 +1577,18 @@ $("pip-all-btn").onclick = async () => {
       w.document.title = "Chargy — все паки";
       w.document.body.className = "pip-all";
 
+      w._showArmedBanner = (text) => {
+        if (w._armedBanner) w._armedBanner.remove();
+        const b = w.document.createElement("div");
+        b.className = "pip-armed-banner";
+        b.textContent = text;
+        w.document.body.append(b);
+        w._armedBanner = b;
+      };
+      w._clearArmedBanner = () => {
+        if (w._armedBanner) { w._armedBanner.remove(); w._armedBanner = null; }
+      };
+
       const panel = $("panel");
       const clone = panel.cloneNode(true);
       clone.querySelectorAll(".move").forEach((el) => el.remove());
@@ -1514,6 +1623,8 @@ $("pip-all-btn").onclick = async () => {
         syncDisabled();
       };
 
+      attachHotkeysToPip(w);
+
       const restore = () => {
         if (pipAllReturned) return;
         pipAllReturned = true;
@@ -1535,7 +1646,7 @@ $("pip-all-btn").onclick = async () => {
 /* ============ ГОРЯЧИЕ КЛАВИШИ ============ */
 let recordingActionId = null;
 let recordingHandler = null;
-let recordingDraft = {}; // временное хранилище изменений
+let recordingDraft = {};
 
 function hkLabel(h) {
   if (!h) return "—";
@@ -1550,6 +1661,7 @@ function openHotkeys() {
   if (!state.verified) { toast("Сначала подтверди PIN", true); return; }
   recordingDraft = JSON.parse(JSON.stringify(state.hotkeys || {}));
   renderHkTable();
+  updateHkGlobalVisibility();
   $("hk-modal").classList.add("show");
 }
 
@@ -1589,14 +1701,11 @@ function startHkRecording(actionId) {
     if (e.type === "keydown") {
       const k = e.key;
       if (e.ctrlKey || e.metaKey) {
-        // Ctrl+буква — запрещено (браузер)
         if (["w","W","t","T","n","N"].includes(k)) {
           toast("Эта комбинация запрещена (браузер)", true);
           return;
         }
-        // разрешим некоторые комбинации (например, Ctrl+1)
         const combo = "Ctrl+" + k;
-        // не даём Ctrl+буква для безопасности
         if (/^[a-zA-Z]$/.test(k)) { toast("Ctrl+буква запрещена", true); return; }
         saveBinding(actionId, combo);
         return;
@@ -1612,13 +1721,12 @@ function startHkRecording(actionId) {
         toast("ПКМ не назначается (оставлена для меню)", true);
         return;
       }
-      if (!(b in MOUSE_BUTTONS)) {
-        toast("Эта кнопка мыши не поддерживается", true);
-        return;
-      }
-      // не даём назначить на ЛКМ (используется для кликов)
       if (b === 0) {
         toast("ЛКМ используется для кликов — нельзя", true);
+        return;
+      }
+      if (!(b in MOUSE_BUTTONS)) {
+        toast("Эта кнопка мыши не поддерживается", true);
         return;
       }
       saveBinding(actionId, "mouse:" + b);
@@ -1629,10 +1737,8 @@ function startHkRecording(actionId) {
 }
 
 function saveBinding(actionId, binding) {
-  // проверка занятости (кроме этого действия)
   for (const [id, h] of Object.entries(recordingDraft)) {
     if (id !== actionId && h === binding) {
-      // меняем местами
       recordingDraft[id] = recordingDraft[actionId] || "";
     }
   }
@@ -1680,9 +1786,9 @@ $("hk-modal").addEventListener("click", (e) => {
   if (e.target === $("hk-modal")) { stopHkRecording(); $("hk-modal").classList.remove("show"); }
 });
 
-/* показать кнопку «сбросить у всех» только лидеру/админу */
 function updateHkGlobalVisibility() {
-  $("hk-reset-all").style.display = isAllPower() ? "" : "none";
+  const el = $("hk-reset-all");
+  if (el) el.style.display = isAllPower() ? "" : "none";
 }
 
 /* Выполнение действия по горячей клавише */
@@ -1691,7 +1797,6 @@ function executeAction(actionId) {
   if (actionId.startsWith("skill")) {
     const idx = +actionId.replace("skill", "") - 1;
     if (idx < 0 || idx >= SK.length) return;
-    // найти пак для действия
     let pack = myPack();
     if (isAllPower() && state.selectedPackId) {
       const p = state.packs.find(x => x.id === state.selectedPackId);
@@ -1715,8 +1820,8 @@ function executeAction(actionId) {
     return;
   }
   if (actionId === "reset") {
-    if (!canReset()) { toast("Только лидер/админ", true); return; }
-    $("clear-btn").click();
+    if (!canReset()) { toast("Нет прав на сброс таблицы", true); return; }
+    requestReset(); // с учётом режима (без confirm внутри dblclick)
     return;
   }
   if (actionId === "admin") {
@@ -1744,7 +1849,7 @@ function cyclePack(dir) {
   if (tr) tr.classList.add("selected-row");
 }
 
-/* Поиск действия по событию (keydown / mousedown) */
+/* Поиск действия по событию */
 function findActionByEvent(e) {
   if (!state.me || !state.verified) return null;
   if (e.type === "keydown") {
@@ -1761,7 +1866,7 @@ function findActionByEvent(e) {
     }
   } else if (e.type === "mousedown") {
     const b = e.button;
-    if (b === 2) return null; // ПКМ
+    if (b === 2) return null;
     const h = "mouse:" + b;
     for (const [id, hk] of Object.entries(state.hotkeys || {})) {
       if (hk === h) return id;
@@ -1770,9 +1875,8 @@ function findActionByEvent(e) {
   return null;
 }
 
-/* Глобальный перехват — работает везде (main + PiP) */
 function globalHotkeyHandler(e) {
-  if (recordingActionId) return; // сейчас записываем — не выполняем
+  if (recordingActionId) return;
   if (document.querySelector(".modal-back.show")) return;
   if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.isContentEditable)) return;
   const actionId = findActionByEvent(e);
@@ -1785,7 +1889,6 @@ function globalHotkeyHandler(e) {
 document.addEventListener("keydown", globalHotkeyHandler);
 document.addEventListener("mousedown", globalHotkeyHandler);
 
-/* Также перехватываем в PiP-окнах */
 function attachHotkeysToPip(w) {
   try {
     w.document.addEventListener("keydown", globalHotkeyHandler);
